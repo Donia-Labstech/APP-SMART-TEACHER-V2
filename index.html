@@ -505,13 +505,15 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
     <div class="login-sub">DONIA LABS TECH — Smart Ideas Lab</div>
     <div class="field-wrap">
       <label class="field-label">الاسم الكامل</label>
-      <input class="field-input" id="login-user" type="text" placeholder="اسم الأستاذ(ة)">
+      <input class="field-input" id="login-user" type="text" name="username" autocomplete="username" placeholder="اسم الأستاذ(ة)">
     </div>
     <div class="field-wrap">
       <label class="field-label">كود الترخيص (License Key)</label>
-      <input class="field-input" id="login-license" type="text" dir="ltr" placeholder="DONIA-XXXXXXXX">
+      <input class="field-input" id="login-license" type="password" name="password" autocomplete="current-password" dir="ltr" placeholder="DONIA-XXXXXXXX">
+      <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:.72rem;color:var(--text3);cursor:pointer"><input type="checkbox" onclick="var i=document.getElementById('login-license');i.type=this.checked?'text':'password'"> إظهار الكود</label>
       <div style="font-size:0.72rem;color:var(--text3);margin-top:4px;">لم تحصلي على كود بعد؟ تواصلي مع DONIA LABS TECH لتفعيل اشتراكك.</div>
     </div>
+    <label class="remember-row"><input type="checkbox" id="login-remember" checked><span class="rm-box"></span><span>تذكّرني على هذا الجهاز <small>— لا تُعد كتابة الاسم والكود في كل مرة</small></span></label>
     <button class="btn-primary" id="login-btn" onclick="doLogin()">🚀 دخول إلى المنصة</button>
     <div style="text-align:center;margin-top:14px;font-size:0.75rem;color:var(--text3)">© 2026 DONIA LABS TECH · donialabstech.online · جميع الحقوق محفوظة</div>
   </div>
@@ -702,6 +704,12 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
 #eval-tab-digit .dz-b{padding:8px 12px;font-size:.82rem}
 
 
+.remember-row{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font-size:.84rem;font-weight:700;cursor:pointer;user-select:none}
+.remember-row small{font-weight:400;color:var(--text3);font-size:.7rem}
+.remember-row input{position:absolute;opacity:0;pointer-events:none}
+.rm-box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--border2,#456);display:inline-flex;align-items:center;justify-content:center;transition:.2s}
+.remember-row input:checked+.rm-box{background:linear-gradient(135deg,#00b4ff,#7c4dff);border-color:transparent}
+.remember-row input:checked+.rm-box::after{content:"✓";color:#fff;font-size:.8rem;font-weight:900}
 .ver-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px;border-radius:20px;border:1px solid rgba(0,180,255,.35);background:linear-gradient(135deg,rgba(0,180,255,.14),rgba(124,77,255,.14));color:var(--text,#fff);font:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
 .ver-dot{width:7px;height:7px;border-radius:50%;background:#00e676;box-shadow:0 0 8px #00e676;animation:verpulse 1.8s infinite}@keyframes verpulse{50%{opacity:.35}}
 .ver-num{direction:ltr;display:inline-block}
@@ -2371,6 +2379,7 @@ function renderDistChart() {
 // EVAL TABS
 // ============================================================
 function switchEvalTab(id, btn) {
+  if (id === 'digit' && typeof dzRestoreFile === 'function') setTimeout(dzRestoreFile, 50);
   document.querySelectorAll('.eval-tab').forEach(t => t.style.display = 'none');
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   document.getElementById('eval-tab-' + id).style.display = 'block';
@@ -3505,6 +3514,7 @@ function renderGradeBatchResults(data, questions) {
 }
 
 function logoutLicense() {
+  try { localStorage.setItem('donia_no_auto','1'); } catch(e) {}
   clearLicense();
   showNotif('تم تسجيل الخروج');
   document.getElementById('app').classList.remove('active');
@@ -3866,6 +3876,11 @@ window.doLogin = async function() {
       localStorage.setItem('donia_profile', JSON.stringify(userProfile));
     }
     localStorage.setItem('donia_profile_license_key', licenseKey);
+    try {
+      localStorage.removeItem('donia_no_auto');
+      if (document.getElementById('login-remember') && document.getElementById('login-remember').checked) localStorage.setItem('donia_remember', JSON.stringify({ u:name, k:licenseKey }));
+      else localStorage.removeItem('donia_remember');
+    } catch(e) {}
     document.getElementById('login-page').classList.remove('active');
     document.getElementById('app').classList.add('active');
     renderTrialBanner();
@@ -3881,6 +3896,14 @@ window.doLogin = async function() {
 
 // دخول تلقائي إن كان الترخيص محفوظًا وصالحًا (بدون إعادة كتابة كود الترخيص في كل مرة)
 document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const rm = JSON.parse(localStorage.getItem('donia_remember') || 'null');
+    if (rm && rm.u && rm.k) {
+      document.getElementById('login-user').value = rm.u; document.getElementById('login-license').value = rm.k;
+      if (!isLicenseValid() && !localStorage.getItem('donia_no_auto')) setTimeout(() => { if (typeof window.doLogin === 'function') window.doLogin(); }, 300);
+    }
+  } catch(e) {}
+  setTimeout(()=>{ try{ if (typeof dzRestoreFile==='function' && isLicenseValid()) dzRestoreFile(); }catch(e){} }, 1200);
   if (isLicenseValid() && document.getElementById('login-page')) {
     document.getElementById('login-page').classList.remove('active');
     document.getElementById('app').classList.add('active');
@@ -4972,6 +4995,7 @@ function clearAllData() {
 }
 
 function dzWipeDrafts(){
+  try { DZ_IDB.del(); dz.buf=null; dz.sheets={}; dz.vals={}; const w=document.getElementById('dz-work'); if(w) w.style.display='none'; const st=document.getElementById('dz-status'); if(st) st.textContent=''; } catch(e){}
   try { Object.keys(localStorage).filter(k=>k.indexOf('donia_dz_')===0).forEach(k=>localStorage.removeItem(k)); } catch(e){}
   try { if (typeof attKey!=='undefined') localStorage.removeItem(attKey); } catch(e){}
 }
@@ -5183,6 +5207,17 @@ const DZ_APP = [[18,'ممتاز'],[16,'جيد جدا'],[14,'جيد'],[12,'حسن
 const DZ_SHORT = {'01':'النشاطات','04':'الفرض','09':'الاختبار'};
 function dzApp(avg){ for (const [t,l] of DZ_APP) if (avg>=t) return l; return 'ضعيف جدا'; }
 function dzNumMax(v,max){ v=String(v==null?'':v).replace(',','.').trim(); if(v==='')return ''; const n=parseFloat(v); return (isNaN(n)||n<0||n>max)?null:n; }
+const DZ_IDB = {
+  open(){ return new Promise((res,rej)=>{ const r=indexedDB.open('donia_dz',1); r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+  async put(name,buf){ try{ const d=await this.open(); await new Promise((res,rej)=>{ const t=d.transaction('f','readwrite'); t.objectStore('f').put({name,buf,at:Date.now()},'last'); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }catch(e){} },
+  async get(){ try{ const d=await this.open(); return await new Promise((res)=>{ const q=d.transaction('f').objectStore('f').get('last'); q.onsuccess=()=>res(q.result||null); q.onerror=()=>res(null); }); }catch(e){ return null; } },
+  async del(){ try{ const d=await this.open(); await new Promise(res=>{ const t=d.transaction('f','readwrite'); t.objectStore('f').delete('last'); t.oncomplete=res; t.onerror=res; }); }catch(e){} }
+};
+async function dzRestoreFile(){
+  if (dz.buf) return; const r = await DZ_IDB.get(); if (!r || !r.buf) return;
+  dzLoad({ files:[ new File([r.buf], r.name) ] }, true);
+}
+function dzForgetFile(){ DZ_IDB.del(); }
 function dzKey(){ return 'donia_dz_' + dz.name; }
 function dzSave(){ try{ localStorage.setItem(dzKey(), JSON.stringify(dz.vals)); }catch(e){} }
 function dzCur(){ const s=document.getElementById('dz-sheet'); return s ? s.value : null; }
@@ -5210,12 +5245,12 @@ function dzUndo(){
   if (document.getElementById('dz-audit').classList.contains('show')) dzAuditRender();
   dzToast('↩️ تم التراجع');
 }
-function dzLoad(inp){
+function dzLoad(inp, restored){
   const f = inp.files[0]; if(!f) return;
   const r = new FileReader();
   r.onload = e => {
     try {
-      dz.buf = e.target.result; dz.name = f.name; dz.sheets = {}; dz.review = {}; dz.photo = {}; dz.sel = new Set(); dz.undo = [];
+      dz.buf = e.target.result; dz.name = f.name; if (!restored) DZ_IDB.put(f.name, dz.buf); dz.sheets = {}; dz.review = {}; dz.photo = {}; dz.sel = new Set(); dz.undo = [];
       const wb = XLSX.read(new Uint8Array(dz.buf), {type:'array'});
       wb.SheetNames.forEach(sn => {
         if (sn === 'Worksheet') return;
@@ -5244,7 +5279,7 @@ function dzLoad(inp){
       Object.keys(dz.sheets).forEach(sn=>{ const init=dz.sheets[sn].init; Object.keys(init).forEach(r=>{ dz.vals[sn]=dz.vals[sn]||{}; const cur=dz.vals[sn][r]=dz.vals[sn][r]||{}; Object.keys(init[r]).forEach(k=>{ if(cur[k]===undefined) cur[k]=init[r][k]; }); }); });
       const sel = document.getElementById('dz-sheet');
       sel.innerHTML = Object.keys(dz.sheets).map(k=>{const t=dz.sheets[k].title.match(/الفوج التربوي\s*:\s*(.+?)\s*مادة/);return `<option value="${k}">${k} — ${t?t[1]:''} (${dz.sheets[k].students.length})</option>`;}).join('');
-      document.getElementById('dz-status').textContent = '✅ ' + f.name;
+      document.getElementById('dz-status').textContent = (restored ? '♻️ استُرجع ملفك المحفوظ: ' : '✅ ') + f.name;
       document.getElementById('dz-work').style.display = 'block';
       if (!dz.view) dz.view = window.innerWidth < 760 ? 'cards' : 'table';
       document.getElementById('dz-undo').disabled = true;
@@ -5771,17 +5806,40 @@ function dzStats(sn){
 }
 const DZ_BINCOL=['#c62828','#e53935','#fb8c00','#fdd835','#9ccc65','#43a047','#2e7d32','#1b5e20'];
 const DZ_APPCOL=['#2e7d32','#43a047','#7cb342','#fdd835','#fb8c00','#e53935','#8e0000'];
-function dzReport(){
+function dzComment(sh,x,a){
+  let t = a>=16?'نتائج ممتازة؛ يُشجَّع على مواصلة التميّز وتكليفه بمهام التأطير.' : a>=14?'نتائج جيدة جدًا؛ بقليل من الاجتهاد يبلغ التميّز.' : a>=12?'نتائج جيدة؛ يُنصح بالمواظبة وتعميق الفهم.' : a>=10?'نتائج مقبولة؛ يحتاج إلى مزيد من الانتظام والعمل المنزلي.' : a>=8?'نتائج دون المتوسط بقليل؛ يُنصح بالدعم الفردي والمتابعة.' : 'نتائج ضعيفة؛ يستدعي برنامج دعم واستدعاء الولي.';
+  const rel = sh.cols.map(c=>({s:c.short, v:(x[c.L]/c.max)*20})).sort((p,q)=>p.v-q.v)[0];
+  if (rel && rel.v < a-3.5) t += ' نقطة الضعف: '+rel.s+'.';
+  return t;
+}
+function dzRanking(sn){
+  const sh=dz.sheets[sn], vals=dz.vals[sn]||{}; const L=[];
+  sh.students.forEach(s=>{ const x=vals[s.row]||{}; const a=dzAvg(sh,x); if(a!==null) L.push({name:(s.nom+' '+s.prenom).trim(), a, x}); });
+  L.sort((p,q)=>q.a-p.a); L.forEach((o,i)=>{ o.rank = (i&&Math.abs(o.a-L[i-1].a)<1e-9) ? L[i-1].rank : i+1; });
+  return L;
+}
+function dzReport(force){
   const sn=dzCur(), sh=dzSh(); const st=dzStats(sn); const m=document.getElementById('dz-rep-body');
+  if (st.done < st.n && force!==true){
+    const miss=st.n-st.done;
+    m.innerHTML=`<div style="text-align:center;padding:14px"><div style="font-size:2.4rem">⏳</div><h3>الحجز غير مكتمل</h3>
+      <p style="line-height:1.9">أُكمل <b>${st.done}</b> من <b>${st.n}</b> تلميذ، وبقي <b>${miss}</b>. التقرير يحتاج كل النقاط حتى تكون المعدلات ونسبة النجاح والترتيب صحيحة، لأن الأرقام الآن ستكون مضلِّلة.</p>
+      <button class="dz-vb" onclick="dzReport(true)">عرض تقرير جزئي مؤقت (للمكتملين فقط)</button></div>`;
+    document.getElementById('dz-rep').classList.add('show'); return; }
   if (!st.done){ m.innerHTML='<p>أكمل نقاط التلاميذ أولًا (كل الأعمدة) ليظهر التقرير.</p>'; document.getElementById('dz-rep').classList.add('show'); return; }
   const f=n=>(Math.round(n*100)/100);
-  m.innerHTML = `<h3>${dzEsc(sh.title)}</h3><div class="dz-chips">
+  const rk=dzRanking(sn);
+  const partialBanner = st.done<st.n ? `<div style="background:#fff3cd;color:#664d03;border:1px solid #ffda6a;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:.85rem">⚠️ تقرير جزئي مؤقت: يشمل ${st.done} من ${st.n} تلميذ فقط — لا يُعتمد عند المجلس.</div>` : '';
+  m.innerHTML = partialBanner + `<h3>${dzEsc(sh.title)}</h3><div class="dz-chips">
     <span class="dz-chip" style="background:#1e88e5">${st.done}/${st.n} تلميذ</span><span class="dz-chip" style="background:#43a047">معدل القسم ${f(st.mean)}</span>
     <span class="dz-chip" style="background:#8e24aa">نسبة النجاح ${f(st.pass)}٪</span><span class="dz-chip" style="background:#fb8c00">أعلى ${f(st.best.a)}</span><span class="dz-chip" style="background:#e53935">أدنى ${f(st.worst.a)}</span></div>
     <div class="dz-charts"><canvas id="dz-c1" width="520" height="300"></canvas><canvas id="dz-c2" width="520" height="300"></canvas></div>
     <h4>متوسط كل عمود</h4><p>${st.colMeans.map(c=>`${dzEsc(c.short)}: <b>${c.m==null?'—':f(c.m)}</b>`).join(' &nbsp;|&nbsp; ')}</p>
     <h4>🏆 أفضل التلاميذ</h4><ol>${st.top.map(o=>`<li>${dzEsc(o.name)} — ${f(o.a)}</li>`).join('')}</ol>
     <h4>⚠️ تلاميذ يحتاجون دعمًا (أقل من 8)</h4>${st.low.length?`<ul>${st.low.map(o=>`<li>${dzEsc(o.name)} — ${f(o.a)}</li>`).join('')}</ul>`:'<p>لا يوجد.</p>'}
+    <h4>🏅 الترتيب والتعليقات الذكية</h4>
+    <div style="overflow-x:auto"><table class="dz-tbl" style="width:100%;font-size:.8rem"><tr><th>الرتبة</th><th style="text-align:right">اللقب والاسم</th><th>المعدل</th><th>التقدير</th><th style="text-align:right">التعليق</th></tr>
+    ${rk.map(o=>`<tr><td><b>${o.rank}</b></td><td style="text-align:right">${dzEsc(o.name)}</td><td>${f(o.a)}</td><td>${dzApp(o.a)}</td><td style="text-align:right;font-size:.74rem">${dzEsc(dzComment(sh,o.x,o.a))}</td></tr>`).join('')}</table></div>
     <h4>توصيات مقترحة للمجلس</h4><ul>
       <li>${st.pass>=70?'نتائج جيدة: نسبة النجاح '+f(st.pass)+'٪ — يُنصح بتشجيع المتفوقين وتكليفهم بدعم أقرانهم.':st.pass>=50?'نتائج متوسطة: نسبة النجاح '+f(st.pass)+'٪ — يُنصح بحصص دعم للمتعثرين.':'نتائج ضعيفة: نسبة النجاح '+f(st.pass)+'٪ — يلزم خطة علاجية عاجلة وإشراك الأولياء.'}</li>
       ${st.low.length?`<li>استدعاء أولياء ${st.low.length} تلميذ بمعدل أقل من 8 ووضع برنامج دعم فردي.</li>`:''}
