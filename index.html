@@ -762,7 +762,8 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
                 <input type="file" id="dz-photo" accept="image/*" capture="environment" style="display:none" onchange="dzPhoto(this)">
                 <button class="btn btn-blue dz-b" onclick="dzVoiceOpen()">🎙️ إملاء صوتي</button>
                 <button class="btn btn-blue dz-b" onclick="dzQuickOpen()">⚡ لوحة سريعة</button>
-                <button class="btn dz-b" onclick="dzSmartFill()">✨ تعبئة التقديرات</button>
+                <button class="btn dz-b" onclick="dzSmartFill()">✨ حساب التقديرات (للعرض)</button>
+                <button class="btn dz-b" onclick="dzTeacherCopy()">📄 نسخة الأستاذ بالمعدلات</button>
                 <button class="btn dz-b" onclick="dzPrintSheet()">🖨️ طباعة الكشف</button>
                 <button class="btn dz-b" onclick="dzReport()">📊 تقرير المجلس</button>
               </div>
@@ -5290,7 +5291,7 @@ function dzSmartFill(quiet, only){
   return n;
 }
 // ---- درع التدقيق الذكي ----
-dz.ack = new Set(); dz.gate = 'download';
+dz.ack = new Set(); dz.gate = 'download'; dz.incObs = false;
 function dzAuditScan(){
   const out={bad:[],empty:[],obs:[],warn:[],sheets:0,untouched:[]};
   Object.keys(dz.sheets).forEach(sn=>{
@@ -5304,7 +5305,7 @@ function dzAuditScan(){
         else if (Math.round(v*100)/100!==v || (v*4)%1!==0) { const k=sn+'|'+s.row+'|'+c.L; if(!dz.ack.has(k)) out.warn.push({k,name,col:c.short,msg:'قيمة غير معتادة ('+v+') — الأرباع المعتادة .25/.5/.75'}); }
       });
       if (full){ const vs=sh.cols.map(c=>x[c.L]); if (Math.max(...vs)-Math.min(...vs)>=12){ const k=sn+'|'+s.row+'|gap'; if(!dz.ack.has(k)) out.warn.push({k,name,col:'',msg:'فرق كبير بين الأعمدة ('+vs.join(' / ')+') — تأكد من القراءة'}); }
-        if (sh.obs && !(x[sh.obs]&&String(x[sh.obs]).trim())) out.obs.push({sn,row:s.row,name}); }
+        if (dz.incObs && sh.obs && !(x[sh.obs]&&String(x[sh.obs]).trim())) out.obs.push({sn,row:s.row,name}); }
     });
   });
   return out;
@@ -5316,7 +5317,9 @@ function dzAuditClose(){ document.getElementById('dz-audit').classList.remove('s
 function dzAuditRender(){
   const r=dzAuditScan(); const m=document.getElementById('dz-audit-body');
   const chip=(n,l,c)=>`<span class="dz-chip" style="background:${c}">${n} ${l}</span>`;
-  let h = `<div class="dz-chips">${chip(r.bad.length,'قيمة خاطئة','#e53935')}${chip(r.empty.length,'خانة فارغة','#fb8c00')}${chip(r.obs.length,'تقدير ناقص','#1e88e5')}${chip(r.warn.length,'تنبيه','#8e24aa')}</div>`;
+  let h = `<div class="dz-chips">${chip(r.bad.length,'قيمة خاطئة','#e53935')}${chip(r.empty.length,'خانة فارغة','#fb8c00')}${dz.incObs?chip(r.obs.length,'تقدير ناقص','#1e88e5'):''}${chip(r.warn.length,'تنبيه','#8e24aa')}</div>`;
+  h += `<p class="dz-note" style="color:var(--green)">✔ سيُعاد الملف كما استلمته من الإدارة <b>دون أي تغيير</b>: تُكتب النقاط فقط في خانات النشاطات والفرض والاختبار، فيُقبل في المنصة.</p>`;
+  h += `<label class="dz-note" style="display:block"><input type="checkbox" ${dz.incObs?'checked':''} onchange="dz.incObs=this.checked;dzAuditRender()"> تضمين عمود «التقديرات» في الملف (غير مطلوب للمنصة — اتركه مغلقًا إلا إن طلبته الإدارة)</label>`;
   if (!r.sheets) h += '<p>لم تُعبَّأ أي نقطة بعد.</p>';
   if (r.untouched.length) h += `<p class="dz-note">أفواج لم تُعبَّأ ولن تتغير في الملف: ${r.untouched.map(dzEsc).join('، ')}</p>`;
   const inp=(it)=>`<input class="dz-in" inputmode="decimal" placeholder="0–${it.max}" data-sn="${it.sn}" data-r="${it.row}" data-c="${it.L}" onchange="dzAuditFix(this)">`;
@@ -5329,7 +5332,7 @@ function dzAuditRender(){
   const blocked = r.bad.length>0 || !r.sheets;
   const btn=document.getElementById('dz-audit-go');
   btn.disabled = blocked;
-  btn.textContent = blocked ? (r.bad.length?'صحّح القيم الخاطئة أولًا':'لا بيانات للتصدير') : ('✅ '+(dz.gate==='share'?'إرسال':'تحميل')+' الملف'+(r.empty.length?` (مع ${r.empty.length} خانة فارغة)`:'')+(r.obs.length?' — التقديرات الناقصة ستُترك فارغة':''));
+  btn.textContent = blocked ? (r.bad.length?'صحّح القيم الخاطئة أولًا':'لا بيانات للتصدير') : ('✅ '+(dz.gate==='share'?'إرسال':'تحميل')+' الملف'+(r.empty.length?` (مع ${r.empty.length} خانة فارغة)`:'')+'');
 }
 function dzAuditFix(el){
   const sn=el.dataset.sn, row=+el.dataset.r, L=el.dataset.c, col=dz.sheets[sn].cols.find(c=>c.L===L);
@@ -5342,14 +5345,14 @@ async function dzAuditGo(){ document.getElementById('dz-audit').classList.remove
 // ---- التصدير: تعديل XML للملف الأصلي فقط (يحفظ التنسيق والحماية والصفوف المخفية) ----
 async function dzBuild(){
   if (typeof JSZip==='undefined') throw new Error('مكتبة الضغط غير محمّلة، تحقّقي من الاتصال');
-  const zip = await JSZip.loadAsync(dz.buf);
+  const zip = await JSZip.loadAsync(dz.buf, {createFolders:false});
   const wbx = new DOMParser().parseFromString(await zip.file('xl/workbook.xml').async('string'),'text/xml');
   const rels = new DOMParser().parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'),'text/xml');
   const relMap = {}; [...rels.getElementsByTagName('Relationship')].forEach(r=>relMap[r.getAttribute('Id')]=r.getAttribute('Target'));
   let missed = 0;
   for (const sEl of [...wbx.getElementsByTagName('sheet')]) {
     const name = sEl.getAttribute('name'); if(!dz.vals[name] || !dz.sheets[name]) continue;
-    const sh = dz.sheets[name]; const letters = sh.cols.map(c=>c.L).concat(sh.obs?[sh.obs]:[]);
+    const sh = dz.sheets[name]; const letters = sh.cols.map(c=>c.L).concat(sh.obs && dz.incObs ? [sh.obs] : []);   // الافتراضي: النقاط فقط ليُقبل الملف في المنصة
     let t = relMap[sEl.getAttribute('r:id')] || relMap[sEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')];
     const path = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.?\//,'');
     let xml = await zip.file(path).async('string');
@@ -5362,7 +5365,7 @@ async function dzBuild(){
           return c===sh.obs ? `<c r="${c}${row}"${attrs} t="inlineStr"><is><t>${dzEsc(val)}</t></is></c>` : `<c r="${c}${row}"${attrs}><v>${val}</v></c>`; });
       });
     });
-    zip.file(path, xml);
+    zip.file(path, xml, {createFolders:false});
   }
   dz.missed = missed;
   return zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression:'DEFLATE'});
@@ -5376,6 +5379,18 @@ async function dzExport(share){
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.click();
     if (!dz.missed) dzToast(share ? 'ℹ️ تم التحميل — أرسله للإدارة عبر واتساب أو البريد' : '✅ تم تحميل الملف المعبّأ');
   } catch(e){ if(e.name!=='AbortError') dzToast('❌ '+e.message); }
+}
+// ---- نسخة الأستاذ الخاصة (بالمعدلات والتقديرات) — لا تُرسل للإدارة ----
+function dzTeacherCopy(){
+  const wb = XLSX.utils.book_new(); let any=false;
+  Object.keys(dz.sheets).forEach(sn=>{ const sh=dz.sheets[sn], v=dz.vals[sn]||{}; if(!Object.keys(v).length) return; any=true;
+    const aoa=[[sh.head[3]],[sh.title],[],['#','رقم التعريف','اللقب','الاسم'].concat(sh.cols.map(c=>c.short),['المعدل','التقدير'])];
+    sh.students.forEach((s,i)=>{ const x=v[s.row]||{}; const a=dzAvg(sh,x);
+      aoa.push([i+1,s.mat,s.nom,s.prenom].concat(sh.cols.map(c=>dzFilled(x,c.L)?x[c.L]:''),[a===null?'':Math.round(a*100)/100, a===null?'':dzApp(a)])); });
+    const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!views']=[{rightToLeft:true}]; ws['!cols']=[{wch:4},{wch:20},{wch:14},{wch:16}].concat(sh.cols.map(()=>({wch:11})),[{wch:9},{wch:11}]);
+    XLSX.utils.book_append_sheet(wb,ws,sn.slice(0,31)); });
+  if(!any) return dzToast('لا توجد نقاط بعد');
+  XLSX.writeFile(wb, dz.name.replace(/\.xlsx$/i,'')+'-نسخة الأستاذ.xlsx'); dzToast('✅ حُمّلت نسختك الخاصة (بالمعدلات) — لا ترسلها للإدارة');
 }
 // ---- الطباعة ----
 function dzPrintHtml(html){
