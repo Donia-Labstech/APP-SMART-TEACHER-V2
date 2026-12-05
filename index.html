@@ -559,6 +559,9 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
         <span class="nav-icon">📖</span> القصص ومسرح الطفل
       </button>
       <div class="nav-section-label">النظام</div>
+      <button class="nav-item" onclick="window.open('forum.html','_blank')">
+        <span class="nav-icon">💬</span> منتدى الأساتذة
+      </button>
       <button class="nav-item" onclick="showPage('guide', this)">
         <span class="nav-icon">📘</span> دليل الاستخدام
       </button>
@@ -1606,11 +1609,11 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
               </div>
               <span class="model-badge badge-free">مجاني</span>
             </div>
-            <div class="model-card" onclick="selectModel('groq','llama-3.3-70b-versatile',this)">
+            <div class="model-card" onclick="selectModel('groq','openai/gpt-oss-120b',this)">
               <div class="model-dot"></div>
               <div style="flex:1">
-                <div class="model-name">⚡ Groq (LLaMA 70B)</div>
-                <div class="model-desc">llama-3.3-70b — سريع جداً ومجاني</div>
+                <div class="model-name">⚡ Groq (GPT-OSS 120B)</div>
+                <div class="model-desc">gpt-oss-120b — سريع جداً ومجاني</div>
               </div>
               <span class="model-badge badge-fast">سريع</span>
             </div>
@@ -2922,7 +2925,7 @@ function renderLicenseStatus() {
 const FALLBACK_CHAIN = [
   { provider: 'gemini', model: 'gemini-2.0-flash' },
   { provider: 'deepseek', model: 'deepseek-v4-flash' },
-  { provider: 'groq', model: 'llama-3.3-70b-versatile' },
+  { provider: 'groq', model: 'openai/gpt-oss-120b' },
   { provider: 'cerebras', model: 'llama3.1-70b' }
 ];
 
