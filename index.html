@@ -792,7 +792,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
               <div class="dz-vcard" id="dz-vcard"></div>
               <hr style="border:0;border-top:1px solid var(--border,#ddd);margin:10px 0">
               <div class="dz-tools"><b>🔊 مراجعة صوتية</b>
-                <select id="dz-rdlang"><option value="ar-SA">بالعربية</option><option value="fr-FR">en français</option></select>
+                <select id="dz-rdlang"><option value="ar-SA">بالعربية</option><option value="fr-FR">en français</option><option value="en-US">in English</option></select>
                 <select id="dz-rdrate"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.3">سريع</option></select>
                 <button id="dz-rdgo" onclick="dzReadToggle()">🔊 اقرأ لي للمراجعة</button></div>
               <div class="dz-note">قل «تأكيد» أو «نعم» لتسجيل ما سمعه، و«إلغاء» لتجاهله، و«تخطي» أو «رجوع» للتنقل. أمثلة: «اثنا عشر ونصف»، «خمسطاش»، «dix sept»، «12 فاصلة 75».</div>
@@ -3475,35 +3475,86 @@ function scheduleCloudSave(key, getValueFn, label) {
 }
 
 function saveGradesToCloud() {
-  scheduleCloudSave('grade_data_v1', () => ({ gradeData, currentClass, currentTrimester }), 'الدرجات');
+  scheduleCloudSave('grade_data_v1', () => ({ gradeData, currentClass, currentTrimester, year: (userProfile && userProfile.year) || '' }), 'الدرجات');
 }
 function saveAttendanceToCloud() {
-  scheduleCloudSave('attendance_state_v1', () => attState, 'الحضور');
+  scheduleCloudSave('attendance_state_v1', () => Object.assign({}, attState, { __year: (userProfile && userProfile.year) || '' }), 'الحضور');
 }
 
 // تُستدعى مرة واحدة بعد تسجيل الدخول — تحمّل النسخة السحابية فقط إذا كانت
 // البيانات المحلية فارغة، حتى لا تُستبدَل تعديلات محلية حديثة بالخطأ.
 async function loadCloudDataOnStartup() {
+  const curYear = (userProfile && userProfile.year) || '';
+  const sameYear = y => !!y && y === curYear;
+  const stale = { grades:null, att:null };
   if (gradeData.length === 0) {
-    const cloudGrades = await cloudLoadKey('grade_data_v1');
-    if (cloudGrades && Array.isArray(cloudGrades.gradeData) && cloudGrades.gradeData.length > 0) {
-      gradeData = cloudGrades.gradeData;
-      if (cloudGrades.currentClass) currentClass = cloudGrades.currentClass;
-      if (cloudGrades.currentTrimester) currentTrimester = cloudGrades.currentTrimester;
-      renderAllData();
-      showNotif('☁️ تم تحميل آخر نسخة محفوظة من الدرجات');
-      if (typeof refreshFojDropdown === 'function') refreshFojDropdown();
+    const cg = await cloudLoadKey('grade_data_v1');
+    if (cg && Array.isArray(cg.gradeData) && cg.gradeData.length > 0) {
+      if (sameYear(cg.year)) {
+        gradeData = cg.gradeData;
+        if (cg.currentClass) currentClass = cg.currentClass;
+        if (cg.currentTrimester) currentTrimester = cg.currentTrimester;
+        renderAllData();
+        showNotif('☁️ تم تحميل آخر نسخة محفوظة من الدرجات');
+        if (typeof refreshFojDropdown === 'function') refreshFojDropdown();
+      } else stale.grades = cg; // سنة مختلفة أو نسخة قديمة بلا ختم سنة
     }
   }
   const localAttEmpty = !attState || Object.keys(attState).length === 0;
   if (localAttEmpty) {
-    const cloudAtt = await cloudLoadKey('attendance_state_v1');
-    if (cloudAtt && Object.keys(cloudAtt).length > 0) {
-      attState = cloudAtt;
-      if (typeof updateAttendanceFromGrades === 'function') updateAttendanceFromGrades();
-      showNotif('☁️ تم تحميل آخر نسخة محفوظة من الحضور');
+    const ca = await cloudLoadKey('attendance_state_v1');
+    if (ca && Object.keys(ca).filter(k=>k!=='__year').length > 0) {
+      if (sameYear(ca.__year)) {
+        const c = Object.assign({}, ca); delete c.__year; attState = c;
+        if (typeof updateAttendanceFromGrades === 'function') updateAttendanceFromGrades();
+        showNotif('☁️ تم تحميل آخر نسخة محفوظة من الحضور');
+      } else stale.att = ca;
     }
   }
+  if (stale.grades || stale.att) showStaleCloudModal(stale);
+}
+// نسخة سحابية من سنة أخرى (أو بلا ختم): لا تُحمَّل تلقائيًا — يقرّر المستخدم
+function showStaleCloudModal(stale) {
+  window._staleCloud = stale;
+  const y = (stale.grades && stale.grades.year) || (stale.att && stale.att.__year) || 'غير محددة';
+  const n = stale.grades ? stale.grades.gradeData.length : 0;
+  let m = document.getElementById('stale-cloud-modal');
+  if (!m) { m = document.createElement('div'); m.id='stale-cloud-modal'; m.className='modal-bg'; document.body.appendChild(m); }
+  m.innerHTML = `<div class="modal" style="max-width:460px;text-align:center">
+    <h3>☁️ بيانات قديمة في السحابة</h3>
+    <p style="line-height:1.9">وُجدت نسخة سحابية من السنة <b>${esc(String(y))}</b> (${n} تلميذ) بينما سنتك الحالية <b>${esc(curYearLabel())}</b>.<br>هل هي لسنة سابقة وتريد حذفها نهائيًا، أم تريد استعادتها؟</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn-primary" onclick="staleCloudDelete()">🗑️ حذفها (سنة سابقة)</button>
+      <button class="btn" onclick="staleCloudRestore()">↩️ استعادتها</button>
+      <button class="btn" onclick="document.getElementById('stale-cloud-modal').classList.remove('show')">لاحقًا</button>
+    </div></div>`;
+  m.classList.add('show');
+}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function curYearLabel(){ return (userProfile && userProfile.year) || ''; }
+async function staleCloudDelete() {
+  const st = window._staleCloud || {};
+  try { if (st.grades) await cloudSaveKey('archive_' + String(st.grades.year||'old').replace(/[^0-9a-zA-Z_.-]/g,'_'), st.grades); } catch(e){}
+  await resetCloudForYear();
+  document.getElementById('stale-cloud-modal').classList.remove('show');
+  showNotif('🗑️ حُذفت النسخة السحابية القديمة (وأُرشفت للأمان)');
+}
+function staleCloudRestore() {
+  const st = window._staleCloud || {};
+  if (st.grades) { gradeData = st.grades.gradeData; if (st.grades.currentClass) currentClass = st.grades.currentClass; if (st.grades.currentTrimester) currentTrimester = st.grades.currentTrimester; }
+  if (st.att) { const c = Object.assign({}, st.att); delete c.__year; attState = c; }
+  renderAllData(); saveGradesToCloud(); saveAttendanceToCloud();
+  document.getElementById('stale-cloud-modal').classList.remove('show');
+  showNotif('↩️ تمت استعادة النسخة السحابية');
+}
+// تفريغ النسخة السحابية للسنة الحالية (يُستدعى عند: سنة جديدة / مسح كل البيانات)
+async function resetCloudForYear() {
+  const y = curYearLabel();
+  clearTimeout(_cloudSaveTimers['grade_data_v1']); clearTimeout(_cloudSaveTimers['attendance_state_v1']);
+  try {
+    await cloudSaveKey('grade_data_v1', { gradeData: [], year: y });
+    await cloudSaveKey('attendance_state_v1', { __year: y });
+  } catch(e) {}
 }
 
 function subjectLanguageInstruction(subject) {
@@ -4802,9 +4853,12 @@ function executeNewYear() {
   // Reset for new year
   gradeData = [];
   allTrimesters = { '1': {}, '2': {}, '3': {} };
+  attState = {};
   localStorage.setItem('donia_trimesters', JSON.stringify(allTrimesters));
+  dzWipeDrafts();
   userProfile.year = newYear;
   localStorage.setItem('donia_profile', JSON.stringify(userProfile));
+  resetCloudForYear();
   document.getElementById('topbar-year').textContent = newYear;
   if (document.getElementById('setting-year')) document.getElementById('setting-year').value = newYear;
   updateDashboard();
@@ -4818,13 +4872,19 @@ function executeNewYear() {
 // ============================================================
 function confirmClearData() { document.getElementById('clear-modal').classList.add('show'); }
 function clearAllData() {
-  gradeData = []; allTrimesters = {'1':{},'2':{},'3':{}}; ragDocuments = [];
+  gradeData = []; allTrimesters = {'1':{},'2':{},'3':{}}; ragDocuments = []; attState = {};
   localStorage.removeItem('donia_trimesters'); localStorage.removeItem('donia_rag');
+  dzWipeDrafts(); resetCloudForYear();
+  try { renderAllData(); } catch(e) {}
   updateDashboard(); loadRagList();
   document.getElementById('clear-modal').classList.remove('show');
   showNotif('🗑️ تم مسح جميع البيانات');
 }
 
+function dzWipeDrafts(){
+  try { Object.keys(localStorage).filter(k=>k.indexOf('donia_dz_')===0).forEach(k=>localStorage.removeItem(k)); } catch(e){}
+  try { if (typeof attKey!=='undefined') localStorage.removeItem(attKey); } catch(e){}
+}
 // Auto-save every 5 minutes
 setInterval(() => { if (gradeData.length > 0) autoBackup(); }, 5 * 60 * 1000);
 
@@ -5221,14 +5281,37 @@ function dzReadStart(){
 }
 function dzReadStop(){ dz.rd.on=false; try{ speechSynthesis.cancel(); }catch(e){} const b=document.getElementById('dz-rdgo'); if(b) b.textContent='🔊 اقرأ لي للمراجعة'; }
 function dzReadToggle(){ dz.rd.on ? dzReadStop() : dzReadStart(); }
+let _dzVoices=[];
+function dzLoadVoices(){ try{ _dzVoices=speechSynthesis.getVoices()||[]; }catch(e){ _dzVoices=[]; } }
+if (window.speechSynthesis){ dzLoadVoices(); speechSynthesis.onvoiceschanged=dzLoadVoices; }
+function dzPickVoice(lang){
+  dzLoadVoices(); const p=lang.slice(0,2).toLowerCase();
+  const m=_dzVoices.filter(v=>(v.lang||'').toLowerCase().replace('_','-').indexOf(p)===0);
+  if(!m.length) return null;
+  return m.find(v=>(v.lang||'').toLowerCase().replace('_','-')===lang.toLowerCase())||m.find(v=>!v.localService)||m[0];
+}
+const DZ_HAS_AR = t => /[\u0600-\u06FF]/.test(t||'');
 function dzReadNext(){
   const sh=dzSh(), sn=dzCur(); if(!dz.rd.on) return;
   if (dz.rd.i>=sh.students.length){ dzReadStop(); return dzToast('✅ انتهت المراجعة'); }
-  const s=sh.students[dz.rd.i], x=(dz.vals[sn]||{})[s.row]||{}; const fr=/^fr/.test(document.getElementById('dz-rdlang').value);
-  const say = n => String(n).replace('.', fr?' virgule ':' فاصلة ');
-  const text = (dz.rd.i+1)+'. '+s.nom+' '+s.prenom+'. '+sh.cols.map(c=>c.short+': '+(dzFilled(x,c.L)?say(x[c.L]):(fr?'vide':'فارغ'))).join('. ');
-  const u = new SpeechSynthesisUtterance(text); u.lang=document.getElementById('dz-rdlang').value; u.rate=parseFloat(document.getElementById('dz-rdrate').value)||1;
-  u.onstart = ()=>dzPoint(s.row); u.onend = ()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } }; u.onerror = ()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } };
+  const s=sh.students[dz.rd.i], x=(dz.vals[sn]||{})[s.row]||{};
+  const want=document.getElementById('dz-rdlang').value, wp=want.slice(0,2);
+  let voice=dzPickVoice(want), mode=wp;           // ar | fr | en
+  if(!voice){                                      // لا يوجد صوت للغة المطلوبة
+    const alt = dzPickVoice('fr-FR')&&wp!=='fr' ? 'fr-FR' : (dzPickVoice('en-US')?'en-US':null);
+    if(alt){ voice=dzPickVoice(alt); mode=alt.slice(0,2); }
+    if(!dz.rd.warned){ dz.rd.warned=true; dzToast(wp==='ar' ? '⚠️ لا يوجد صوت عربي في جهازك — ثبّت حزمة الكلام العربية: إعدادات ويندوز ← الوقت واللغة ← الكلام (أو استعمل Edge/الهاتف). سأقرأ الأرقام فقط.' : '⚠️ لا يوجد صوت للغة المختارة في هذا الجهاز'); }
+  }
+  const L={ ar:{sep:'. ',empty:'فارغ',dot:' فاصلة ',st:'التلميذ'}, fr:{sep:'. ',empty:'vide',dot:' virgule ',st:'élève'}, en:{sep:'. ',empty:'empty',dot:' point ',st:'student'} }[mode]||{sep:'. ',empty:'empty',dot:' point ',st:'student'};
+  const say=n=>String(n).replace('.',L.dot);
+  const nm=(s.nom+' '+s.prenom).trim();
+  const nameOk = mode==='ar' ? true : !DZ_HAS_AR(nm);   // لا نقرأ اسمًا عربيًا بصوت غير عربي
+  const colName = (c,i)=> (mode==='ar' ? c.short : (DZ_HAS_AR(c.short)? ((mode==='fr'?'note ':'grade ')+(i+1)) : c.short));
+  const text=(dz.rd.i+1)+'. '+(nameOk?nm:L.st+' '+(dz.rd.i+1))+'. '+sh.cols.map((c,i)=>colName(c,i)+': '+(dzFilled(x,c.L)?say(x[c.L]):L.empty)).join(L.sep);
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang = voice ? voice.lang : (mode==='ar'?'ar-SA':mode==='fr'?'fr-FR':'en-US'); if(voice) u.voice=voice;
+  u.rate=parseFloat(document.getElementById('dz-rdrate').value)||1;
+  u.onstart=()=>dzPoint(s.row); u.onend=()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } }; u.onerror=()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } };
   speechSynthesis.speak(u);
 }
 
