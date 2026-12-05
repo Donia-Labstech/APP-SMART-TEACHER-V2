@@ -697,6 +697,31 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
         <div id="eval-tab-digit" class="eval-tab" style="display:none;">
 <style>
 #eval-tab-digit .dz-b{padding:8px 12px;font-size:.82rem}
+
+.dzr{border-radius:18px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,#1b1464 0%,#3a1c8f 45%,#0f7a8a 100%);box-shadow:0 10px 30px rgba(40,20,120,.35);padding:14px;position:relative;overflow:hidden}
+.dzr::before{content:"";position:absolute;inset:-40% auto auto -20%;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+.dzr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;position:relative}
+.dzr-title{display:flex;gap:10px;align-items:center}.dzr-title b{font-size:1.05rem;display:block}.dzr-title small{opacity:.78;font-size:.76rem;display:block;margin-top:2px}
+.dzr-ico{font-size:1.7rem;background:rgba(255,255,255,.16);border-radius:14px;padding:6px 9px}
+.dzr-x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:1rem}
+.dzr-stage{position:relative;text-align:center;margin:14px 0 10px;padding:16px 10px;border-radius:16px;background:rgba(255,255,255,.1);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.18)}
+.dzr-num{display:inline-block;min-width:44px;font-size:.85rem;font-weight:700;background:#ffd54a;color:#3a2a00;border-radius:20px;padding:2px 12px}
+.dzr-name{font-size:1.45rem;font-weight:800;margin:8px 0 12px;line-height:1.5;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+.dzr-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.dzr-chip{min-width:92px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);transition:.25s}
+.dzr-chip small{display:block;font-size:.7rem;opacity:.8}.dzr-chip b{font-size:1.35rem;display:block;direction:ltr}
+.dzr-chip.empty{background:rgba(255,82,82,.28);border-color:#ff8a80}.dzr-chip.empty b{font-size:.95rem;color:#ffd2cf}
+.dzr-chip.now{background:#fff;color:#2a1a70;transform:scale(1.07);box-shadow:0 0 0 3px #ffd54a}
+.dzr-bar{height:6px;background:rgba(255,255,255,.18);border-radius:6px;margin-top:14px;overflow:hidden}.dzr-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54a,#ff8a65);transition:width .3s}
+.dzr-ctl{display:flex;gap:12px;justify-content:center;align-items:center;position:relative}
+.dzr-b{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:1.2rem;cursor:pointer}
+.dzr-play{border:0;border-radius:30px;padding:13px 30px;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ffd54a,#ff9800);color:#3a2000;box-shadow:0 6px 18px rgba(255,152,0,.45)}
+.dzr-opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;font-size:.8rem;position:relative}
+.dzr-opts label{display:flex;flex-direction:column;gap:3px;opacity:.95}
+.dzr-opts select{font:inherit;padding:6px 8px;border-radius:9px;border:0;max-width:200px;background:rgba(255,255,255,.95);color:#222}
+.dzr-test{align-self:flex-end;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:9px;padding:7px 12px;cursor:pointer;font:inherit}
+.dzr-warn{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,193,7,.18);border:1px solid #ffd54a;font-size:.8rem;line-height:1.8;position:relative}
+.dzr-open{background:linear-gradient(135deg,#3a1c8f,#0f7a8a)!important;color:#fff!important;border:0!important}
 .dz-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .dz-vb{border:1px solid var(--border,#ccc);background:var(--surface,#f4f4f4);color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:.82rem}
 .dz-vb.on{background:var(--blue,#2f5bea);color:#fff;border-color:transparent}
@@ -762,6 +787,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
                 <input type="file" id="dz-photo" accept="image/*" capture="environment" style="display:none" onchange="dzPhoto(this)">
                 <button class="btn btn-blue dz-b" onclick="dzVoiceOpen()">🎙️ إملاء صوتي</button>
                 <button class="btn btn-blue dz-b" onclick="dzQuickOpen()">⚡ لوحة سريعة</button>
+                <button class="btn dz-b dzr-open" onclick="dzReaderOpen()">🎧 قارئ المراجعة</button>
                 <button class="btn dz-b" onclick="dzSmartFill()">✨ حساب التقديرات (للعرض)</button>
                 <button class="btn dz-b" onclick="dzTeacherCopy()">📄 نسخة الأستاذ بالمعدلات</button>
                 <button class="btn dz-b" onclick="dzPrintSheet()">🖨️ طباعة الكشف</button>
@@ -779,6 +805,30 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
               <div id="dz-info" style="font-size:0.78rem;color:var(--text3);margin-top:4px;"></div>
               <div id="dz-msg" style="font-size:0.82rem;margin-top:8px;"></div>
             </div>
+            <div class="dzr" id="dz-reader" style="display:none;">
+              <div class="dzr-head">
+                <div class="dzr-title"><span class="dzr-ico">🎧</span><div><b>قارئ المراجعة الصوتي</b><small>يقرأ لك الاسم والنقاط والخانات الفارغة لتتأكد دون النظر إلى الشاشة</small></div></div>
+                <button class="dzr-x" onclick="dzReaderClose()" aria-label="إغلاق">✕</button>
+              </div>
+              <div class="dzr-stage">
+                <div class="dzr-num" id="dz-rdnum">—</div>
+                <div class="dzr-name" id="dz-rdname">اضغط ▶ للبدء</div>
+                <div class="dzr-chips" id="dz-rdchips"></div>
+                <div class="dzr-bar"><i id="dz-rdbar"></i></div>
+              </div>
+              <div class="dzr-ctl">
+                <button class="dzr-b" onclick="dzReadPrev()" title="السابق">⏮</button>
+                <button class="dzr-play" id="dz-rdgo" onclick="dzReadToggle()">▶ ابدأ القراءة</button>
+                <button class="dzr-b" onclick="dzReadSkip()" title="التالي">⏭</button>
+              </div>
+              <div class="dzr-opts">
+                <label>اللغة <select id="dz-rdlang" onchange="dzReaderVoices()"><option value="ar-SA">العربية</option><option value="fr-FR">Français</option><option value="en-US">English</option></select></label>
+                <label>الصوت <select id="dz-rdvoice"></select></label>
+                <label>السرعة <select id="dz-rdrate"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.3">سريع</option></select></label>
+                <button class="dzr-test" onclick="dzReadTest()">🔈 جرّب الصوت</button>
+              </div>
+              <div class="dzr-warn" id="dz-rdwarn" style="display:none"></div>
+            </div>
             <div class="dz-panel" id="dz-voice" style="display:none;">
               <div class="dz-tools">
                 <b>🎙️ الإملاء الصوتي</b>
@@ -790,11 +840,6 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
                 <button onclick="dzVoiceClose()">✕</button>
               </div>
               <div class="dz-vcard" id="dz-vcard"></div>
-              <hr style="border:0;border-top:1px solid var(--border,#ddd);margin:10px 0">
-              <div class="dz-tools"><b>🔊 مراجعة صوتية</b>
-                <select id="dz-rdlang"><option value="ar-SA">بالعربية</option><option value="fr-FR">en français</option><option value="en-US">in English</option></select>
-                <select id="dz-rdrate"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.3">سريع</option></select>
-                <button id="dz-rdgo" onclick="dzReadToggle()">🔊 اقرأ لي للمراجعة</button></div>
               <div class="dz-note">قل «تأكيد» أو «نعم» لتسجيل ما سمعه، و«إلغاء» لتجاهله، و«تخطي» أو «رجوع» للتنقل. أمثلة: «اثنا عشر ونصف»، «خمسطاش»، «dix sept»، «12 فاصلة 75».</div>
             </div>
             <div class="card" style="overflow-x:auto;"><div id="dz-list"></div></div>
@@ -5272,18 +5317,54 @@ function dzVoiceCommit(){
 }
 function dzVoiceCancel(){ clearTimeout(dz.v.timer); dz.v.pend=null; dzVoiceShow(); }
 // ---- المراجعة الصوتية: يقرأ الأسماء والنقاط ويتتبّع القائمة ----
-dz.rd = { on:false, i:0 };
+dz.rd = { on:false, i:0, tok:0 };
+function dzReaderOpen(){
+  if(!dzSh()) return dzToast('⚠️ حمّل ملف الكشف أولًا');
+  document.getElementById('dz-reader').style.display='block'; dzReaderVoices(); dzReaderUI(dz.cur?Math.max(0,dzSh().students.findIndex(s=>s.row===dz.cur)):0);
+  document.getElementById('dz-reader').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function dzReaderClose(){ dzReadStop(); document.getElementById('dz-reader').style.display='none'; }
+function dzReaderVoices(){
+  dzLoadVoices(); const lang=document.getElementById('dz-rdlang').value, p=lang.slice(0,2), sel=document.getElementById('dz-rdvoice');
+  const list=_dzVoices.filter(v=>(v.lang||'').toLowerCase().indexOf(p)===0);
+  sel.innerHTML='<option value="">تلقائي (الأفضل)</option>'+list.map(v=>'<option value="'+v.name.replace(/"/g,'&quot;')+'">'+v.name.replace(/</g,'')+(v.localService?'':' ☁')+'</option>').join('');
+  const w=document.getElementById('dz-rdwarn');
+  if(!list.length){
+    w.style.display='block';
+    w.innerHTML = p==='ar' ? '⚠️ <b>جهازك لا يملك صوتًا عربيًا</b>، لذلك لن يُنطق الاسم بالعربية.<br>• <b>ويندوز:</b> الإعدادات ← الوقت واللغة ← اللغة والمنطقة ← أضف العربية ← «الكلام»، ثم أعد تشغيل المتصفح.<br>• أو افتح التطبيق في <b>Microsoft Edge</b> فهو يوفّر أصواتًا عربية سحابية (Hamed / Zariyah).<br>• على الهاتف (أندرويد/آيفون) يعمل مباشرة.' : '⚠️ لا يوجد صوت لهذه اللغة في جهازك؛ سيُستعمل صوت بديل.';
+  } else { w.style.display='none'; }
+}
+function dzReaderUI(i){
+  const sh=dzSh(); if(!sh) return; const n=sh.students.length; i=Math.max(0,Math.min(n-1,i)); const s=sh.students[i]; const x=(dz.vals[dzCur()]||{})[s.row]||{};
+  document.getElementById('dz-rdnum').textContent=(i+1)+' / '+n;
+  document.getElementById('dz-rdname').textContent=(s.nom+' '+s.prenom).trim();
+  document.getElementById('dz-rdchips').innerHTML=sh.cols.map((c,k)=>{ const f=dzFilled(x,c.L); return '<div class="dzr-chip'+(f?'':' empty')+'" data-k="'+k+'"><small>'+c.short+'</small><b>'+(f?x[c.L]:'فارغ')+'</b></div>'; }).join('');
+  document.getElementById('dz-rdbar').style.width=Math.round((i+1)/n*100)+'%';
+}
 function dzReadStart(){
   if (!window.speechSynthesis) return dzToast('⚠️ القراءة الصوتية غير مدعومة في هذا المتصفح');
   const sh=dzSh(); const from = dz.cur ? sh.students.findIndex(s=>s.row===dz.cur) : 0;
-  dz.rd = { on:true, i: Math.max(0,from), paused:false };
-  document.getElementById('dz-rdgo').textContent='⏹ إيقاف القراءة'; dzReadNext();
+  dz.rd = { on:true, i: Math.max(0,from), warned:false, tok:(dz.rd.tok||0)+1 };
+  if(dz.rd.i===0 && dz._rdKeep!==undefined){ dz.rd.i=dz._rdKeep; }
+  document.getElementById('dz-rdgo').textContent='⏸ إيقاف'; dzReadNext();
 }
-function dzReadStop(){ dz.rd.on=false; try{ speechSynthesis.cancel(); }catch(e){} const b=document.getElementById('dz-rdgo'); if(b) b.textContent='🔊 اقرأ لي للمراجعة'; }
+function dzReadStop(){ dz.rd.on=false; dz.rd.tok=(dz.rd.tok||0)+1; dz._rdKeep=dz.rd.i; try{ speechSynthesis.cancel(); }catch(e){} const b=document.getElementById('dz-rdgo'); if(b) b.textContent='▶ تابع القراءة'; }
 function dzReadToggle(){ dz.rd.on ? dzReadStop() : dzReadStart(); }
+function dzReadSkip(){ const wasOn=dz.rd.on; const i=(dz.rd.i||0)+1; dz.rd.tok=(dz.rd.tok||0)+1; try{speechSynthesis.cancel();}catch(e){} dz.rd.i=Math.min(i,dzSh().students.length-1); dz._rdKeep=dz.rd.i; if(wasOn){ dz.rd.on=true; dzReadNext(); } else dzReaderUI(dz.rd.i); }
+function dzReadPrev(){ const wasOn=dz.rd.on; dz.rd.tok=(dz.rd.tok||0)+1; try{speechSynthesis.cancel();}catch(e){} dz.rd.i=Math.max(0,(dz.rd.i||0)-1); dz._rdKeep=dz.rd.i; if(wasOn){ dz.rd.on=true; dzReadNext(); } else dzReaderUI(dz.rd.i); }
+function dzReadTest(){
+  if(!window.speechSynthesis) return; try{speechSynthesis.cancel();}catch(e){}
+  const lang=document.getElementById('dz-rdlang').value, p=lang.slice(0,2);
+  const t={ar:'مرحبا، هذا اختبار الصوت. اثنا عشر فاصلة خمسة.',fr:'Bonjour, ceci est un test. Douze virgule cinq.',en:'Hello, this is a voice test. Twelve point five.'}[p];
+  const u=new SpeechSynthesisUtterance(t); const v=dzChosenVoice(lang); if(v){u.voice=v;u.lang=v.lang;} else u.lang=lang; speechSynthesis.speak(u);
+}
+function dzChosenVoice(lang){
+  const nm=(document.getElementById('dz-rdvoice')||{}).value; if(nm){ const v=_dzVoices.find(v=>v.name===nm); if(v) return v; }
+  return dzPickVoice(lang);
+}
 let _dzVoices=[];
 function dzLoadVoices(){ try{ _dzVoices=speechSynthesis.getVoices()||[]; }catch(e){ _dzVoices=[]; } }
-if (window.speechSynthesis){ dzLoadVoices(); speechSynthesis.onvoiceschanged=dzLoadVoices; }
+if (window.speechSynthesis){ dzLoadVoices(); speechSynthesis.onvoiceschanged=function(){ dzLoadVoices(); try{ if(document.getElementById('dz-reader').style.display==='block') dzReaderVoices(); }catch(e){} }; }
 function dzPickVoice(lang){
   dzLoadVoices(); const p=lang.slice(0,2).toLowerCase();
   const m=_dzVoices.filter(v=>(v.lang||'').toLowerCase().replace('_','-').indexOf(p)===0);
@@ -5292,26 +5373,27 @@ function dzPickVoice(lang){
 }
 const DZ_HAS_AR = t => /[\u0600-\u06FF]/.test(t||'');
 function dzReadNext(){
-  const sh=dzSh(), sn=dzCur(); if(!dz.rd.on) return;
-  if (dz.rd.i>=sh.students.length){ dzReadStop(); return dzToast('✅ انتهت المراجعة'); }
+  const sh=dzSh(), sn=dzCur(); if(!dz.rd.on) return; const tok=dz.rd.tok;
+  if (dz.rd.i>=sh.students.length){ dz._rdKeep=0; dzReadStop(); document.getElementById('dz-rdgo').textContent='▶ ابدأ القراءة'; return dzToast('✅ انتهت المراجعة'); }
   const s=sh.students[dz.rd.i], x=(dz.vals[sn]||{})[s.row]||{};
   const want=document.getElementById('dz-rdlang').value, wp=want.slice(0,2);
-  let voice=dzPickVoice(want), mode=wp;           // ar | fr | en
-  if(!voice){                                      // لا يوجد صوت للغة المطلوبة
-    const alt = dzPickVoice('fr-FR')&&wp!=='fr' ? 'fr-FR' : (dzPickVoice('en-US')?'en-US':null);
+  let voice=dzChosenVoice(want), mode=wp;
+  if(!voice || (document.getElementById('dz-rdvoice').value==='' && !dzPickVoice(want))){
+    voice=null; const alt = dzPickVoice('fr-FR')&&wp!=='fr' ? 'fr-FR' : (dzPickVoice('en-US')?'en-US':null);
     if(alt){ voice=dzPickVoice(alt); mode=alt.slice(0,2); }
-    if(!dz.rd.warned){ dz.rd.warned=true; dzToast(wp==='ar' ? '⚠️ لا يوجد صوت عربي في جهازك — ثبّت حزمة الكلام العربية: إعدادات ويندوز ← الوقت واللغة ← الكلام (أو استعمل Edge/الهاتف). سأقرأ الأرقام فقط.' : '⚠️ لا يوجد صوت للغة المختارة في هذا الجهاز'); }
   }
-  const L={ ar:{sep:'. ',empty:'فارغ',dot:' فاصلة ',st:'التلميذ'}, fr:{sep:'. ',empty:'vide',dot:' virgule ',st:'élève'}, en:{sep:'. ',empty:'empty',dot:' point ',st:'student'} }[mode]||{sep:'. ',empty:'empty',dot:' point ',st:'student'};
+  const L={ ar:{empty:'فارغ',dot:' فاصلة ',st:'التلميذ'}, fr:{empty:'vide',dot:' virgule ',st:'élève'}, en:{empty:'empty',dot:' point ',st:'student'} }[mode]||{empty:'empty',dot:' point ',st:'student'};
   const say=n=>String(n).replace('.',L.dot);
   const nm=(s.nom+' '+s.prenom).trim();
-  const nameOk = mode==='ar' ? true : !DZ_HAS_AR(nm);   // لا نقرأ اسمًا عربيًا بصوت غير عربي
-  const colName = (c,i)=> (mode==='ar' ? c.short : (DZ_HAS_AR(c.short)? ((mode==='fr'?'note ':'grade ')+(i+1)) : c.short));
-  const text=(dz.rd.i+1)+'. '+(nameOk?nm:L.st+' '+(dz.rd.i+1))+'. '+sh.cols.map((c,i)=>colName(c,i)+': '+(dzFilled(x,c.L)?say(x[c.L]):L.empty)).join(L.sep);
+  const nameOk = mode==='ar' ? true : !DZ_HAS_AR(nm);
+  const colName=(c,i)=> mode==='ar' ? c.short : (DZ_HAS_AR(c.short)? ((mode==='fr'?'note ':'grade ')+(i+1)) : c.short);
+  const text=(dz.rd.i+1)+'. '+(nameOk?nm:L.st+' '+(dz.rd.i+1))+'. '+sh.cols.map((c,i)=>colName(c,i)+': '+(dzFilled(x,c.L)?say(x[c.L]):L.empty)).join('. ');
   const u=new SpeechSynthesisUtterance(text);
   u.lang = voice ? voice.lang : (mode==='ar'?'ar-SA':mode==='fr'?'fr-FR':'en-US'); if(voice) u.voice=voice;
   u.rate=parseFloat(document.getElementById('dz-rdrate').value)||1;
-  u.onstart=()=>dzPoint(s.row); u.onend=()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } }; u.onerror=()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } };
+  dzReaderUI(dz.rd.i);
+  const adv=()=>{ if(dz.rd.on && dz.rd.tok===tok){ dz.rd.i++; dz._rdKeep=dz.rd.i; dzReadNext(); } };
+  u.onstart=()=>dzPoint(s.row); u.onend=adv; u.onerror=adv;
   speechSynthesis.speak(u);
 }
 
