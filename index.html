@@ -1110,7 +1110,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
           <div class="card" style="margin-bottom:20px;">
             <div class="card-title"><span class="card-title-icon" id="labs-title-icon">🔬</span> <span id="labs-title-text">المخبر الافتراضي</span></div>
             <div style="font-size:0.85rem;color:var(--text2);" id="labs-intro">تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.</div>
-            <div id="labs-hint" style="display:none;font-size:0.78rem;color:var(--orange);margin-top:8px;">ℹ️ حدّدي مادتكم الرئيسية في الإعدادات ← المعلومات الشخصية ليُعرض لكم ما يناسب تخصصكم فقط.</div>
+            <div id="labs-hint" style="display:none;font-size:0.78rem;color:var(--orange);margin-top:8px;">ℹ️ لم تحدّدوا مادتكم الرئيسية بعد. إن كنتم من أساتذة العلوم، حدّدوها من الإعدادات الشخصية ← المعلومات الشخصية لتظهر مخابر تخصصكم.</div>
           </div>
           <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
             <div class="doc-card" onclick="openLab('svt')" style="cursor:pointer;">
@@ -1850,7 +1850,7 @@ function toggleSidebar() {
 const SCIENCE_LABS = { svt: ['علوم طبيعية'], physics: ['الفيزياء','الكيمياء'], chem: ['الفيزياء','الكيمياء'] };
 function labAllowed(which) {
   const subj = (typeof userProfile !== 'undefined' && userProfile && userProfile.subject) || '';
-  if (!subj) return true; // المادة غير محدّدة بعد: لا نُخفي شيئًا
+  if (!subj) return false; // المادة غير محدّدة: لا تظهر المخابر العلمية حتى يحدّد الأستاذ مادته
   return (SCIENCE_LABS[which] || []).includes(subj);
 }
 function applyLabsVisibility() {
@@ -1867,7 +1867,14 @@ function applyLabsVisibility() {
   set('labs-title-icon', anyScience ? '🔬' : '🧩');
   set('labs-title-text', anyScience ? 'المخبر الافتراضي' : 'الأدوات التفاعلية');
   set('labs-intro', anyScience ? 'تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.' : 'أدوات تفاعلية لأي مادة: ابني تجربتك، نظّمي دروسك بخرائط ذهنية، وأنشئي ألعابًا تعليمية بمحتواك.');
-  const hint = document.getElementById('labs-hint'); if (hint) hint.style.display = subj ? 'none' : 'block';
+  const hint = document.getElementById('labs-hint'); if (hint) hint.style.display = (subj && !anyScience) || !subj ? 'block' : 'none';
+  if (subj && !anyScience && hint) hint.textContent = 'ℹ️ المخابر العلمية مخصصة لأساتذة الفيزياء والكيمياء وعلوم الطبيعة. إن كانت مادتكم غير صحيحة، عدّلوها من الإعدادات الشخصية.';
+  // إغلاق أي مخبر علمي مفتوح لا يخص مادة الأستاذ
+  const v = document.getElementById('labs-viewer'), fr = document.getElementById('labs-iframe');
+  if (v && v.style.display !== 'none' && fr) {
+    const open = Object.keys(SCIENCE_LABS).find(k => (fr.getAttribute('src') || '').includes(LAB_MAP[k].src));
+    if (open && !labAllowed(open)) closeLab();
+  }
 }
 const LAB_MAP = {
   svt: { src: 'lab-svt.html', title: '🌿 مخبر علوم الطبيعة والحياة' },
