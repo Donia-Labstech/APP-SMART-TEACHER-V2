@@ -10,6 +10,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <!-- Real text extraction for curriculum documents (RAG accuracy fix) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1847,6 +1850,16 @@ function toggleSidebar() {
 }
 
 // المخابر العلمية تظهر فقط لأساتذة المواد المعنيّة؛ بقية الأدوات (تجاربي، خرائط ذهنية، ألعاب) متاحة للجميع.
+const DONIA_RIGOR_RULES = `قواعد صارمة تسري على كل ردودك (أولوية قصوى):
+1) الدقة: لا تخترع معلومة أو مرجعًا أو رقم صفحة أو نصًا قانونيًا. إن لم تكن متأكدًا فقل ذلك صراحة واقترح التحقق من الوثيقة الرسمية أو المنهاج.
+2) المنهاج الجزائري: استعمل مصطلحاته المعتمدة (الكفاءة الختامية، مركبات الكفاءة، الوضعية الانطلاقية/الإدماجية، المقطع التعلمي، الموارد المعرفية) وتقيّد بمستوى التلميذ المذكور.
+3) الرياضيات والعلوم: اكتب كل المعادلات والرموز بصيغة LaTeX — داخل السطر بين $...$ ومعادلة مستقلة بين $$...$$ (مثال: $x^2-5x+6=0$ و $$\\frac{a}{b}$$). لا تكتب معادلات بنص عادي مثل x^2 أو sqrt(x) خارج LaTeX. تحقّق من كل عملية حسابية قبل كتابتها (بالتعويض أو المراجعة) وبيّن خطوات الحل بالتفصيل، ولا تعرض نتيجة لم تتحقق منها.
+4) الاختبارات والفروض: ابدأ بعنوان # واضح، ثم المدة والمستوى. قسّم إلى تمارين مرقّمة وأضف وضعية إدماجية عند الاقتضاء. اكتب التنقيط بجانب كل سؤال بحيث يكون المجموع 20 تمامًا. ضع الحل كاملًا في قسم مستقل يبدأ بعنوان "## الحل النموذجي وسلم التنقيط" (ولا تضع أي حل قبله)، لأن التطبيق يستعمل هذا العنوان لإنتاج نسخة التلميذ بدون الحل.
+5) لا تكتب ترويسة المؤسسة (الجمهورية/الوزارة/اسم المؤسسة) داخل النص؛ التطبيق يضيفها تلقائيًا عند التصدير.
+6) التنسيق: استعمل العناوين (#) والقوائم المرقّمة والنقطية والخط العريض فقط. لا تستعمل جداول Markdown (الرموز | ---) لأنها لا تُعرض؛ استبدلها بقوائم.
+7) أكمل الإجابة حتى نهايتها، ولا تقطعها في المنتصف؛ إن كان المطلوب كبيرًا فاقترح تقسيمه على مرحلتين.
+8) إن كان الطلب ناقصًا (المستوى أو الوحدة أو الموضوع) فاسأل سؤالًا واحدًا موجزًا بدل التخمين.
+`;
 const SCIENCE_LABS = { svt: ['علوم طبيعية'], physics: ['الفيزياء','الكيمياء'], chem: ['الفيزياء','الكيمياء'], custom: ['علوم طبيعية','الفيزياء','الكيمياء'] };
 function labAllowed(which) {
   const subj = (typeof userProfile !== 'undefined' && userProfile && userProfile.subject) || '';
@@ -2763,7 +2776,7 @@ async function sendMessage() {
   const aiDiv = appendMsg('ai', '', true);
 
   const systemPrompt = `أنت مساعد ذكي متخصص في مادة ${currentSubject} للتعليم المتوسط الجزائري.
-أنت تساعد الأستاذة ضيف الله جميلة النذير التي تدرّس في متوسطة بوضريسة محمد الأمين بم'سيلة.
+أنت تساعد أستاذة التعليم المتوسط الجزائري.
 تستجيب دائماً باللغة العربية الفصحى. تتخصص في:
 - إعداد المذكرات التحضيرية وفق المنهاج الجزائري
 - المخططات السنوية والفصلية
@@ -3570,7 +3583,7 @@ function inlineMarkdown(s) {
 
 // يحوّل استجابة الذكاء الاصطناعي (Markdown) إلى HTML حقيقي بدل عرض رموز
 // # و ** كنص خام — عناوين، قوائم مرقّمة/نقطية، وتنسيق عريض/مائل.
-function renderMarkdown(text) {
+var renderMarkdown = function renderMarkdown(text) {
   const lines = escapeHtmlText(text).split('\n');
   let html = '', inUl = false, inOl = false;
   const closeLists = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
@@ -3931,7 +3944,7 @@ window.sendMessage = async function() {
     'التاريخ والجغرافيا': 'وفق المنهاج الجزائري، مع التمييز الواضح بين الجزء التاريخي (منهجية تحليل الوثائق التاريخية) والجزء الجغرافي (قراءة الخرائط والمبيانات) حسب طلب الأستاذة.',
     'التربية المدنية': 'ركّز على قيم المواطنة، الحقوق والواجبات، والمؤسسات الدستورية الجزائرية، وفق المنهاج الرسمي لهذه المادة.',
   }[currentSubject] || '';
-  const systemPrompt = `أنت مساعد ذكي متخصص في مادة ${currentSubject}.
+  const systemPrompt = DONIA_RIGOR_RULES + `أنت مساعد ذكي متخصص في مادة ${currentSubject}.
 الطور الافتراضي المحدد في إعدادات الأستاذة هو: ${stagePhrase} — لكن هذا افتراضي فقط وليس ثابتًا؛ إذا ذكرت الأستاذة في المحادثة (سواء في هذه الرسالة أو ردًا على سؤال توضيحي منك) طورًا أو مستوى أو فصلًا مختلفًا صراحةً، فاعتمدي دائمًا على ما ذكرته في المحادثة، وتجاهلي الطور الافتراضي كليًا في تلك الحالة.
 أنت تساعد ${profileName} التي تدرّس في ${school}.
 ${subjectLanguageInstruction(currentSubject)}${subjectContext ? ' ' + subjectContext : ''} تتخصص في:
@@ -4013,6 +4026,7 @@ ${usableRagDocs.length > 0
 
     aiDiv.classList.remove('streaming');
     aiDiv.innerHTML = renderMarkdown(reply);
+    addMsgActions(aiDiv, reply);
     chatHistory.push({ role: 'assistant', content: reply });
   } catch (err) {
     aiDiv.classList.remove('streaming');
@@ -4849,5 +4863,212 @@ async function dzExport(share){
 }
 </script>
 <script>window.addEventListener('load',()=>{try{applyLabsVisibility();}catch(e){}});</script>
+<script>
+// ============================================================
+// LaTeX (KaTeX) + تصدير ردود المساعد (اختبارات/مذكرات) إلى PDF / Word / طباعة
+// ============================================================
+const DONIA_MATH_RE = [
+  [/\$\$([\s\S]+?)\$\$/g, true],
+  [/\\\[([\s\S]+?)\\\]/g, true],
+  [/\\\(([\s\S]+?)\\\)/g, false],
+  [/(?<![\\$\d])\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g, false]
+];
+function extractMath(text) {
+  const store = [];
+  let t = String(text == null ? '' : text);
+  DONIA_MATH_RE.forEach(([re, display]) => {
+    t = t.replace(re, (m, x) => { store.push({ tex: x.trim(), display }); return '\u0000M' + (store.length - 1) + '\u0000'; });
+  });
+  return { text: t, store };
+}
+function mathToHtml(item) {
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  if (!window.katex) return esc((item.display ? '$$' : '$') + item.tex + (item.display ? '$$' : '$'));
+  try {
+    const h = katex.renderToString(item.tex, { displayMode: item.display, throwOnError: false, output: 'htmlAndMathml' });
+    return item.display ? `<div dir="ltr" style="text-align:center;margin:8px 0;overflow-x:auto;">${h}</div>` : `<span dir="ltr" style="display:inline-block;">${h}</span>`;
+  } catch (e) { return esc(item.tex); }
+}
+const _renderMarkdownBase = renderMarkdown;
+renderMarkdown = function (text) {
+  const { text: t, store } = extractMath(text);
+  return _renderMarkdownBase(t).replace(/\u0000M(\d+)\u0000/g, (m, i) => mathToHtml(store[+i]));
+};
+
+// ---------- بناء مستند التصدير ----------
+const SOLUTION_HEAD_RE = /^#{1,6}\s*.*(الحل النموذجي|التصحيح النموذجي|سلم التنقيط|عناصر الإجابة|الإجابة النموذجية).*$/m;
+function stripSolution(raw) {
+  const m = raw.match(SOLUTION_HEAD_RE);
+  return m ? raw.slice(0, m.index).trim() : raw;
+}
+function exportMeta() {
+  const p = (typeof userProfile !== 'undefined' && userProfile) || {};
+  return {
+    school: p.school || '',
+    subject: p.subject || (typeof currentSubject !== 'undefined' ? currentSubject : ''),
+    teacher: p.nom ? (p.nom + ' ' + (p.prenom || '')).trim() : '',
+    year: p.year || ''
+  };
+}
+function exportHeaderHtml(studentCopy) {
+  const m = exportMeta();
+  const cell = (a, b) => b ? `<td style="padding:4px 8px;border:1px solid #999;">${a}: <b>${b}</b></td>` : '';
+  return `<div style="text-align:center;font-weight:700;line-height:1.8;">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة التربية الوطنية</div>
+<table style="width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:0.92em;"><tr>${cell('المؤسسة', m.school)}${cell('المادة', m.subject)}${cell('الأستاذ(ة)', m.teacher)}${cell('السنة الدراسية', m.year)}</tr></table>
+${studentCopy ? '<div style="margin:6px 0 14px;">الاسم واللقب: ........................................ &nbsp;&nbsp; القسم: ................ &nbsp;&nbsp; النقطة: ......... / 20</div>' : ''}`;
+}
+function buildExportRaw(raw, o) { return o.noSol ? stripSolution(raw) : raw; }
+function buildExportHtml(raw, o) {
+  return (o.header ? exportHeaderHtml(o.noSol) : '') + renderMarkdown(buildExportRaw(raw, o));
+}
+function exportFileBase(raw) {
+  const first = (raw.match(/^#{1,6}\s*(.+)$/m) || [])[1] || (exportMeta().subject + ' - DONIA');
+  return first.replace(/[^\w؀-ۿ \-]/g, '').trim().slice(0, 50) || 'DONIA';
+}
+function exportOpts(btn) {
+  const bar = btn.closest('.msg-actions');
+  return { header: bar.querySelector('.ma-header').checked, noSol: !!(bar.querySelector('.ma-nosol') && bar.querySelector('.ma-nosol').checked) };
+}
+const KATEX_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css';
+
+// PDF بجودة عالية وحجم صغير: JPEG، وقطع الصفحات عند فراغ بين الأسطر بدل قطع الكلمات
+async function renderHtmlToPdfSmart(wrap, filename) {
+  if (!window.html2canvas) throw new Error('مكتبة التصيير غير محمّلة، أعيدي تحميل الصفحة');
+  const { jsPDF } = window.jspdf;
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;overflow:hidden;';
+  holder.appendChild(wrap); document.body.appendChild(holder);
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  await new Promise(r => setTimeout(r, 150));
+  let canvas;
+  try { canvas = await html2canvas(wrap, { scale: 2, backgroundColor: '#ffffff', useCORS: true }); }
+  finally { document.body.removeChild(holder); }
+  if (!canvas.width || !canvas.height) throw new Error('فشل التقاط محتوى الوثيقة');
+  const pdf = new jsPDF({ unit: 'pt', format: 'a4' });
+  const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
+  const ratio = canvas.width / pw, pagePx = Math.floor(ph * ratio);
+  const ctx = canvas.getContext('2d');
+  const blank = y => { const d = ctx.getImageData(0, y, canvas.width, 1).data; for (let i = 0; i < d.length; i += 16) if (d[i] < 245 || d[i + 1] < 245 || d[i + 2] < 245) return false; return true; };
+  let y = 0, first = true;
+  while (y < canvas.height) {
+    let end = Math.min(y + pagePx, canvas.height);
+    if (end < canvas.height) { for (let k = 0; k < Math.floor(pagePx * 0.18); k++) { if (blank(end - k)) { end -= k; break; } } }
+    const h = end - y;
+    const pc = document.createElement('canvas'); pc.width = canvas.width; pc.height = h;
+    pc.getContext('2d').drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+    if (!first) pdf.addPage(); first = false;
+    pdf.addImage(pc.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, h / ratio);
+    y = end;
+  }
+  pdf.save(filename);
+}
+
+async function msgExport(btn, kind) {
+  const raw = btn.closest('.msg')._raw || '';
+  const o = exportOpts(btn);
+  const base = exportFileBase(raw) + (o.noSol ? ' - نسخة التلميذ' : '');
+  const old = btn.textContent; btn.disabled = true; btn.textContent = '⏳';
+  try {
+    if (kind === 'pdf') {
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'width:794px;box-sizing:border-box;padding:44px 48px;background:#fff;color:#000;direction:rtl;text-align:right;font-family:Cairo,Tajawal,Arial,sans-serif;font-size:15px;line-height:1.9;';
+      wrap.innerHTML = buildExportHtml(raw, o);
+      await renderHtmlToPdfSmart(wrap, base + '.pdf');
+    } else if (kind === 'word') {
+      await exportDocx(raw, o, base + '.docx');
+    } else if (kind === 'print') {
+      const win = window.open('', '_blank');
+      if (!win) { showNotif('⚠️ يرجى السماح بالنوافذ المنبثقة للطباعة', 'warn'); return; }
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${base}</title><link rel="stylesheet" href="${KATEX_CSS}"><style>body{font-family:'Cairo','Tajawal',Arial,sans-serif;direction:rtl;text-align:right;padding:24px;color:#111;line-height:1.9;font-size:15px;}@media print{@page{margin:1.5cm;}}</style></head><body>${buildExportHtml(raw, o)}</body></html>`);
+      win.document.close(); win.focus(); setTimeout(() => win.print(), 1200);
+    }
+  } catch (e) { showNotif('❌ تعذّر التصدير: ' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+function msgCopy(btn) {
+  const raw = btn.closest('.msg')._raw || '';
+  navigator.clipboard.writeText(raw).then(() => showNotif('✅ تم النسخ'), () => showNotif('⚠️ تعذّر النسخ', 'warn'));
+}
+
+// ---------- Word حقيقي (.docx) مع المعادلات كصور عالية الدقة ----------
+async function mathToPng(item) {
+  const host = document.createElement('div');
+  host.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff;padding:2px 3px;font-size:15px;color:#000;direction:ltr;text-align:left;';
+  host.setAttribute('dir', 'ltr');
+  host.innerHTML = katex.renderToString(item.tex, { displayMode: false, throwOnError: false });
+  document.body.appendChild(host);
+  await new Promise(r => setTimeout(r, 120));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const canvas = await html2canvas(host, { scale: 3, backgroundColor: '#ffffff' });
+  document.body.removeChild(host);
+  const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  return { data: new Uint8Array(await blob.arrayBuffer()), w: Math.round(canvas.width / 3), h: Math.round(canvas.height / 3) };
+}
+async function exportDocx(raw, o, filename) {
+  if (!window.docx) throw new Error('مكتبة Word غير محمّلة، تحقّقي من الاتصال وأعيدي المحاولة');
+  if (!window.katex) throw new Error('مكتبة المعادلات غير محمّلة');
+  const D = window.docx;
+  const { text, store } = extractMath(buildExportRaw(raw, o));
+  const imgs = {};
+  for (let i = 0; i < store.length; i++) imgs[i] = await mathToPng(store[i]);
+  const F = 'Arial', SZ = 26;
+  const run = (t, extra) => new D.TextRun(Object.assign({ text: t, font: F, size: SZ, sizeComplexScript: SZ, rightToLeft: true }, extra || {}));
+  const inline = (line, extra) => {
+    const out = []; let last = 0; const re = /\u0000M(\d+)\u0000|\*\*(.+?)\*\*/g; let m;
+    while ((m = re.exec(line))) {
+      if (m.index > last) out.push(run(line.slice(last, m.index), extra));
+      if (m[1] !== undefined) {
+        const im = imgs[+m[1]];
+        out.push(new D.ImageRun({ data: im.data, transformation: { width: im.w, height: im.h } }));
+      } else out.push(run(m[2], Object.assign({ bold: true, boldComplexScript: true }, extra || {})));
+      last = m.index + m[0].length;
+    }
+    if (last < line.length) out.push(run(line.slice(last), extra));
+    return out;
+  };
+  const para = (children, opt) => new D.Paragraph(Object.assign({ children, bidirectional: true, alignment: D.AlignmentType.LEFT, spacing: { after: 100, line: 340 } }, opt || {}));
+  const kids = [];
+  const centerBold = t => para([run(t, { bold: true, boldComplexScript: true })], { alignment: D.AlignmentType.CENTER });
+  if (o.header) {
+    const m = exportMeta();
+    kids.push(centerBold('الجمهورية الجزائرية الديمقراطية الشعبية'), centerBold('وزارة التربية الوطنية'));
+    const line = [m.school && ('المؤسسة: ' + m.school), m.subject && ('المادة: ' + m.subject), m.teacher && ('الأستاذ(ة): ' + m.teacher), m.year && ('السنة الدراسية: ' + m.year)].filter(Boolean).join('   |   ');
+    if (line) kids.push(para([run(line)], { alignment: D.AlignmentType.CENTER, spacing: { after: 200 } }));
+    if (o.noSol) kids.push(para([run('الاسم واللقب: ........................................   القسم: ................   النقطة: ......... / 20')], { spacing: { after: 200 } }));
+  }
+  text.split('\n').forEach(line => {
+    const t = line.trim();
+    if (!t) return;
+    const h = t.match(/^(#{1,6})\s+(.*)$/);
+    if (h) { const lvl = h[1].length; kids.push(para(inline(h[2], { bold: true, boldComplexScript: true, size: lvl <= 2 ? 32 : 28, sizeComplexScript: lvl <= 2 ? 32 : 28 }), { spacing: { before: 200, after: 120 } })); return; }
+    const ul = t.match(/^[-*]\s+(.*)$/);
+    if (ul) { kids.push(para(inline('• ' + ul[1]), { indent: { start: 360 } })); return; }
+    const ol = t.match(/^(\d+[.)])\s+(.*)$/);
+    if (ol) { kids.push(para(inline(ol[1] + ' ' + ol[2]), { indent: { start: 360 } })); return; }
+    const onlyMath = t.match(/^\u0000M(\d+)\u0000$/);
+    kids.push(para(inline(t), onlyMath && store[+onlyMath[1]].display ? { alignment: D.AlignmentType.CENTER } : {}));
+  });
+  const doc = new D.Document({ sections: [{ properties: { page: { margin: { top: 1000, bottom: 1000, left: 1000, right: 1000 } } }, children: kids }] });
+  const blob = await D.Packer.toBlob(doc);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+
+// ---------- شريط الأزرار تحت ردّ المساعد ----------
+function addMsgActions(div, raw) {
+  if (!div || !raw || raw.length < 150) return;
+  div._raw = raw;
+  const hasSol = SOLUTION_HEAD_RE.test(raw);
+  const bar = document.createElement('div');
+  bar.className = 'msg-actions';
+  bar.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border2);font-size:0.78rem;white-space:normal;';
+  const b = (k, label) => `<button type="button" class="btn btn-blue" style="padding:5px 10px;font-size:0.76rem;" onclick="${k}">${label}</button>`;
+  bar.innerHTML = b("msgExport(this,'pdf')", '📄 PDF') + b("msgExport(this,'word')", '📝 Word') + b("msgExport(this,'print')", '🖨️ طباعة') + b('msgCopy(this)', '📋 نسخ')
+    + '<label style="display:flex;gap:4px;align-items:center;cursor:pointer;"><input type="checkbox" class="ma-header" checked> ترويسة رسمية</label>'
+    + (hasSol ? '<label style="display:flex;gap:4px;align-items:center;cursor:pointer;"><input type="checkbox" class="ma-nosol"> نسخة التلميذ (بدون الحل)</label>' : '');
+  div.appendChild(bar);
+}
+</script>
+
 </body>
 </html>
