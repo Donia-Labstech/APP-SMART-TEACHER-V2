@@ -443,8 +443,10 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
   .topbar-actions { flex-wrap: wrap; gap: 8px; }
   .content { padding: 16px; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .grid-2, .grid-3 { grid-template-columns: 1fr; }
-  .quick-prompts { grid-template-columns: 1fr; }
+  .grid-2, .grid-3 { grid-template-columns: minmax(0,1fr); }
+  .grid-2 > *, .grid-3 > * { min-width: 0; }
+  .quick-prompts { grid-template-columns: minmax(0,1fr); }
+  .qp-btn { white-space: normal; }
   .login-box { width: 92vw; padding: 28px 20px; }
   .modal { width: 92vw; padding: 24px; }
   #current-time { display: none; }
@@ -489,7 +491,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
   <div class="splash-title">DONIA SMART TEACHER</div>
   <div class="splash-sub">Smart Ideas Lab · منصة المعلم الذكي</div>
   <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
-  <div class="splash-version">DONIA LABS TECH · v3.0 · donialabstech.online</div>
+  <div class="splash-version">DONIA LABS TECH · v3.2.0 · donialabstech.online</div>
 </div>
 
 <!-- LOGIN -->
@@ -578,6 +580,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
         </div>
       </div>
       <div style="text-align:center;margin-top:10px;font-size:0.62rem;color:var(--text3);letter-spacing:0.3px;">
+        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.2.0</span> · ما الجديد ✨</button><br>
         © 2026 DONIA LABS TECH — جميع الحقوق محفوظة<br>
         <span style="direction:ltr;display:inline-block;">donialabstech.online</span>
       </div>
@@ -698,6 +701,38 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
 <style>
 #eval-tab-digit .dz-b{padding:8px 12px;font-size:.82rem}
 
+
+.ver-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px;border-radius:20px;border:1px solid rgba(0,180,255,.35);background:linear-gradient(135deg,rgba(0,180,255,.14),rgba(124,77,255,.14));color:var(--text,#fff);font:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
+.ver-dot{width:7px;height:7px;border-radius:50%;background:#00e676;box-shadow:0 0 8px #00e676;animation:verpulse 1.8s infinite}@keyframes verpulse{50%{opacity:.35}}
+.ver-num{direction:ltr;display:inline-block}
+.subject-chip.locked-other{opacity:.35;cursor:not-allowed;filter:grayscale(.6)}
+.subject-chip.locked-mine{background:linear-gradient(135deg,#00b4ff,#7c4dff);color:#fff;border-color:transparent}
+.lockbar{text-align:right;display:flex;gap:10px;align-items:center;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(255,193,7,.1);border:1px solid rgba(255,193,7,.4);font-size:.8rem;line-height:1.7}
+.lockbar b{color:#ffc107}
+.lk-box{width:min(460px,94vw)!important;padding:22px!important;text-align:center}
+.lk-ico{font-size:2.4rem}.lk-box h3{margin:6px 0 8px;font-size:1.15rem}.lk-box p{color:var(--text2);font-size:.86rem;line-height:1.9;margin:0 0 12px}
+.lk-box select{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border2);background:var(--card2,var(--card));color:var(--text);font:inherit;margin-bottom:10px}
+.lk-subj{font-size:1.2rem;font-weight:800;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(0,180,255,.18),rgba(124,77,255,.18));margin-bottom:10px}
+.lk-act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.cl-bg{position:fixed;inset:0;z-index:6000;background:rgba(3,6,18,.72);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center}
+.cl-bg.show{display:flex}
+.cl-sheet{width:min(560px,100vw);max-height:92vh;display:flex;flex-direction:column;background:var(--card,#0f1830);border:1px solid var(--border2,#2a3556);border-radius:22px;overflow:hidden;animation:fade-up .3s ease;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cl-hero{padding:20px 18px 16px;color:#fff;background:linear-gradient(135deg,#1b1464,#3a1c8f 50%,#0f7a8a);position:relative}
+.cl-hero h3{margin:0;font-size:1.25rem}.cl-hero p{margin:4px 0 0;font-size:.78rem;opacity:.85}
+.cl-ver{position:absolute;left:14px;top:14px;direction:ltr;background:#ffd54a;color:#3a2a00;border-radius:20px;padding:3px 12px;font-weight:800;font-size:.8rem}
+.cl-x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.cl-sheet,.lk-box{text-align:right}.lk-box{text-align:center}.cl-item span,.cl-t{text-align:right;word-spacing:normal}.cl-body{text-align:right;overflow:auto;padding:14px 16px 20px;-webkit-overflow-scrolling:touch}
+.cl-rel{position:relative;padding:0 22px 18px 0}
+.cl-rel::before{content:"";position:absolute;right:7px;top:18px;bottom:0;width:2px;background:linear-gradient(var(--blue,#00b4ff),transparent)}
+.cl-rel:last-child::before{display:none}
+.cl-dot{position:absolute;right:0;top:4px;width:16px;height:16px;border-radius:50%;background:var(--blue,#00b4ff);box-shadow:0 0 0 4px rgba(0,180,255,.2)}
+.cl-rel.cur .cl-dot{background:#00e676;box-shadow:0 0 0 4px rgba(0,230,118,.25)}
+.cl-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}.cl-h b{font-size:1rem;direction:ltr}.cl-date{font-size:.72rem;color:var(--text3)}
+.cl-tag{font-size:.65rem;font-weight:800;padding:2px 8px;border-radius:10px;background:rgba(0,230,118,.16);color:#00e676}
+.cl-t{font-weight:700;font-size:.9rem;margin-bottom:6px}
+.cl-item{display:flex;gap:8px;font-size:.82rem;line-height:1.75;color:var(--text2);padding:3px 0}.cl-item i{font-style:normal;flex:none}
+.cl-foot{padding:10px 16px;border-top:1px solid var(--border,#222);display:flex;justify-content:space-between;align-items:center;font-size:.72rem;color:var(--text3);gap:8px}
+@media(max-width:600px){.cl-bg{align-items:flex-end}.cl-sheet{border-radius:22px 22px 0 0;max-height:90vh}}
 .dzr{border-radius:18px;margin-bottom:12px;color:#fff;background:linear-gradient(135deg,#1b1464 0%,#3a1c8f 45%,#0f7a8a 100%);box-shadow:0 10px 30px rgba(40,20,120,.35);padding:14px;position:relative;overflow:hidden}
 .dzr::before{content:"";position:absolute;inset:-40% auto auto -20%;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
 .dzr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;position:relative}
@@ -1576,6 +1611,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
             <div class="field-wrap">
               <label class="field-label">المادة الرئيسية</label>
               <select class="field-input styled-select" id="prof-subject">
+                <option value="">— اختر مادتك (تُثبَّت نهائيًا) —</option>
                 <option value="رياضيات">📐 رياضيات</option>
                 <option value="الفيزياء">⚗️ الفيزياء</option>
                 <option value="الكيمياء">🧪 الكيمياء</option>
@@ -1654,7 +1690,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
               <div class="field-wrap">
                 <label class="field-label">الطور الدراسي</label>
                 <select class="field-input styled-select" id="setting-stage">
-                  <option value="">كل الأطوار (بدون تصفية)</option>
+                  <option value="">— اختر الطور (يُثبَّت نهائيًا) —</option>
                   <option value="الابتدائي">الابتدائي</option>
                   <option value="المتوسط">المتوسط</option>
                   <option value="الثانوي">الثانوي</option>
@@ -2866,6 +2902,8 @@ function printLastAdminDoc() {
 // AI ASSISTANT
 // ============================================================
 function selectSubject(el, subject) {
+  if (!lockSubject()) return openLockModal(subject);
+  if (subject !== lockSubject()) return lockDenied();
   document.querySelectorAll('.subject-chip').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
   currentSubject = subject;
@@ -3529,6 +3567,8 @@ function saveAttendanceToCloud() {
 // تُستدعى مرة واحدة بعد تسجيل الدخول — تحمّل النسخة السحابية فقط إذا كانت
 // البيانات المحلية فارغة، حتى لا تُستبدَل تعديلات محلية حديثة بالخطأ.
 async function loadCloudDataOnStartup() {
+  try { await syncProfileLock(); } catch(e) {}
+  maybeShowChangelog();
   const curYear = (userProfile && userProfile.year) || '';
   const sameYear = y => !!y && y === curYear;
   const stale = { grades:null, att:null };
@@ -3822,6 +3862,7 @@ window.doLogin = async function() {
       userProfile.prenom = licenseTeacherName.split(' ').slice(1).join(' ');
       delete userProfile.subject;
       currentSubject = 'رياضيات';
+      proLock = null; saveLocalLock(); localStorage.removeItem('donia_stage_level');
       localStorage.setItem('donia_profile', JSON.stringify(userProfile));
     }
     localStorage.setItem('donia_profile_license_key', licenseKey);
@@ -3874,7 +3915,7 @@ function loadProfile() {
   if (document.getElementById('prof-nom')) document.getElementById('prof-nom').value = p.nom || '';
   if (document.getElementById('prof-prenom')) document.getElementById('prof-prenom').value = p.prenom || '';
   if (document.getElementById('prof-dob')) document.getElementById('prof-dob').value = p.dob || '';
-  if (document.getElementById('prof-subject')) document.getElementById('prof-subject').value = p.subject || 'رياضيات';
+  if (document.getElementById('prof-subject')) document.getElementById('prof-subject').value = p.subject || '';
   if (document.getElementById('prof-school')) document.getElementById('prof-school').value = p.school || '';
   if (document.getElementById('prof-wilaya')) document.getElementById('prof-wilaya').value = p.wilaya || '';
   if (document.getElementById('prof-phone')) document.getElementById('prof-phone').value = p.phone || '';
@@ -3887,6 +3928,7 @@ function loadProfile() {
   const stageEl = document.getElementById('setting-stage');
   if (stageEl) stageEl.value = localStorage.getItem('donia_stage_level') || '';
   renderPortfolioCard();
+  if (typeof applyProfileLock === 'function') applyProfileLock();
 }
 
 // Custom avatar/logo upload — shown in sidebar, settings, and the portfolio card.
@@ -3961,7 +4003,7 @@ function saveProfile() {
     nom: document.getElementById('prof-nom').value.trim(),
     prenom: document.getElementById('prof-prenom').value.trim(),
     dob: document.getElementById('prof-dob').value,
-    subject: document.getElementById('prof-subject').value,
+    subject: lockSubject() || (userProfile && userProfile.subject) || '',
     school: document.getElementById('prof-school').value.trim(),
     wilaya: document.getElementById('prof-wilaya').value.trim(),
     phone: document.getElementById('prof-phone').value.trim(),
@@ -3972,6 +4014,7 @@ function saveProfile() {
   };
   localStorage.setItem('donia_profile', JSON.stringify(userProfile));
   if (userProfile.subject) { currentSubject = userProfile.subject; }
+  { const chosen = document.getElementById('prof-subject').value; if (!lockSubject() && chosen) openLockModal(chosen); }
   applyLabsVisibility();
   document.getElementById('topbar-year').textContent = userProfile.year;
   localStorage.setItem('donia_api_key', apiKey);
@@ -4024,6 +4067,8 @@ function saveYearSettings() {
 // Shared across the app and read directly by the virtual labs (same-origin
 // localStorage) to auto-filter experiments by education stage.
 function saveStageSetting() {
+  if (lockStage()) return lockDenied();
+  if (!lockSubject()) return showNotif('ℹ️ يُثبَّت الطور مع المادة: اختر مادتك من «الملف الشخصي» ثم احفظ، أو من المساعد الذكي','warn');
   const stage = document.getElementById('setting-stage').value;
   if (stage) localStorage.setItem('donia_stage_level', stage);
   else localStorage.removeItem('donia_stage_level');
@@ -4940,6 +4985,121 @@ document.addEventListener('keydown', e => {
     document.querySelectorAll('.modal-bg.show').forEach(m => m.classList.remove('show'));
   }
 });
+</script>
+<script>
+// ============================================================
+// الإصدار + سجل التحديثات + قفل المادة والطور
+// ============================================================
+const DONIA_VERSION = '3.2.0';
+const DONIA_CHANGELOG = [
+ { v:'3.2.0', date:'5 ديسمبر 2026', title:'قفل المادة وقارئ المراجعة', items:[
+  ['🔒','تثبيت المادة والطور التعليمي نهائيًا عند أول اختيار — لا يتغيّران لا من الإعدادات ولا من المساعد الذكي إلا بطلب من فريق DONIA'],
+  ['🎧','«قارئ المراجعة» الصوتي بتصميم جديد مستقل: الاسم والنقاط والخانات الفارغة، مع اختيار اللغة والصوت والسرعة'],
+  ['🗓️','إصلاح بقاء بيانات السنة الماضية: «سنة جديدة» و«مسح البيانات» يفرّغان السحابة أيضًا، مع نافذة لحذف النسخ القديمة'],
+  ['🛡️','النسخة السحابية صارت مرتبطة بالسنة الدراسية فلا تُستعاد بيانات سنة أخرى'],
+  ['📲','رقم الإصدار وسجل التحديثات داخل التطبيق']]},
+ { v:'3.1.0', date:'ديسمبر 2026', title:'الرقمنة الذكية لحجز النقاط', items:[
+  ['📷','تصوير كشف النقاط بخط اليد مع مقاطع للمراجعة'],
+  ['🎙️','إملاء صوتي بالدارجة الجزائرية والفصحى والفرنسية'],
+  ['⚡','لوحة أرقام سريعة، وبطاقات حديثة أو جدول'],
+  ['🛡️','تدقيق قبل التصدير، وإعادة ملف الإدارة كما هو بالنقاط فقط ليقبله AMATTI EDUCATION'],
+  ['📊','تقرير المجلس بالرسوم ثلاثية الأبعاد، وطباعة الكشف، ونسخة الأستاذ بالمعدلات'],
+  ['↩️','تراجع، وحذف عمود أو تلاميذ محدّدين']]},
+ { v:'3.0.0', date:'2026', title:'منصة المعلم الذكي', items:[
+  ['🤖','مساعد ذكي متعدد المواد وتوليد وثائق تربوية'],
+  ['🧪','مخابر افتراضية وبوابة الطالب والمنتدى'],
+  ['☁️','حفظ سحابي مرتبط بكود الترخيص']]}
+];
+function openChangelog(){
+  let m=document.getElementById('cl-modal');
+  if(!m){ m=document.createElement('div'); m.id='cl-modal'; m.className='cl-bg'; m.onclick=e=>{ if(e.target===m) closeChangelog(); }; document.body.appendChild(m); }
+  m.innerHTML='<div class="cl-sheet"><div class="cl-hero"><button class="cl-x" onclick="closeChangelog()" aria-label="إغلاق">✕</button><span class="cl-ver">v'+DONIA_VERSION+'</span><h3 style="margin-top:26px">✨ ما الجديد في DONIA SMART TEACHER</h3><p>سجل التحديثات — نطوّر المنصة باستمرار من أجلك</p></div><div class="cl-body">'+
+   DONIA_CHANGELOG.map((r,i)=>'<div class="cl-rel'+(i===0?' cur':'')+'"><span class="cl-dot"></span><div class="cl-h"><b>v'+r.v+'</b>'+(i===0?'<span class="cl-tag">الحالي</span>':'')+'<span class="cl-date">'+r.date+'</span></div><div class="cl-t">'+r.title+'</div>'+r.items.map(it=>'<div class="cl-item"><i>'+it[0]+'</i><span>'+it[1]+'</span></div>').join('')+'</div>').join('')+
+   '</div><div class="cl-foot"><span>DONIA LABS TECH · donialabstech.online</span><button class="btn btn-solid" onclick="closeChangelog()">حسنًا</button></div></div>';
+  m.classList.add('show');
+  try{ localStorage.setItem('donia_seen_ver',DONIA_VERSION); }catch(e){}
+}
+function closeChangelog(){ const m=document.getElementById('cl-modal'); if(m) m.classList.remove('show'); }
+function maybeShowChangelog(){ try{ if(localStorage.getItem('donia_seen_ver')!==DONIA_VERSION) setTimeout(openChangelog,1500); }catch(e){} }
+
+// ---- قفل المادة والطور ----
+let proLock = (function(){ try{ return JSON.parse(localStorage.getItem('donia_lock')||'null'); }catch(e){ return null; } })();
+const LOCK_WA = 'https://wa.me/213791223405?text=' + encodeURIComponent('السلام عليكم، أطلب تعديل المادة/الطور المثبّتين في حسابي DONIA SMART TEACHER');
+function lockSubject(){ return (proLock && proLock.subject) || ''; }
+function lockStage(){ return (proLock && proLock.stage) || ''; }
+function saveLocalLock(){ try{ proLock ? localStorage.setItem('donia_lock',JSON.stringify(proLock)) : localStorage.removeItem('donia_lock'); }catch(e){} }
+async function syncProfileLock(){
+  if (typeof isLicenseValid==='function' && !isLicenseValid()) { applyProfileLock(); return; }
+  try{
+    const r = await fetch(backendUrl + '/api/storage/profile_lock_v1', { headers:{ 'Authorization':'Bearer '+licenseToken } });
+    if (r.ok) { const d = await r.json(); if (d && d.value && d.value.subject) { proLock = Object.assign({}, d.value, {synced:true}); saveLocalLock(); } }
+    else if (r.status === 404) {
+      if (proLock && proLock.synced) { proLock = null; saveLocalLock(); }       // فتح القفل من طرف الفريق
+      else if (proLock && proLock.subject) { putLock(proLock); }                  // قفل أُنشئ دون اتصال
+    }
+  }catch(e){}
+  applyProfileLock();
+}
+async function putLock(val){
+  try{
+    const r = await fetch(backendUrl + '/api/storage/profile_lock_v1', { method:'PUT', headers:{'Content-Type':'application/json','Authorization':'Bearer '+licenseToken}, body:JSON.stringify({value:{subject:val.subject,stage:val.stage,at:val.at}}) });
+    return r.status;
+  }catch(e){ return 0; }
+}
+function applyProfileLock(){
+  const subj = lockSubject(), stage = lockStage();
+  if (subj) {
+    userProfile = userProfile || {}; userProfile.subject = subj; currentSubject = subj;
+    try{ localStorage.setItem('donia_profile', JSON.stringify(userProfile)); }catch(e){}
+    if (stage) { try{ localStorage.setItem('donia_stage_level', stage); }catch(e){} }
+  }
+  const ps = document.getElementById('prof-subject'), st = document.getElementById('setting-stage');
+  if (ps) { if (subj) ps.value = subj; ps.disabled = !!subj; }
+  if (st) { if (stage) st.value = stage; st.disabled = !!stage; }
+  document.querySelectorAll('.subject-chip').forEach(c=>{
+    const m = (c.getAttribute('onclick')||'').match(/selectSubject\(this,'([^']+)'\)/); const name = m?m[1]:'';
+    c.classList.remove('locked-other','locked-mine','active');
+    if (subj) { if (name===subj) c.classList.add('active','locked-mine'); else c.classList.add('locked-other'); }
+    else if (name===currentSubject && userProfile && userProfile.subject) c.classList.add('active');
+  });
+  // شريط معلومات في الإعدادات وفي المساعد
+  [['prof-subject'],['subject-chips']].forEach(([id])=>{
+    const el=document.getElementById(id); if(!el) return; const host = id==='subject-chips'?el:el.closest('.field-wrap'); if(!host) return;
+    let bar = host.parentNode.querySelector('.lockbar[data-for="'+id+'"]');
+    if (subj) {
+      if (!bar){ bar=document.createElement('div'); bar.className='lockbar'; bar.dataset.for=id; host.parentNode.insertBefore(bar, id==='subject-chips'?host:host.nextSibling); }
+      bar.innerHTML='<span style="font-size:1.4rem">🔒</span><div>المادة <b>'+subj+'</b>'+(stage?' · الطور <b>'+stage+'</b>':'')+' مثبّتة على حسابك. لتعديلها <a href="'+LOCK_WA+'" target="_blank" rel="noopener" style="color:var(--blue)">اطلب ذلك من فريق DONIA</a>.</div>';
+    } else if (bar) bar.remove();
+  });
+  const sr=document.getElementById('sidebar-userrole'); if(sr && subj) sr.textContent='أستاذ(ة) '+subj;
+}
+function lockDenied(){
+  let m=document.getElementById('lock-deny'); if(!m){ m=document.createElement('div'); m.id='lock-deny'; m.className='modal-bg'; document.body.appendChild(m); }
+  m.innerHTML='<div class="modal lk-box"><div class="lk-ico">🔒</div><h3>المادة مثبّتة على حسابك</h3><p>اخترتَ <b>'+lockSubject()+'</b>'+(lockStage()?' (الطور '+lockStage()+')':'')+' عند أول استعمال، ولا يمكن تغييرها من التطبيق حفاظًا على الترخيص. إن اخترتَ بالخطأ أو تغيّرت مادتك، راسل فريق DONIA وسنعدّلها لك.</p><div class="lk-act"><a class="btn btn-solid" href="'+LOCK_WA+'" target="_blank" rel="noopener">💬 طلب التعديل عبر واتساب</a><button class="btn" onclick="document.getElementById(\'lock-deny\').classList.remove(\'show\')">حسنًا</button></div></div>';
+  m.classList.add('show');
+}
+let _lockPending = null;
+function openLockModal(subject){
+  if (lockSubject()) return lockDenied();
+  _lockPending = subject;
+  const stage = localStorage.getItem('donia_stage_level') || '';
+  let m=document.getElementById('lock-ask'); if(!m){ m=document.createElement('div'); m.id='lock-ask'; m.className='modal-bg'; document.body.appendChild(m); }
+  m.innerHTML='<div class="modal lk-box"><div class="lk-ico">📌</div><h3>تثبيت المادة والطور</h3><div class="lk-subj">'+subject+'</div><p>اختر طورك التعليمي. بعد التأكيد <b>تُثبَّت المادة والطور نهائيًا</b> على حسابك ولا يمكن تغييرهما إلا بطلب من فريق DONIA.</p><select id="lock-stage"><option value="">— اختر الطور —</option><option>الابتدائي</option><option>المتوسط</option><option>الثانوي</option></select><div class="lk-act"><button class="btn btn-solid" onclick="confirmLock()">🔒 تأكيد وتثبيت</button><button class="btn" onclick="cancelLock()">إلغاء</button></div></div>';
+  m.classList.add('show'); const st=document.getElementById('lock-stage'); if(stage) st.value=stage;
+}
+function cancelLock(){ _lockPending=null; document.getElementById('lock-ask').classList.remove('show'); applyProfileLock(); }
+async function confirmLock(){
+  const stage=document.getElementById('lock-stage').value, subject=_lockPending;
+  if(!subject) return; if(!stage) return showNotif('⚠️ اختر الطور التعليمي أولًا','warn');
+  const val={subject,stage,at:Date.now()};
+  const code = await putLock(val);
+  if (code===403) { await syncProfileLock(); document.getElementById('lock-ask').classList.remove('show'); return lockDenied(); }
+  proLock = Object.assign({}, val, {synced: code===200}); saveLocalLock();
+  document.getElementById('lock-ask').classList.remove('show'); _lockPending=null;
+  applyProfileLock(); try{ renderPortfolioCard(); }catch(e){}
+  appendMsg && document.getElementById('chat-messages') && appendMsg('ai','🔒 تم تثبيت مادتك: <strong>'+subject+'</strong> — الطور: '+stage+'. كيف يمكنني مساعدتك؟');
+  showNotif('🔒 تم تثبيت المادة والطور على حسابك','success');
+}
 </script>
 <script>
 // ---------- محلّل الأرقام المنطوقة (جزائري / عربي فصيح / فرنسي / أرقام) ----------
