@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <!-- Real text extraction for curriculum documents (RAG accuracy fix) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -548,8 +549,8 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
       <button class="nav-item" onclick="showPage('drawing', this)">
         <span class="nav-icon">🎨</span> لوحة الرسم والتوقيع
       </button>
-      <button class="nav-item" onclick="showPage('labs', this)">
-        <span class="nav-icon">🔬</span> المخبر الافتراضي
+      <button class="nav-item" id="nav-labs" onclick="showPage('labs', this)">
+        <span class="nav-icon" id="nav-labs-icon">🔬</span> <span id="nav-labs-label">المخبر الافتراضي</span>
       </button>
       <button class="nav-item" onclick="showPage('stories', this)">
         <span class="nav-icon">📖</span> القصص ومسرح الطفل
@@ -665,6 +666,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
           <button class="tab" onclick="switchEvalTab('results', this)">📊 تحليل النتائج</button>
           <button class="tab" onclick="switchEvalTab('comments', this)">💬 التعليقات الذكية</button>
           <button class="tab" onclick="switchEvalTab('ranking', this)">🏆 الترتيب</button>
+          <button class="tab" onclick="switchEvalTab('digit', this)">✍️ حجز النقاط</button>
         </div>
 
         <!-- IMPORT TAB -->
@@ -682,6 +684,33 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
           <div class="card" id="file-meta-card" style="display:none;">
             <div class="card-title"><span class="card-title-icon">ℹ️</span> معلومات الملف</div>
             <div class="info-row" id="file-meta-content"></div>
+          </div>
+        </div>
+
+        <!-- DIGITIZE TAB -->
+        <div id="eval-tab-digit" class="eval-tab" style="display:none;">
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-title"><span class="card-title-icon">✍️</span> حجز النقاط — نموذج الرقمنة</div>
+            <div style="font-size:0.82rem;color:var(--text2);line-height:1.8;margin-bottom:12px;">
+              1) افتحي ملف الإدارة الفارغ (XLSX) &nbsp;←&nbsp; 2) اختاري الفوج &nbsp;←&nbsp; 3) أدخلي النقاط يدويًا <b>أو صوّري الكشف الورقي</b> &nbsp;←&nbsp; 4) راجعي ثم حمّلي/أرسلي الملف المعبّأ للإدارة.
+            </div>
+            <button class="btn btn-blue" onclick="document.getElementById('dz-file').click()">📂 فتح ملف الإدارة</button>
+            <input type="file" id="dz-file" accept=".xlsx" style="display:none" onchange="dzLoad(this)">
+            <span id="dz-status" style="font-size:0.8rem;color:var(--text2);margin-right:10px;"></span>
+          </div>
+          <div id="dz-work" style="display:none;">
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <select class="field-input" id="dz-sheet" style="max-width:220px;" onchange="dzRender()"></select>
+                <button class="btn btn-orange" onclick="document.getElementById('dz-photo').click()">📷 تصوير الكشف الورقي</button>
+                <input type="file" id="dz-photo" accept="image/*" capture="environment" style="display:none" onchange="dzPhoto(this)">
+                <button class="btn btn-green" onclick="dzExport(false)">💾 تحميل الملف المعبّأ</button>
+                <button class="btn btn-blue" onclick="dzExport(true)">📤 إرسال للإدارة</button>
+              </div>
+              <div id="dz-info" style="font-size:0.78rem;color:var(--text3);margin-top:8px;"></div>
+              <div id="dz-msg" style="font-size:0.82rem;margin-top:8px;"></div>
+            </div>
+            <div class="card" style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;" id="dz-table"></table></div>
           </div>
         </div>
 
@@ -1079,8 +1108,9 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
       <div class="page" id="page-labs">
         <div id="labs-selector">
           <div class="card" style="margin-bottom:20px;">
-            <div class="card-title"><span class="card-title-icon">🔬</span> المخبر الافتراضي</div>
-            <div style="font-size:0.85rem;color:var(--text2);">تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.</div>
+            <div class="card-title"><span class="card-title-icon" id="labs-title-icon">🔬</span> <span id="labs-title-text">المخبر الافتراضي</span></div>
+            <div style="font-size:0.85rem;color:var(--text2);" id="labs-intro">تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.</div>
+            <div id="labs-hint" style="display:none;font-size:0.78rem;color:var(--orange);margin-top:8px;">ℹ️ حدّدي مادتكم الرئيسية في الإعدادات ← المعلومات الشخصية ليُعرض لكم ما يناسب تخصصكم فقط.</div>
           </div>
           <div class="grid-3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));">
             <div class="doc-card" onclick="openLab('svt')" style="cursor:pointer;">
@@ -1816,6 +1846,29 @@ function toggleSidebar() {
   document.getElementById('sidebar-overlay').classList.toggle('show');
 }
 
+// المخابر العلمية تظهر فقط لأساتذة المواد المعنيّة؛ بقية الأدوات (تجاربي، خرائط ذهنية، ألعاب) متاحة للجميع.
+const SCIENCE_LABS = { svt: ['علوم طبيعية'], physics: ['الفيزياء','الكيمياء'], chem: ['الفيزياء','الكيمياء'] };
+function labAllowed(which) {
+  const subj = (typeof userProfile !== 'undefined' && userProfile && userProfile.subject) || '';
+  if (!subj) return true; // المادة غير محدّدة بعد: لا نُخفي شيئًا
+  return (SCIENCE_LABS[which] || []).includes(subj);
+}
+function applyLabsVisibility() {
+  const subj = (userProfile && userProfile.subject) || '';
+  let anyScience = false;
+  Object.keys(SCIENCE_LABS).forEach(k => {
+    const card = document.querySelector('#labs-selector .doc-card[onclick*="openLab(\'' + k + '\')"]');
+    const ok = labAllowed(k); if (ok) anyScience = true;
+    if (card) card.style.display = ok ? '' : 'none';
+  });
+  const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  set('nav-labs-label', anyScience ? 'المخبر الافتراضي' : 'الأدوات التفاعلية');
+  set('nav-labs-icon', anyScience ? '🔬' : '🧩');
+  set('labs-title-icon', anyScience ? '🔬' : '🧩');
+  set('labs-title-text', anyScience ? 'المخبر الافتراضي' : 'الأدوات التفاعلية');
+  set('labs-intro', anyScience ? 'تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.' : 'أدوات تفاعلية لأي مادة: ابني تجربتك، نظّمي دروسك بخرائط ذهنية، وأنشئي ألعابًا تعليمية بمحتواك.');
+  const hint = document.getElementById('labs-hint'); if (hint) hint.style.display = subj ? 'none' : 'block';
+}
 const LAB_MAP = {
   svt: { src: 'lab-svt.html', title: '🌿 مخبر علوم الطبيعة والحياة' },
   physics: { src: 'lab-physics.html', title: '⚡ مخبر الفيزياء' },
@@ -1827,6 +1880,7 @@ const LAB_MAP = {
 function openLab(which) {
   const lab = LAB_MAP[which];
   if (!lab) return;
+  if (SCIENCE_LABS[which] && !labAllowed(which)) return showNotif('🔒 هذا المخبر مخصص لأساتذة المواد العلمية المعنية', 'warn');
   document.getElementById('labs-iframe').src = lab.src;
   document.getElementById('labs-viewer-title').textContent = lab.title;
   document.getElementById('labs-selector').style.display = 'none';
@@ -1848,6 +1902,7 @@ function showPage(id, btn) {
   document.querySelector('.sidebar').classList.remove('open');
   document.getElementById('sidebar-overlay').classList.remove('show');
   if (id === 'settings') setTimeout(loadProfile, 50);
+  applyLabsVisibility();
 }
 
 // ============================================================
@@ -3706,6 +3761,7 @@ function saveProfile() {
   };
   localStorage.setItem('donia_profile', JSON.stringify(userProfile));
   if (userProfile.subject) { currentSubject = userProfile.subject; }
+  applyLabsVisibility();
   document.getElementById('topbar-year').textContent = userProfile.year;
   localStorage.setItem('donia_api_key', apiKey);
   renderPortfolioCard();
@@ -4663,5 +4719,128 @@ document.addEventListener('keydown', e => {
   }
 });
 </script>
+<script>
+// ===== حجز النقاط (نموذج الرقمنة): تعبئة/تصوير ثم تعبئة نفس ملف الإدارة دون المساس ببنيته =====
+let dz = { buf: null, name: '', sheets: {}, vals: {}, review: {} };
+const DZ_COLS = ['E','F','G','H'];
+function dzNum(v){ v=String(v==null?'':v).replace(',','.').trim(); if(v==='')return ''; const n=parseFloat(v); return (isNaN(n)||n<0||n>20)?null:n; }
+function dzKey(){ return 'donia_dz_' + dz.name; }
+function dzSave(){ try{ localStorage.setItem(dzKey(), JSON.stringify(dz.vals)); }catch(e){} }
+function dzLoad(inp){
+  const f = inp.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      dz.buf = e.target.result; dz.name = f.name; dz.sheets = {}; dz.review = {};
+      const wb = XLSX.read(new Uint8Array(dz.buf), {type:'array'});
+      wb.SheetNames.forEach(sn => {
+        if (sn === 'Worksheet') return;
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:''});
+        const st = [];
+        for (let i=8;i<rows.length;i++){ const m=String(rows[i][0]||'').trim(); if(m.length<5) continue;
+          st.push({row:i+1, nom:String(rows[i][1]||'').trim(), prenom:String(rows[i][2]||'').trim()}); }
+        if (st.length) dz.sheets[sn] = {title:String(rows[4]&&rows[4][0]||'').replace(/\s+/g,' '), school:String(rows[3]&&rows[3][0]||''), students:st};
+      });
+      let saved = {}; try{ saved = JSON.parse(localStorage.getItem(dzKey())||'{}'); }catch(e){}
+      dz.vals = saved;
+      const sel = document.getElementById('dz-sheet');
+      sel.innerHTML = Object.keys(dz.sheets).map(k=>{const t=dz.sheets[k].title.match(/الفوج التربوي\s*:\s*(.+?)\s*مادة/);return `<option value="${k}">${k} — ${t?t[1]:''} (${dz.sheets[k].students.length})</option>`;}).join('');
+      document.getElementById('dz-status').textContent = '✅ ' + f.name;
+      document.getElementById('dz-work').style.display = 'block';
+      dzRender();
+    } catch(err){ document.getElementById('dz-status').textContent = '❌ ملف غير صالح: ' + err.message; }
+  };
+  r.readAsArrayBuffer(f);
+}
+function dzCur(){ return document.getElementById('dz-sheet').value; }
+function dzRender(){
+  const sn = dzCur(), sh = dz.sheets[sn]; if(!sh) return;
+  document.getElementById('dz-info').textContent = sh.school + ' — ' + sh.title;
+  const v = dz.vals[sn] || {};
+  let h = '<tr style="background:var(--surface);"><th style="padding:8px">#</th><th style="padding:8px;text-align:right">اللقب والاسم</th><th>النشاطات /20</th><th>الفرض /20</th><th>الاختبار /20</th><th>التقديرات</th></tr>';
+  sh.students.forEach((s,i)=>{
+    const x = v[s.row] || {};
+    const cell = (c)=>`<td style="padding:4px"><input class="field-input" inputmode="decimal" style="width:84px;text-align:center;${dz.review[sn+'|'+s.row+'|'+c]?'background:rgba(255,200,0,.25);':''}" value="${x[c]==null?'':x[c]}" onchange="dzSet('${sn}',${s.row},'${c}',this)"></td>`;
+    h += `<tr style="border-top:1px solid var(--border);"><td style="padding:6px;color:var(--text3)">${i+1}</td><td style="padding:6px;white-space:nowrap">${s.nom} ${s.prenom}</td>${cell('E')}${cell('F')}${cell('G')}<td style="padding:4px"><input class="field-input" style="width:110px" value="${x.H||''}" onchange="dzSet('${sn}',${s.row},'H',this)"></td></tr>`;
+  });
+  document.getElementById('dz-table').innerHTML = h;
+  dzCount();
+}
+function dzCount(){
+  const sn=dzCur(), sh=dz.sheets[sn], v=dz.vals[sn]||{}; let done=0;
+  sh.students.forEach(s=>{const x=v[s.row]||{}; if(x.E!==undefined&&x.E!==''&&x.F!==undefined&&x.F!==''&&x.G!==undefined&&x.G!=='') done++;});
+  document.getElementById('dz-msg').innerHTML = `<span style="color:var(--text2)">مكتمل: ${done} / ${sh.students.length}</span>`;
+}
+function dzSet(sn,row,c,el){
+  dz.vals[sn] = dz.vals[sn]||{}; dz.vals[sn][row] = dz.vals[sn][row]||{};
+  if (c==='H'){ dz.vals[sn][row].H = el.value.trim(); }
+  else { const n = dzNum(el.value); if(n===null){ el.style.outline='2px solid red'; showNotif('⚠️ النقطة يجب أن تكون بين 0 و 20','warn'); return; } el.style.outline=''; dz.vals[sn][row][c]=n; }
+  delete dz.review[sn+'|'+row+'|'+c]; el.style.background=''; dzSave(); dzCount();
+}
+// ---- التصوير ----
+function dzResize(file, max=1800){
+  return new Promise((res,rej)=>{ const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=img.width*k; c.height=img.height*k;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',0.88).split(',')[1]); };
+    img.onerror=()=>rej(new Error('تعذّرت قراءة الصورة')); img.src=u; });
+}
+async function dzPhoto(inp){
+  const f = inp.files[0]; inp.value=''; if(!f) return;
+  const sn=dzCur(), sh=dz.sheets[sn], msg=document.getElementById('dz-msg');
+  try {
+    msg.innerHTML = '<span style="color:var(--blue)">🤖 جارٍ قراءة الصورة...</span>';
+    const b64 = await dzResize(f);
+    const list = sh.students.map((s,i)=>`${i+1}. ${s.nom} ${s.prenom}`).join('\n');
+    const prompt = `هذه صورة كشف نقاط ورقي (وثيقة حجز النقاط) لفوج واحد. الأعمدة: معدل تقويم النشاطات /20، الفرض /20، الاختبار /20.
+قائمة التلاميذ المعتمدة بترتيبها:\n${list}\n
+طابقي كل سطر في الصورة مع التلميذ الصحيح (بالاسم أولاً ثم بالترتيب). اقرئي الأرقام كما هي مكتوبة بدقة؛ إن كانت خانة فارغة أو غير مقروءة اتركيها null ولا تخمّني.
+أجيبي بـ JSON فقط دون أي نص آخر: {"rows":[{"n":رقم التلميذ في القائمة,"e":نقطة النشاطات أو null,"f":نقطة الفرض أو null,"g":نقطة الاختبار أو null}]}`;
+    const reply = await callBackendAI('claude','claude-sonnet-4-6',undefined,[{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]);
+    const j = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}')+1));
+    dz.vals[sn] = dz.vals[sn]||{}; let n=0;
+    (j.rows||[]).forEach(r=>{ const s=sh.students[(r.n|0)-1]; if(!s) return;
+      dz.vals[sn][s.row] = dz.vals[sn][s.row]||{};
+      [['E',r.e],['F',r.f],['G',r.g]].forEach(([c,val])=>{ const x=dzNum(val); if(x!==''&&x!==null){ dz.vals[sn][s.row][c]=x; dz.review[sn+'|'+s.row+'|'+c]=1; n++; } }); });
+    dzSave(); dzRender();
+    msg.innerHTML = `<span style="color:var(--green)">✅ تمت قراءة ${n} نقطة. الخانات <b>الصفراء</b> مقروءة بالذكاء الاصطناعي — راجعيها قبل الإرسال (تصفّر عند تعديلها).</span>`;
+  } catch(e){ msg.innerHTML = `<span style="color:var(--danger)">❌ ${e.message}</span>`; }
+}
+// ---- التصدير: تعديل XML للملف الأصلي فقط (يحفظ التنسيق والحماية والصفوف المخفية) ----
+const dzEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function dzBuild(){
+  if (typeof JSZip==='undefined') throw new Error('مكتبة الضغط غير محمّلة، تحقّقي من الاتصال');
+  const zip = await JSZip.loadAsync(dz.buf);
+  const wbx = new DOMParser().parseFromString(await zip.file('xl/workbook.xml').async('string'),'text/xml');
+  const rels = new DOMParser().parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'),'text/xml');
+  const relMap = {}; [...rels.getElementsByTagName('Relationship')].forEach(r=>relMap[r.getAttribute('Id')]=r.getAttribute('Target'));
+  for (const sEl of [...wbx.getElementsByTagName('sheet')]) {
+    const name = sEl.getAttribute('name'); if(!dz.vals[name]) continue;
+    let t = relMap[sEl.getAttribute('r:id')] || relMap[sEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')];
+    const path = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.?\//,'');
+    let xml = await zip.file(path).async('string');
+    Object.entries(dz.vals[name]).forEach(([row,x])=>{
+      DZ_COLS.forEach(c=>{
+        const val = x[c]; if(val===undefined||val==='') return;
+        const re = new RegExp(`<c r="${c}${row}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`);
+        xml = xml.replace(re, (m,attrs)=>{ attrs = attrs.replace(/\s+t="[^"]*"/,'');
+          return c==='H' ? `<c r="${c}${row}"${attrs} t="inlineStr"><is><t>${dzEsc(val)}</t></is></c>` : `<c r="${c}${row}"${attrs}><v>${val}</v></c>`; });
+      });
+    });
+    zip.file(path, xml);
+  }
+  return zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression:'DEFLATE'});
+}
+async function dzExport(share){
+  try {
+    const blob = await dzBuild(); const fname = dz.name.replace(/\.xlsx$/i,'') + '-معبّأ.xlsx';
+    const file = new File([blob], fname, {type:blob.type});
+    if (share && navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'وثيقة حجز النقاط'}); return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.click();
+    showNotif(share ? 'ℹ️ تم التحميل — أرسليه للإدارة عبر واتساب أو البريد' : '✅ تم تحميل الملف المعبّأ');
+  } catch(e){ if(e.name!=='AbortError') showNotif('❌ '+e.message,'error'); }
+}
+</script>
+<script>window.addEventListener('load',()=>{try{applyLabsVisibility();}catch(e){}});</script>
 </body>
 </html>
