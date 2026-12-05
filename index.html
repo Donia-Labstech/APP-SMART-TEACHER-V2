@@ -1593,6 +1593,13 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
           <div class="card-title"><span class="card-title-icon">🤖</span> نماذج الذكاء الاصطناعي</div>
           <div style="font-size:0.82rem;color:var(--text2);margin-bottom:14px;">اختاري النموذج المناسب لتفعيل المساعد الذكي.</div>
           <div class="grid-2" style="gap:10px;">
+            <div class="model-card selected" onclick="selectModel('deepseek','deepseek-v4-flash',this)">
+              <div class="model-dot"></div>
+              <div style="flex:1">
+                <div class="model-name">🐋 DeepSeek (الافتراضي)</div>
+                <div class="model-desc">deepseek-v4-flash — دقيق وسريع، ممتاز في الرياضيات والاختبارات</div>
+              </div>
+            </div>
             <div class="model-card" onclick="selectModel('claude','claude-sonnet-4-6',this)">
               <div class="model-dot"></div>
               <div style="flex:1">
@@ -1601,7 +1608,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
               </div>
               <span class="model-badge badge-paid">مدفوع</span>
             </div>
-            <div class="model-card selected" onclick="selectModel('gemini','gemini-2.0-flash',this)">
+            <div class="model-card" onclick="selectModel('gemini','gemini-2.0-flash',this)">
               <div class="model-dot"></div>
               <div style="flex:1">
                 <div class="model-name">🔵 Gemini (Google)</div>
@@ -2923,8 +2930,8 @@ function renderLicenseStatus() {
 // ترتيب التبديل التلقائي عند فشل المزوّد المختار (حصة منتهية، مفتاح غير مهيّأ، خطأ...).
 // عدّلي هذا الترتيب حسب المزوّدين الذين وضعتِ مفاتيحهم فعليًا على الخادم.
 const FALLBACK_CHAIN = [
-  { provider: 'gemini', model: 'gemini-2.0-flash' },
   { provider: 'deepseek', model: 'deepseek-v4-flash' },
+  { provider: 'gemini', model: 'gemini-2.0-flash' },
   { provider: 'groq', model: 'openai/gpt-oss-120b' },
   { provider: 'cerebras', model: 'llama3.1-70b' }
 ];
@@ -3605,7 +3612,7 @@ var renderMarkdown = function renderMarkdown(text) {
   return html;
 }
 
-let currentModel = { provider: 'gemini', model: 'gemini-2.0-flash' };
+let currentModel = { provider: 'deepseek', model: 'deepseek-v4-flash' };
 let currentTrimester = 3;
 let userPassword = localStorage.getItem('donia_password') || '1234';
 let ragDocuments = JSON.parse(localStorage.getItem('donia_rag') || '[]');
@@ -3879,6 +3886,7 @@ function changePassword() {
 // AI MODEL SELECTOR
 // ============================================================
 const MODEL_KEYS = {
+  deepseek: { label: 'DeepSeek', placeholder: 'sk-...', link: 'https://platform.deepseek.com/api_keys' },
   claude: { label: 'Anthropic (Claude)', placeholder: 'sk-ant-api03-...', link: 'https://console.anthropic.com/keys' },
   gemini: { label: 'Google (Gemini)', placeholder: 'AIza...', link: 'https://aistudio.google.com/apikey' },
   groq: { label: 'Groq', placeholder: 'gsk_...', link: 'https://console.groq.com/keys' },
