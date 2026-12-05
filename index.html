@@ -695,29 +695,113 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
 
         <!-- DIGITIZE TAB -->
         <div id="eval-tab-digit" class="eval-tab" style="display:none;">
+<style>
+#eval-tab-digit .dz-b{padding:8px 12px;font-size:.82rem}
+.dz-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.dz-vb{border:1px solid var(--border,#ccc);background:var(--surface,#f4f4f4);color:inherit;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:.82rem}
+.dz-vb.on{background:var(--blue,#2f5bea);color:#fff;border-color:transparent}
+.dz-tbl{width:100%;border-collapse:collapse;font-size:.85rem}.dz-tbl th{background:var(--surface);padding:8px;font-size:.78rem}.dz-tbl td{padding:4px;border-top:1px solid var(--border,#ddd);text-align:center}
+.dz-tbl td.dz-name{text-align:right;white-space:nowrap;padding:6px}.dz-n{color:var(--text3,#888)}
+.dz-in{width:84px;text-align:center;padding:8px 4px;border:1px solid var(--border,#ccc);border-radius:8px;font:inherit;background:var(--bg,#fff);color:inherit}
+.dz-in.dz-obs{width:110px}.dz-in.dz-rev{background:rgba(255,200,0,.3)}
+.dz-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.dz-card{border:1px solid var(--border,#ddd);border-radius:14px;padding:10px;background:var(--card,var(--surface,#fff))}
+.dz-ch{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dz-ch .dz-name{flex:1;font-size:.92rem}
+.dz-cg{display:flex;gap:8px}.dz-cg label{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}.dz-cg .dz-in{width:100%}
+.dz-cg1{margin-top:8px}.dz-cg1 .dz-in{width:100%}
+.dz-row.dz-ok{box-shadow:inset 3px 0 0 #43a047}.dz-row.dz-part{box-shadow:inset 3px 0 0 #fb8c00}.dz-row.dz-bad{box-shadow:inset 3px 0 0 #e53935}
+.dz-row.dz-cur{outline:2px solid var(--blue,#2f5bea);outline-offset:-2px;background:rgba(47,91,234,.08)}
+.dz-st{font-weight:700;color:var(--green,#43a047)}.dz-bad .dz-st{color:#e53935}
+.dz-snip{display:block;margin:4px auto 0;border:1px dashed #bbb;border-radius:6px;background:#fff;cursor:zoom-in;max-width:100%}
+.dz-prog{height:6px;background:var(--border,#ddd);border-radius:4px;overflow:hidden;margin-bottom:4px}.dz-prog>div{height:100%;background:#43a047;transition:width .3s}
+.dz-panel{position:sticky;top:0;z-index:30;border:2px solid var(--blue,#2f5bea);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--surface,#fff)}
+.dz-panel select,.dz-panel button{font:inherit;font-size:.85rem;padding:7px 10px;border-radius:8px;border:1px solid var(--border,#ccc);background:var(--bg,#fff);color:inherit;cursor:pointer}
+.dz-go{background:#2e7d32!important;color:#fff!important;border-color:transparent!important;font-weight:700}.dz-rec{background:#c62828!important;color:#fff!important;border-color:transparent!important;font-weight:700}
+.dz-vcard{text-align:center;margin-top:10px}.dz-vname{font-size:1.25rem;font-weight:800}.dz-vcolname{color:var(--text2);font-size:.85rem;margin-bottom:6px}
+.dz-vbig{font-size:1.6rem;padding:12px;border-radius:12px;background:rgba(46,125,50,.12);margin:6px 0}.dz-vbig b{font-size:2.4rem;display:block}.dz-vsm{font-size:.9rem;padding:3px;color:var(--text2)}
+.dz-vbad{background:rgba(229,57,53,.15)!important;color:#c62828}.dz-vhint,.dz-vlive{color:var(--text2);margin:8px 0;min-height:1.4em}.dz-vbtns{display:flex;gap:8px;justify-content:center;margin:6px 0}
+#dz-quick,#dz-audit,#dz-rep{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9000;display:none;align-items:center;justify-content:center;padding:10px}
+#dz-quick.show,#dz-audit.show,#dz-rep.show{display:flex}
+.dz-qbox,.dz-mbox{background:var(--bg,#fff);color:var(--text,#111);border-radius:18px;padding:14px;width:100%;max-width:440px;max-height:96vh;overflow:auto}
+.dz-mbox{max-width:760px}
+.dz-qtop{display:flex;align-items:center;gap:6px}.dz-qtop button{border:0;background:var(--surface,#eee);border-radius:50%;width:34px;height:34px;font-size:1rem;cursor:pointer;color:inherit}
+.dz-qname{text-align:center;font-size:1.35rem;font-weight:800;margin:10px 0}
+.dz-qcols{display:flex;gap:8px;margin:8px 0}.dz-qc{flex:1;text-align:center;border:2px solid var(--border,#ddd);border-radius:12px;padding:8px 2px;cursor:pointer}.dz-qc b{display:block;font-size:1.7rem}
+.dz-qc.on{border-color:var(--blue,#2f5bea);background:rgba(47,91,234,.1)}.dz-qc.bad{border-color:#e53935;background:rgba(229,57,53,.15)}
+.dz-qpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.dz-qpad button{padding:15px;font-size:1.4rem;border-radius:12px;border:1px solid var(--border,#ccc);background:var(--surface,#f4f4f4);color:inherit;cursor:pointer}
+.dz-qpad .dz-qs{font-size:1rem;background:rgba(47,91,234,.12)}
+.dz-qnav{display:flex;gap:8px}.dz-qnav button{flex:1;padding:14px;font-size:1rem;border-radius:12px;border:1px solid var(--border,#ccc);background:var(--surface,#f4f4f4);color:inherit;cursor:pointer}.dz-qnav .dz-qmic{flex:0 0 60px}
+.dz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dz-chip{color:#fff;padding:4px 12px;border-radius:99px;font-size:.82rem;font-weight:700}
+.dz-alist{max-height:36vh;overflow:auto;border:1px solid var(--border,#ddd);border-radius:10px}.dz-ai{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border,#eee)}.dz-ai small{color:var(--text3,#888)}.dz-bv{color:#e53935;font-weight:700}
+.dz-note{color:var(--text2);font-size:.8rem;padding:4px}.dz-mbox h4{margin:12px 0 6px}
+.dz-charts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.dz-charts canvas{max-width:100%;height:auto;border:1px solid var(--border,#ddd);border-radius:10px}
+#dz-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(80px);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9500;opacity:0;transition:.25s;font-size:.9rem;max-width:92vw}
+#dz-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}#dz-toast button{margin-right:8px;border:0;border-radius:8px;padding:4px 10px;cursor:pointer}
+#dz-photo-view{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9600;display:none;overflow:auto;padding:10px}#dz-photo-view.show{display:block}
+.dz-pv{position:relative;max-width:900px;margin:0 auto}.dz-pv img{width:100%;display:block}.dz-pvb{position:absolute;left:0;right:0;border:3px solid #ff0;background:rgba(255,255,0,.15)}
+</style>
           <div class="card" style="margin-bottom:16px;">
             <div class="card-title"><span class="card-title-icon">✍️</span> حجز النقاط — نموذج الرقمنة</div>
-            <div style="font-size:0.82rem;color:var(--text2);line-height:1.8;margin-bottom:12px;">
-              1) افتحي ملف الإدارة الفارغ (XLSX) &nbsp;←&nbsp; 2) اختاري الفوج &nbsp;←&nbsp; 3) أدخلي النقاط يدويًا <b>أو صوّري الكشف الورقي</b> &nbsp;←&nbsp; 4) راجعي ثم حمّلي/أرسلي الملف المعبّأ للإدارة.
+            <div style="font-size:0.82rem;color:var(--text2);line-height:1.9;margin-bottom:12px;">
+              1) افتح ملف الإدارة الفارغ (XLSX) ← 2) اختر الفوج ← 3) أدخل النقاط: <b>📷 بالتصوير</b> أو <b>🎙️ بالصوت</b> أو <b>⚡ باللوحة السريعة</b> أو يدويًا ← 4) <b>🛡️ التدقيق</b> يكشف أي خانة فارغة أو خاطئة ← 5) حمّل الملف المعبّأ أو أرسله للإدارة.
             </div>
             <button class="btn btn-blue" onclick="document.getElementById('dz-file').click()">📂 فتح ملف الإدارة</button>
             <input type="file" id="dz-file" accept=".xlsx" style="display:none" onchange="dzLoad(this)">
             <span id="dz-status" style="font-size:0.8rem;color:var(--text2);margin-right:10px;"></span>
           </div>
           <div id="dz-work" style="display:none;">
-            <div class="card" style="margin-bottom:16px;">
-              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                <select class="field-input" id="dz-sheet" style="max-width:220px;" onchange="dzRender()"></select>
-                <button class="btn btn-orange" onclick="document.getElementById('dz-photo').click()">📷 تصوير الكشف الورقي</button>
-                <input type="file" id="dz-photo" accept="image/*" capture="environment" style="display:none" onchange="dzPhoto(this)">
-                <button class="btn btn-green" onclick="dzExport(false)">💾 تحميل الملف المعبّأ</button>
-                <button class="btn btn-blue" onclick="dzExport(true)">📤 إرسال للإدارة</button>
+            <div class="card" style="margin-bottom:12px;">
+              <div class="dz-tools">
+                <select class="field-input" id="dz-sheet" style="max-width:230px;" onchange="dzSheetChanged()"></select>
+                <button class="dz-vb" id="dz-v-cards" onclick="dzSetView('cards')">🗂️ بطاقات</button>
+                <button class="dz-vb" id="dz-v-table" onclick="dzSetView('table')">📋 جدول</button>
+                <button class="dz-vb" id="dz-undo" onclick="dzUndo()" disabled>↩️ تراجع</button>
               </div>
-              <div id="dz-info" style="font-size:0.78rem;color:var(--text3);margin-top:8px;"></div>
+              <div class="dz-tools">
+                <button class="btn btn-orange dz-b" onclick="document.getElementById('dz-photo').click()">📷 تصوير الكشف</button>
+                <input type="file" id="dz-photo" accept="image/*" capture="environment" style="display:none" onchange="dzPhoto(this)">
+                <button class="btn btn-blue dz-b" onclick="dzVoiceOpen()">🎙️ إملاء صوتي</button>
+                <button class="btn btn-blue dz-b" onclick="dzQuickOpen()">⚡ لوحة سريعة</button>
+                <button class="btn dz-b" onclick="dzSmartFill()">✨ تعبئة التقديرات</button>
+                <button class="btn dz-b" onclick="dzPrintSheet()">🖨️ طباعة الكشف</button>
+                <button class="btn dz-b" onclick="dzReport()">📊 تقرير المجلس</button>
+              </div>
+              <div class="dz-tools">
+                <button class="dz-vb" onclick="dzClearSel()">🗑️ حذف نقاط المحدّد</button>
+                <select class="field-input" id="dz-colsel" style="max-width:160px;"></select>
+                <button class="dz-vb" onclick="dzClearCol()">🗑️ حذف العمود</button>
+              </div>
+              <div class="dz-tools">
+                <button class="btn btn-green dz-b" onclick="dzAuditOpen('download')">🛡️ تدقيق ثم تحميل الملف المعبّأ</button>
+                <button class="btn btn-blue dz-b" onclick="dzAuditOpen('share')">📤 تدقيق ثم إرسال للإدارة</button>
+              </div>
+              <div id="dz-info" style="font-size:0.78rem;color:var(--text3);margin-top:4px;"></div>
               <div id="dz-msg" style="font-size:0.82rem;margin-top:8px;"></div>
             </div>
-            <div class="card" style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;" id="dz-table"></table></div>
+            <div class="dz-panel" id="dz-voice" style="display:none;">
+              <div class="dz-tools">
+                <b>🎙️ الإملاء الصوتي</b>
+                <select id="dz-vlang" onchange="dzVoiceCfg(false)"><option value="ar-DZ">🇩🇿 الدارجة الجزائرية</option><option value="ar-SA">العربية الفصحى</option><option value="fr-FR">Français</option></select>
+                <select id="dz-vmode" onchange="dzVoiceCfg(true)"><option value="student">تلميذ بتلميذ (كل أعمدته)</option><option value="col">عمودًا بعمود</option></select>
+                <select id="dz-vcol" onchange="dzVoiceCfg(true)"></select>
+                <label style="font-size:.8rem"><input type="checkbox" id="dz-vauto" onchange="dzVoiceCfg(false)"> تأكيد تلقائي</label>
+                <button id="dz-vgo" class="dz-go" onclick="dzVoiceToggle()">🎙️ ابدأ</button>
+                <button onclick="dzVoiceClose()">✕</button>
+              </div>
+              <div class="dz-vcard" id="dz-vcard"></div>
+              <hr style="border:0;border-top:1px solid var(--border,#ddd);margin:10px 0">
+              <div class="dz-tools"><b>🔊 مراجعة صوتية</b>
+                <select id="dz-rdlang"><option value="ar-SA">بالعربية</option><option value="fr-FR">en français</option></select>
+                <select id="dz-rdrate"><option value="0.8">بطيء</option><option value="1" selected>عادي</option><option value="1.3">سريع</option></select>
+                <button id="dz-rdgo" onclick="dzReadToggle()">🔊 اقرأ لي للمراجعة</button></div>
+              <div class="dz-note">قل «تأكيد» أو «نعم» لتسجيل ما سمعه، و«إلغاء» لتجاهله، و«تخطي» أو «رجوع» للتنقل. أمثلة: «اثنا عشر ونصف»، «خمسطاش»، «dix sept»، «12 فاصلة 75».</div>
+            </div>
+            <div class="card" style="overflow-x:auto;"><div id="dz-list"></div></div>
           </div>
+          <div id="dz-quick"></div>
+          <div id="dz-audit"><div class="dz-mbox"><div class="dz-tools"><b style="flex:1">🛡️ درع التدقيق الذكي</b><button class="dz-vb" onclick="dzAuditClose()">✕ إغلاق</button></div>
+            <div id="dz-audit-body"></div><div class="dz-tools" style="margin-top:12px"><button class="btn btn-green" id="dz-audit-go" onclick="dzAuditGo()">تصدير</button><button class="dz-vb" onclick="dzAuditRender()">↻ إعادة الفحص</button></div></div></div>
+          <div id="dz-rep"><div class="dz-mbox"><div class="dz-tools"><b style="flex:1">📊 تقرير مجلس القسم</b><button class="dz-vb" onclick="dzReportPrint()">🖨️ طباعة</button><button class="dz-vb" onclick="dzReportClose()">✕</button></div><div id="dz-rep-body"></div></div></div>
         </div>
 
         <!-- RESULTS TAB -->
@@ -4752,68 +4836,247 @@ document.addEventListener('keydown', e => {
 });
 </script>
 <script>
-// ===== حجز النقاط (نموذج الرقمنة): تعبئة/تصوير ثم تعبئة نفس ملف الإدارة دون المساس ببنيته =====
-let dz = { buf: null, name: '', sheets: {}, vals: {}, review: {} };
-const DZ_COLS = ['E','F','G','H'];
-function dzNum(v){ v=String(v==null?'':v).replace(',','.').trim(); if(v==='')return ''; const n=parseFloat(v); return (isNaN(n)||n<0||n>20)?null:n; }
+// ---------- محلّل الأرقام المنطوقة (جزائري / عربي فصيح / فرنسي / أرقام) ----------
+const DZ_LEX = (function(){
+  const m = {};
+  const add = (v, list) => list.split('|').forEach(w => m[w] = v);
+  add(0,'صفر|zero');
+  add(1,'واحد|وحده|احد|اوحد|un|une');
+  add(2,'اثنان|اثنين|اثنا|اتنين|ثنين|جوج|زوج|زوز|deux');
+  add(3,'ثلاثه|ثلاث|تلاته|تلات|تلاتا|trois');
+  add(4,'اربعه|اربع|ربعه|quatre');
+  add(5,'خمسه|خمس|cinq');
+  add(6,'سته|ست|six');
+  add(7,'سبعه|سبع|sept');
+  add(8,'ثمانيه|ثماني|ثمان|تمانيه|تمنيه|تمن|huit');
+  add(9,'تسعه|تسع|neuf');
+  add(10,'عشره|dix');
+  add(11,'حداش|احداش|onze');
+  add(12,'طناش|اطناش|douze');
+  add(13,'تلطاش|treize');
+  add(14,'ربعطاش|اربعطاش|quatorze');
+  add(15,'خمسطاش|quinze');
+  add(16,'سطاش|seize');
+  add(17,'سبعطاش');
+  add(18,'تمنطاش|ثمنطاش');
+  add(19,'تسعطاش');
+  add(20,'عشرون|عشرين|vingt');
+  return m;
+})();
+const DZ_HALF = new Set(['نص','نصف','demi','demie','نصفا']);
+const DZ_QUARTER = new Set(['ربع','quart']);
+const DZ_SEP = new Set(['فاصله','فاصل','virgule','point','نقطه','فاصلا']);
+function dzNorm(s){
+  s = String(s||'').toLowerCase();
+  s = s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  s = s.replace(/[٫،]/g,',');
+  s = s.normalize('NFD').replace(/[̀-ͯ]/g,'');
+  s = s.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  s = s.replace(/(\d)\s*,\s*(\d)/g,'$1.$2');
+  s = s.replace(/(\d)\s*\.\s*(\d)/g,'$1.$2');
+  s = s.replace(/[^\w؀-ۿ.]+/g,' ').replace(/(?<!\d)\.|\.(?!\d)/g,' ');
+  return s.trim();
+}
+function dzParse(text){
+  const toks = dzNorm(text).split(/\s+/).filter(Boolean).map(t => {
+    if (/^و.+/.test(t) && !(t in DZ_LEX) && !DZ_SEP.has(t)) { const r=t.slice(1); if (r in DZ_LEX || DZ_HALF.has(r) || DZ_QUARTER.has(r) || DZ_SEP.has(r)) return r; }
+    return t;
+  }).filter(t => t !== 'و' && t !== 'et' && t !== 'ثم');
+  const out = []; let prevUnit = false, sep = false;
+  for (let i=0;i<toks.length;i++){
+    const t = toks[i];
+    if (/^\d+(\.\d+)?$/.test(t)) {
+      if (sep && out.length && Number.isInteger(out[out.length-1])) { out[out.length-1] = parseFloat(out[out.length-1] + '.' + t); }
+      else out.push(parseFloat(t));
+      sep = false; prevUnit = false; continue;
+    }
+    if (DZ_SEP.has(t)) { sep = true; prevUnit = false; continue; }
+    if (DZ_HALF.has(t)) { if (out.length) out[out.length-1] += 0.5; prevUnit = false; continue; }
+    if (DZ_QUARTER.has(t)) { if (out.length) out[out.length-1] += 0.25; prevUnit = false; continue; }
+    if (t === 'عشر' && prevUnit) { out[out.length-1] += 10; prevUnit = false; continue; }   // ثلاثة عشر = 13
+    if (t === 'dix' && /^(sept|huit|neuf)$/.test(toks[i+1]||'')) { out.push(10 + DZ_LEX[toks[i+1]]); i++; prevUnit = false; continue; }
+    if (t in DZ_LEX) {
+      const v = DZ_LEX[t];
+      if (sep && out.length && Number.isInteger(out[out.length-1]) && v < 10) { out[out.length-1] = parseFloat(out[out.length-1] + '.' + v); sep = false; prevUnit = false; continue; }
+      out.push(v); prevUnit = (v >= 1 && v <= 9) && t !== 'dix'; sep = false; continue;
+    }
+    prevUnit = false;
+  }
+  return out;
+}
+const DZ_CONFIRM = /^(نعم|ايوه|اي|تاكيد|تاكيد|صح|صحيح|اوكي|ok|oui|confirme|valide|d accord)$/;
+const DZ_CANCEL = /^(لا|الغاء|الغي|خطا|غلط|non|annule|annuler)$/;
+const DZ_NEXT = /^(تخطي|التالي|بعده|suivant|passe)$/;
+const DZ_PREV = /^(رجوع|السابق|قبله|precedent|retour)$/;
+
+// ===== حجز النقاط v2: ملف الإدارة ← إدخال (يدوي/صوتي/تصوير) ← تدقيق ← تصدير + طباعة + تقارير =====
+let dz = { buf:null, name:'', sheets:{}, vals:{}, review:{}, photo:{}, sel:new Set(), undo:[], view:'', cur:null };
+const dzL = i => { let s='', n=i+1; while(n){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26); } return s; };
+const dzEsc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const DZ_APP = [[18,'ممتاز'],[16,'جيد جدا'],[14,'جيد'],[12,'حسن'],[10,'مقبول'],[8,'ضعيف'],[0,'ضعيف جدا']];
+const DZ_SHORT = {'01':'النشاطات','04':'الفرض','09':'الاختبار'};
+function dzApp(avg){ for (const [t,l] of DZ_APP) if (avg>=t) return l; return 'ضعيف جدا'; }
+function dzNumMax(v,max){ v=String(v==null?'':v).replace(',','.').trim(); if(v==='')return ''; const n=parseFloat(v); return (isNaN(n)||n<0||n>max)?null:n; }
 function dzKey(){ return 'donia_dz_' + dz.name; }
 function dzSave(){ try{ localStorage.setItem(dzKey(), JSON.stringify(dz.vals)); }catch(e){} }
+function dzCur(){ const s=document.getElementById('dz-sheet'); return s ? s.value : null; }
+function dzSh(){ return dz.sheets[dzCur()]; }
+function dzV(sn,row){ dz.vals[sn]=dz.vals[sn]||{}; dz.vals[sn][row]=dz.vals[sn][row]||{}; return dz.vals[sn][row]; }
+function dzFilled(x,c){ return x && x[c]!==undefined && x[c]!=='' && x[c]!==null; }
+function dzAvg(sh,x){
+  const vs = sh.cols.map(c=>x&&x[c.L]);
+  if (!vs.length || vs.some(v=>v===undefined||v===''||v===null)) return null;
+  const n = vs.length; if (n===1) return vs[0];
+  // معدل المادة = (التقويم المستمر + الفرض + 2×الاختبار) ÷ 4  (والاختبار — آخر عمود — بمعامل 2)
+  return (vs.slice(0,n-1).reduce((a,b)=>a+b,0) + 2*vs[n-1]) / (n+1);
+}
+function dzToast(msg, undo){
+  let t = document.getElementById('dz-toast');
+  if (!t){ t=document.createElement('div'); t.id='dz-toast'; document.body.appendChild(t); }
+  t.innerHTML = dzEsc(msg) + (undo ? ' <button onclick="dzUndo()">↩️ تراجع</button>' : '');
+  t.className = 'show'; clearTimeout(dzToast._t); dzToast._t = setTimeout(()=>t.className='', undo?6000:3200);
+}
+function dzSnap(){ dz.undo.push(JSON.stringify(dz.vals)); if (dz.undo.length>40) dz.undo.shift(); const b=document.getElementById('dz-undo'); if(b) b.disabled=false; }
+function dzUndo(){
+  const s = dz.undo.pop(); if (!s) return;
+  dz.vals = JSON.parse(s); dzSave(); dzRender();
+  const b=document.getElementById('dz-undo'); if(b) b.disabled = !dz.undo.length;
+  if (document.getElementById('dz-audit').classList.contains('show')) dzAuditRender();
+  dzToast('↩️ تم التراجع');
+}
 function dzLoad(inp){
   const f = inp.files[0]; if(!f) return;
   const r = new FileReader();
   r.onload = e => {
     try {
-      dz.buf = e.target.result; dz.name = f.name; dz.sheets = {}; dz.review = {};
+      dz.buf = e.target.result; dz.name = f.name; dz.sheets = {}; dz.review = {}; dz.photo = {}; dz.sel = new Set(); dz.undo = [];
       const wb = XLSX.read(new Uint8Array(dz.buf), {type:'array'});
       wb.SheetNames.forEach(sn => {
         if (sn === 'Worksheet') return;
         const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, defval:''});
         const st = [];
         for (let i=8;i<rows.length;i++){ const m=String(rows[i][0]||'').trim(); if(m.length<5) continue;
-          st.push({row:i+1, nom:String(rows[i][1]||'').trim(), prenom:String(rows[i][2]||'').trim()}); }
-        if (st.length) dz.sheets[sn] = {title:String(rows[4]&&rows[4][0]||'').replace(/\s+/g,' '), school:String(rows[3]&&rows[3][0]||''), students:st};
+          st.push({row:i+1, mat:m, nom:String(rows[i][1]||'').trim(), prenom:String(rows[i][2]||'').trim(), dob:String(rows[i][3]||'').trim()}); }
+        if (!st.length) return;
+        const cols=[]; let obs=null; const codes=rows[6]||[], heads=rows[7]||[];
+        for (let j=4;j<codes.length;j++){
+          const code=String(codes[j]).trim();
+          if (code.toLowerCase()==='obs') obs=dzL(j);
+          else if (/^\d+$/.test(code)){ const t=String(heads[j]||'').replace(/\s+/g,' ').trim(); const mx=(t.match(/\/\s*(\d+)\s*$/)||[])[1];
+            cols.push({L:dzL(j), code, title:t, short:DZ_SHORT[code]||t.replace(/\/\s*\d+\s*$/,'').trim()||code, max:mx?+mx:20}); }
+        }
+        if (!cols.length){ ['E','F','G'].forEach((L,k)=>cols.push({L,code:['01','04','09'][k],title:'',short:DZ_SHORT[['01','04','09'][k]],max:20})); obs=obs||'H'; }
+        const init={}; st.forEach(s=>{ const r=rows[s.row-1]; const o={};
+          cols.forEach(c=>{ const j=c.L.charCodeAt(0)-65; const raw=r[j]; if(raw!==''&&raw!=null){ const n=dzNumMax(raw,c.max); if(n!==null&&n!=='') o[c.L]=n; } });
+          if(obs){ const t=String(r[obs.charCodeAt(0)-65]||'').trim(); if(t) o[obs]=t; }
+          if(Object.keys(o).length) init[s.row]=o; });
+        dz.sheets[sn] = {init, title:String(rows[4]&&rows[4][0]||'').replace(/\s+/g,' '), head:[0,1,2,3].map(k=>String(rows[k]&&rows[k][0]||'')), school:String(rows[3]&&rows[3][0]||''), students:st, cols, obs};
       });
+      if (!Object.keys(dz.sheets).length) throw new Error('لم أجد أي فوج في الملف');
       let saved = {}; try{ saved = JSON.parse(localStorage.getItem(dzKey())||'{}'); }catch(e){}
       dz.vals = saved;
+      Object.keys(dz.sheets).forEach(sn=>{ const init=dz.sheets[sn].init; Object.keys(init).forEach(r=>{ dz.vals[sn]=dz.vals[sn]||{}; const cur=dz.vals[sn][r]=dz.vals[sn][r]||{}; Object.keys(init[r]).forEach(k=>{ if(cur[k]===undefined) cur[k]=init[r][k]; }); }); });
       const sel = document.getElementById('dz-sheet');
       sel.innerHTML = Object.keys(dz.sheets).map(k=>{const t=dz.sheets[k].title.match(/الفوج التربوي\s*:\s*(.+?)\s*مادة/);return `<option value="${k}">${k} — ${t?t[1]:''} (${dz.sheets[k].students.length})</option>`;}).join('');
       document.getElementById('dz-status').textContent = '✅ ' + f.name;
       document.getElementById('dz-work').style.display = 'block';
+      if (!dz.view) dz.view = window.innerWidth < 760 ? 'cards' : 'table';
+      document.getElementById('dz-undo').disabled = true;
       dzRender();
     } catch(err){ document.getElementById('dz-status').textContent = '❌ ملف غير صالح: ' + err.message; }
   };
   r.readAsArrayBuffer(f);
 }
-function dzCur(){ return document.getElementById('dz-sheet').value; }
+function dzSheetChanged(){ dz.sel = new Set(); dz.cur = null; dzRender(); }
+function dzSetView(v){ dz.view=v; dzRender(); }
+// ---- الحالة والعرض ----
+function dzStatus(sh,x){
+  let any=false, all=true, bad=false;
+  sh.cols.forEach(c=>{ if (dzFilled(x,c.L)){ any=true; if (typeof x[c.L]!=='number' || x[c.L]<0 || x[c.L]>c.max) bad=true; } else all=false; });
+  return bad ? 'bad' : all ? 'ok' : any ? 'part' : 'empty';
+}
+const DZ_ST = {ok:'✓', part:'…', empty:'', bad:'⚠'};
+function dzInput(sn,row,c,x){
+  const rv = dz.review[sn+'|'+row+'|'+c.L] ? ' dz-rev' : '';
+  const v = x[c.L]==null ? '' : x[c.L];
+  return `<input class="dz-in${rv}" inputmode="decimal" data-r="${row}" data-c="${c.L}" value="${dzEsc(v)}" onfocus="dzFocusCell(this)" onchange="dzEdit(this)" aria-label="${dzEsc(c.short)}">`;
+}
+function dzObsInput(sh,sn,row,x){
+  if (!sh.obs) return '';
+  return `<input class="dz-in dz-obs" list="dz-apps" data-r="${row}" data-c="${sh.obs}" value="${dzEsc(x[sh.obs]||'')}" onchange="dzEdit(this)" placeholder="التقدير">`;
+}
+function dzSnipHtml(sn,row){
+  const p = dz.photo[sn]; if (!p || !p.rows) return '';
+  const idx = dz.sheets[sn].students.findIndex(s=>s.row===row)+1; const r = p.rows[idx]; if (!r) return '';
+  return `<canvas class="dz-snip" data-snip="${idx}" width="260" height="46" onclick="dzShowPhoto(${idx})" title="قصاصة خطك من الصورة"></canvas>`;
+}
 function dzRender(){
   const sn = dzCur(), sh = dz.sheets[sn]; if(!sh) return;
   document.getElementById('dz-info').textContent = sh.school + ' — ' + sh.title;
   const v = dz.vals[sn] || {};
-  let h = '<tr style="background:var(--surface);"><th style="padding:8px">#</th><th style="padding:8px;text-align:right">اللقب والاسم</th><th>النشاطات /20</th><th>الفرض /20</th><th>الاختبار /20</th><th>التقديرات</th></tr>';
-  sh.students.forEach((s,i)=>{
-    const x = v[s.row] || {};
-    const cell = (c)=>`<td style="padding:4px"><input class="field-input" inputmode="decimal" style="width:84px;text-align:center;${dz.review[sn+'|'+s.row+'|'+c]?'background:rgba(255,200,0,.25);':''}" value="${x[c]==null?'':x[c]}" onchange="dzSet('${sn}',${s.row},'${c}',this)"></td>`;
-    h += `<tr style="border-top:1px solid var(--border);"><td style="padding:6px;color:var(--text3)">${i+1}</td><td style="padding:6px;white-space:nowrap">${s.nom} ${s.prenom}</td>${cell('E')}${cell('F')}${cell('G')}<td style="padding:4px"><input class="field-input" style="width:110px" value="${x.H||''}" onchange="dzSet('${sn}',${s.row},'H',this)"></td></tr>`;
-  });
-  document.getElementById('dz-table').innerHTML = h;
+  let dl = document.getElementById('dz-apps'); if(!dl){ dl=document.createElement('datalist'); dl.id='dz-apps'; dl.innerHTML=DZ_APP.map(a=>`<option value="${a[1]}">`).join(''); document.body.appendChild(dl); }
+  const cs=document.getElementById('dz-colsel'); if(cs.dataset.k!==sn){ cs.innerHTML=sh.cols.map(c=>`<option value="${c.L}">${dzEsc(c.short)}</option>`).join('')+(sh.obs?'<option value="__obs">التقدير</option>':''); cs.dataset.k=sn; }
+  document.getElementById('dz-v-cards').className = 'dz-vb' + (dz.view==='cards'?' on':'');
+  document.getElementById('dz-v-table').className = 'dz-vb' + (dz.view==='table'?' on':'');
+  const box = document.getElementById('dz-list');
+  if (dz.view==='table'){
+    let h = `<table class="dz-tbl"><tr><th><input type="checkbox" onchange="dzSelAll(this.checked)" ${dz.sel.size&&dz.sel.size===sh.students.length?'checked':''}></th><th>#</th><th style="text-align:right">اللقب والاسم</th>${sh.cols.map(c=>`<th>${dzEsc(c.short)}<br><small>/${c.max}</small></th>`).join('')}${sh.obs?'<th>التقدير</th>':''}<th></th></tr>`;
+    sh.students.forEach((s,i)=>{ const x=v[s.row]||{}; const st=dzStatus(sh,x);
+      h += `<tr id="dz-r-${s.row}" class="dz-row dz-${st}${dz.cur===s.row?' dz-cur':''}"><td><input type="checkbox" ${dz.sel.has(s.row)?'checked':''} onchange="dzTog(${s.row},this.checked)"></td><td class="dz-n">${i+1}</td><td class="dz-name">${dzEsc(s.nom)} ${dzEsc(s.prenom)}${dzSnipHtml(sn,s.row)}</td>${sh.cols.map(c=>`<td>${dzInput(sn,s.row,c,x)}</td>`).join('')}${sh.obs?`<td>${dzObsInput(sh,sn,s.row,x)}</td>`:''}<td class="dz-st">${DZ_ST[st]}</td></tr>`; });
+    box.innerHTML = h + '</table>';
+  } else {
+    box.innerHTML = '<div class="dz-cards">' + sh.students.map((s,i)=>{ const x=v[s.row]||{}; const st=dzStatus(sh,x);
+      return `<div id="dz-r-${s.row}" class="dz-card dz-row dz-${st}${dz.cur===s.row?' dz-cur':''}"><div class="dz-ch"><label><input type="checkbox" ${dz.sel.has(s.row)?'checked':''} onchange="dzTog(${s.row},this.checked)"> <span class="dz-n">${i+1}</span></label><b class="dz-name">${dzEsc(s.nom)} ${dzEsc(s.prenom)}</b><span class="dz-st">${DZ_ST[st]}</span></div>
+      <div class="dz-cg">${sh.cols.map(c=>`<label><small>${dzEsc(c.short)}</small>${dzInput(sn,s.row,c,x)}</label>`).join('')}</div>${sh.obs?`<div class="dz-cg1">${dzObsInput(sh,sn,s.row,x)}</div>`:''}${dzSnipHtml(sn,s.row)}</div>`; }).join('') + '</div>';
+  }
+  dzPaintSnips(); dzCount();
+}
+function dzRefreshRow(row){
+  const sn=dzCur(), sh=dz.sheets[sn]; const el=document.getElementById('dz-r-'+row); if(!el) return;
+  const st = dzStatus(sh, (dz.vals[sn]||{})[row]||{});
+  el.className = el.className.replace(/\bdz-(ok|part|empty|bad)\b/,'dz-'+st);
+  const s = el.querySelector('.dz-st'); if (s) s.textContent = DZ_ST[st];
   dzCount();
 }
 function dzCount(){
-  const sn=dzCur(), sh=dz.sheets[sn], v=dz.vals[sn]||{}; let done=0;
-  sh.students.forEach(s=>{const x=v[s.row]||{}; if(x.E!==undefined&&x.E!==''&&x.F!==undefined&&x.F!==''&&x.G!==undefined&&x.G!=='') done++;});
-  document.getElementById('dz-msg').innerHTML = `<span style="color:var(--text2)">مكتمل: ${done} / ${sh.students.length}</span>`;
+  const sn=dzCur(), sh=dz.sheets[sn]; if(!sh) return; const v=dz.vals[sn]||{}; let done=0;
+  sh.students.forEach(s=>{ if (dzStatus(sh,v[s.row]||{})==='ok') done++; });
+  const pct = Math.round(done/sh.students.length*100);
+  document.getElementById('dz-msg').innerHTML = `<div class="dz-prog"><div style="width:${pct}%"></div></div><span style="color:var(--text2)">مكتمل: ${done} / ${sh.students.length} (${pct}٪)${dz.sel.size?` — محدد: ${dz.sel.size}`:''}</span>`;
 }
-function dzSet(sn,row,c,el){
-  dz.vals[sn] = dz.vals[sn]||{}; dz.vals[sn][row] = dz.vals[sn][row]||{};
-  if (c==='H'){ dz.vals[sn][row].H = el.value.trim(); }
-  else { const n = dzNum(el.value); if(n===null){ el.style.outline='2px solid red'; showNotif('⚠️ النقطة يجب أن تكون بين 0 و 20','warn'); return; } el.style.outline=''; dz.vals[sn][row][c]=n; }
-  delete dz.review[sn+'|'+row+'|'+c]; el.style.background=''; dzSave(); dzCount();
+function dzFocusCell(el){ dz.cur = +el.dataset.r; }
+function dzEdit(el){
+  const sn=dzCur(), sh=dz.sheets[sn], row=+el.dataset.r, L=el.dataset.c;
+  const x = dzV(sn,row);
+  if (L===sh.obs){ dzSnap(); x[L]=el.value.trim(); dzSave(); return; }
+  const col = sh.cols.find(c=>c.L===L); const n = dzNumMax(el.value, col.max);
+  if (n===null){ el.style.outline='2px solid #e53935'; dzToast('⚠️ النقطة يجب أن تكون بين 0 و '+col.max); return; }
+  el.style.outline=''; dzSnap();
+  if (n==='') delete x[L]; else x[L]=n;
+  delete dz.review[sn+'|'+row+'|'+L]; el.classList.remove('dz-rev'); dzSave(); dzRefreshRow(row);
 }
-// ---- التصوير ----
+function dzTog(row,on){ if(on) dz.sel.add(row); else dz.sel.delete(row); dzCount(); }
+function dzSelAll(on){ const sh=dzSh(); dz.sel = on ? new Set(sh.students.map(s=>s.row)) : new Set(); dzRender(); }
+function dzClearSel(){
+  if (!dz.sel.size) return dzToast('حدّد تلاميذ أولًا');
+  const sn=dzCur(), sh=dzSh(); dzSnap();
+  dz.sel.forEach(r=>{ const x=dzV(sn,r); sh.cols.forEach(c=>{delete x[c.L]; delete dz.review[sn+'|'+r+'|'+c.L];}); if(sh.obs) delete x[sh.obs]; });
+  const n=dz.sel.size; dz.sel=new Set(); dzSave(); dzRender(); dzToast('🗑️ حُذفت نقاط '+n+' تلميذ', true);
+}
+function dzClearCol(){
+  const sh=dzSh(), sn=dzCur(); const L=document.getElementById('dz-colsel').value; if(!L) return;
+  const lbl = L==='__obs' ? 'التقدير' : sh.cols.find(c=>c.L===L).short;
+  dzSnap();
+  const key = L==='__obs' ? sh.obs : L;
+  Object.keys(dz.vals[sn]||{}).forEach(r=>{ delete dz.vals[sn][r][key]; delete dz.review[sn+'|'+r+'|'+key]; });
+  dzSave(); dzRender(); dzToast('🗑️ حُذف عمود «'+lbl+'» لكل الفوج', true);
+}
+
+// ---- التصوير (مع قصاصة خط اليد للتحقق) ----
 function dzResize(file, max=1800){
   return new Promise((res,rej)=>{ const img=new Image(), u=URL.createObjectURL(file);
     img.onload=()=>{ const k=Math.min(1,max/Math.max(img.width,img.height)); const c=document.createElement('canvas'); c.width=img.width*k; c.height=img.height*k;
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',0.88).split(',')[1]); };
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg',0.88)); };
     img.onerror=()=>rej(new Error('تعذّرت قراءة الصورة')); img.src=u; });
 }
 async function dzPhoto(inp){
@@ -4821,57 +5084,383 @@ async function dzPhoto(inp){
   const sn=dzCur(), sh=dz.sheets[sn], msg=document.getElementById('dz-msg');
   try {
     msg.innerHTML = '<span style="color:var(--blue)">🤖 جارٍ قراءة الصورة...</span>';
-    const b64 = await dzResize(f);
+    const dataUrl = await dzResize(f); const b64 = dataUrl.split(',')[1];
     const list = sh.students.map((s,i)=>`${i+1}. ${s.nom} ${s.prenom}`).join('\n');
-    const prompt = `هذه صورة كشف نقاط ورقي (وثيقة حجز النقاط) لفوج واحد. الأعمدة: معدل تقويم النشاطات /20، الفرض /20، الاختبار /20.
+    const colsTxt = sh.cols.map((c,i)=>`"v${i+1}" = ${c.short} (من ${c.max})`).join('، ');
+    const prompt = `هذه صورة كشف نقاط ورقي (وثيقة حجز النقاط) لفوج واحد. الأعمدة المطلوبة بالترتيب: ${colsTxt}.
 قائمة التلاميذ المعتمدة بترتيبها:\n${list}\n
-طابقي كل سطر في الصورة مع التلميذ الصحيح (بالاسم أولاً ثم بالترتيب). اقرئي الأرقام كما هي مكتوبة بدقة؛ إن كانت خانة فارغة أو غير مقروءة اتركيها null ولا تخمّني.
-أجيبي بـ JSON فقط دون أي نص آخر: {"rows":[{"n":رقم التلميذ في القائمة,"e":نقطة النشاطات أو null,"f":نقطة الفرض أو null,"g":نقطة الاختبار أو null}]}`;
+طابقي كل سطر في الصورة مع التلميذ الصحيح (بالاسم أولاً ثم بالترتيب). اقرئي الأرقام كما هي مكتوبة بدقة؛ إن كانت خانة فارغة أو غير مقروءة فاجعليها null ولا تخمّني أبدًا. الفواصل العشرية: 12,5 = 12.5.
+وأعيدي أيضًا "y" = الموضع العمودي التقريبي لمنتصف سطر ذلك التلميذ في الصورة كنسبة بين 0 (أعلى الصورة) و 1 (أسفلها).
+أجيبي بـ JSON فقط دون أي نص آخر: {"rows":[{"n":رقم التلميذ في القائمة,"y":0.35,${sh.cols.map((c,i)=>`"v${i+1}":رقم أو null`).join(',')}}]}`;
     const reply = await callBackendAI('claude','claude-sonnet-4-6',undefined,[{role:'user',content:[
       {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]}]);
     const j = JSON.parse(reply.slice(reply.indexOf('{'), reply.lastIndexOf('}')+1));
-    dz.vals[sn] = dz.vals[sn]||{}; let n=0;
+    dzSnap(); let n=0, rowsPos={}; const ys=[];
     (j.rows||[]).forEach(r=>{ const s=sh.students[(r.n|0)-1]; if(!s) return;
-      dz.vals[sn][s.row] = dz.vals[sn][s.row]||{};
-      [['E',r.e],['F',r.f],['G',r.g]].forEach(([c,val])=>{ const x=dzNum(val); if(x!==''&&x!==null){ dz.vals[sn][s.row][c]=x; dz.review[sn+'|'+s.row+'|'+c]=1; n++; } }); });
+      const x = dzV(sn,s.row);
+      sh.cols.forEach((c,i)=>{ const val=dzNumMax(r['v'+(i+1)], c.max); if(val!==''&&val!==null){ x[c.L]=val; dz.review[sn+'|'+s.row+'|'+c.L]=1; n++; } });
+      if (typeof r.y==='number' && r.y>=0 && r.y<=1){ rowsPos[r.n|0]={y:r.y}; ys.push(r.y); } });
+    ys.sort((a,b)=>a-b); const gaps=[]; for(let i=1;i<ys.length;i++) gaps.push(ys[i]-ys[i-1]);
+    gaps.sort((a,b)=>a-b); const band = Math.min(0.12, Math.max(0.025, (gaps[Math.floor(gaps.length/2)]||0.04)*1.4));
+    dz.photo[sn] = { url:dataUrl, rows:rowsPos, band, el:null };
     dzSave(); dzRender();
-    msg.innerHTML = `<span style="color:var(--green)">✅ تمت قراءة ${n} نقطة. الخانات <b>الصفراء</b> مقروءة بالذكاء الاصطناعي — راجعيها قبل الإرسال (تصفّر عند تعديلها).</span>`;
-  } catch(e){ msg.innerHTML = `<span style="color:var(--danger)">❌ ${e.message}</span>`; }
+    msg.innerHTML = `<span style="color:var(--green)">✅ تمت قراءة ${n} نقطة. الخانات <b>الصفراء</b> مقروءة بالذكاء الاصطناعي — قارنها بقصاصة خطك تحت كل اسم (اضغط عليها لتكبير الصورة) ثم صحّح ما يلزم.</span>`;
+  } catch(e){ msg.innerHTML = `<span style="color:var(--danger)">❌ ${dzEsc(e.message)}</span>`; }
 }
+function dzPhotoEl(sn){ const p=dz.photo[sn]; if(!p) return Promise.resolve(null); if(p.el) return Promise.resolve(p.el);
+  return new Promise(r=>{ const im=new Image(); im.onload=()=>{p.el=im;r(im);}; im.onerror=()=>r(null); im.src=p.url; }); }
+async function dzPaintSnips(){
+  const sn=dzCur(), p=dz.photo[sn]; if(!p) return; const im=await dzPhotoEl(sn); if(!im) return;
+  document.querySelectorAll('canvas[data-snip]').forEach(cv=>{
+    const r=p.rows[cv.dataset.snip]; if(!r) return;
+    const bh=p.band*im.height, sy=Math.max(0,Math.min(im.height-bh, r.y*im.height-bh/2));
+    cv.height = Math.round(Math.min(90, Math.max(30, cv.width*bh/im.width)));
+    const g=cv.getContext('2d'); g.drawImage(im,0,sy,im.width,bh,0,0,cv.width,cv.height);
+  });
+}
+async function dzShowPhoto(idx){
+  const sn=dzCur(), p=dz.photo[sn]; if(!p) return; const r=p.rows[idx];
+  let m=document.getElementById('dz-photo-view'); if(!m){ m=document.createElement('div'); m.id='dz-photo-view'; m.onclick=()=>m.classList.remove('show'); document.body.appendChild(m); }
+  m.innerHTML = `<div class="dz-pv"><img src="${p.url}"><div class="dz-pvb" style="top:${(r.y-p.band/2)*100}%;height:${p.band*100}%"></div></div>`;
+  m.classList.add('show');
+}
+// ---- الإملاء الصوتي ----
+dz.v = { on:false, mode:'student', L:null, lang:'ar-DZ', auto:false, cur:{idx:0,ci:0}, pend:null, rec:null, timer:null };
+function dzSR(){ return window.SpeechRecognition || window.webkitSpeechRecognition; }
+function dzVoiceOpen(){
+  const p=document.getElementById('dz-voice'); const sh=dzSh(); if(!sh) return;
+  p.style.display = 'block';
+  document.getElementById('dz-vcol').innerHTML = sh.cols.map(c=>`<option value="${c.L}">${dzEsc(c.short)}</option>`).join('');
+  dzVoiceCfg(true); p.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function dzVoiceClose(){ dzVoiceStop(); dzReadStop(); document.getElementById('dz-voice').style.display='none'; }
+function dzVoiceCfg(reset){
+  const v=dz.v, sh=dzSh(), sn=dzCur(); if(!sh) return;
+  v.mode = document.getElementById('dz-vmode').value; v.lang = document.getElementById('dz-vlang').value;
+  v.L = document.getElementById('dz-vcol').value || sh.cols[0].L; v.auto = document.getElementById('dz-vauto').checked;
+  document.getElementById('dz-vcol').style.display = v.mode==='col' ? '' : 'none';
+  if (reset){ // أول خانة ناقصة
+    const vals = dz.vals[sn]||{}; let idx=sh.students.findIndex(s=>{ const x=vals[s.row]||{}; return v.mode==='col' ? !dzFilled(x,v.L) : dzStatus(sh,x)!=='ok'; });
+    if (idx<0) idx=0; v.cur = {idx, ci:0};
+    if (v.mode==='student' && idx>=0){ const x=vals[sh.students[idx].row]||{}; const ci=sh.cols.findIndex(c=>!dzFilled(x,c.L)); v.cur.ci = ci<0?0:ci; }
+  }
+  v.pend=null; dzVoiceShow();
+  if (v.on){ dzVoiceStop(true); dzVoiceStart(); }
+}
+function dzSlots(n){
+  const sh=dzSh(), v=dz.v, out=[]; let idx=v.cur.idx, ci=v.cur.ci;
+  while (out.length<n && idx<sh.students.length){
+    if (v.mode==='col'){ out.push({idx,L:v.L}); idx++; }
+    else { out.push({idx,L:sh.cols[ci].L}); ci++; if (ci>=sh.cols.length){ ci=0; idx++; } }
+  }
+  return {slots:out, next:{idx,ci}};
+}
+function dzVoiceShow(live){
+  const sh=dzSh(), v=dz.v; const box=document.getElementById('dz-vcard');
+  const s = sh.students[v.cur.idx];
+  if (!s){ box.innerHTML='<div class="dz-vdone">🎉 انتهت القائمة</div>'; return; }
+  const colName = (v.mode==='col'?sh.cols.find(c=>c.L===v.L):sh.cols[v.cur.ci]).short;
+  let h = `<div class="dz-vname">${v.cur.idx+1}. ${dzEsc(s.nom)} ${dzEsc(s.prenom)}</div><div class="dz-vcolname">العمود: ${dzEsc(colName)}</div>`;
+  if (v.pend){
+    h += '<div class="dz-vpend">' + v.pend.items.map((it,k)=>`<div class="${k?'dz-vsm':'dz-vbig'}${it.bad?' dz-vbad':''}"><span>${dzEsc(it.name)} · ${dzEsc(it.short)}</span> <b>${it.val}</b>${it.bad?' ⚠️ خارج النطاق':''}</div>`).join('') + '</div>';
+    h += `<div class="dz-vbtns"><button class="dz-go" onclick="dzVoiceCommit()">✅ تأكيد${v.auto?' (تلقائي)':''}</button><button onclick="dzVoiceCancel()">✖ إلغاء</button></div>`;
+  } else h += `<div class="dz-vhint">${v.on?'🎙️ تكلّم الآن...':'اضغط «ابدأ» ثم انطق النقاط'}</div>`;
+  h += `<div class="dz-vlive" id="dz-vlive">${dzEsc(live||'')}</div>
+    <div class="dz-vbtns"><button onclick="dzVoiceMove(-1)">⏮ السابق</button><button onclick="dzVoiceMove(1)">تخطي ⏭</button></div>`;
+  box.innerHTML = h;
+  document.getElementById('dz-vgo').textContent = v.on ? '⏹ إيقاف' : '🎙️ ابدأ';
+  document.getElementById('dz-vgo').className = v.on ? 'dz-rec' : 'dz-go';
+  dzPoint(s.row);
+}
+function dzPoint(row){
+  dz.cur=row; document.querySelectorAll('.dz-cur').forEach(e=>e.classList.remove('dz-cur'));
+  const el=document.getElementById('dz-r-'+row); if(el){ el.classList.add('dz-cur'); el.scrollIntoView({block:'center',behavior:'smooth'}); }
+}
+function dzVoiceMove(d){ const sh=dzSh(), v=dz.v; v.cur.idx=Math.max(0,Math.min(sh.students.length-1,v.cur.idx+d)); v.cur.ci=0; v.pend=null; clearTimeout(v.timer); dzVoiceShow(); }
+function dzVoiceToggle(){ dz.v.on ? dzVoiceStop() : dzVoiceStart(); }
+function dzVoiceStart(){
+  const SR = dzSR(); if(!SR) return dzToast('⚠️ متصفحك لا يدعم الإملاء الصوتي — استعمل Chrome (أندرويد أو حاسوب)');
+  const v=dz.v; if (v.rec) return; v.on=true;
+  const rec = new SR(); rec.lang=v.lang; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+  rec.onresult = e => { for (let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i], t=r[0].transcript;
+      if (r.isFinal) dzVoiceHear(t); else { const l=document.getElementById('dz-vlive'); if(l) l.textContent='… '+t; } } };
+  rec.onerror = e => { if (e.error==='not-allowed'||e.error==='service-not-allowed'){ v.on=false; dzToast('⚠️ اسمح للمتصفح باستعمال الميكروفون'); } };
+  rec.onend = () => { v.rec=null; if (v.on) setTimeout(()=>{ if(v.on && !v.rec) dzVoiceStart(); }, 250); else dzVoiceShow(); };
+  v.rec = rec; try{ rec.start(); }catch(e){ v.rec=null; } dzVoiceShow();
+}
+function dzVoiceStop(keep){ const v=dz.v; if(!keep) v.on=false; clearTimeout(v.timer); if(v.rec){ try{ v.rec.stop(); }catch(e){} v.rec=null; } if(!keep) dzVoiceShow(); }
+function dzVoiceHear(text){
+  const v=dz.v, sh=dzSh(); const t=dzNorm(text); const live=document.getElementById('dz-vlive'); if(live) live.textContent='« '+text+' »';
+  if (v.pend && DZ_CONFIRM.test(t)) return dzVoiceCommit();
+  if (DZ_CANCEL.test(t)) return dzVoiceCancel();
+  if (DZ_NEXT.test(t)) return dzVoiceMove(1);
+  if (DZ_PREV.test(t)) return dzVoiceMove(-1);
+  const nums = dzParse(text);
+  if (!nums.length){ if(live) live.textContent='❓ لم أفهم: « '+text+' »'; return; }
+  const {slots,next} = dzSlots(nums.length);
+  const items = slots.map((sl,k)=>{ const col=sh.cols.find(c=>c.L===sl.L); const st=sh.students[sl.idx]; const val=nums[k];
+    return {row:st.row, L:sl.L, val, short:col.short, name:st.nom+' '+st.prenom, bad: val<0||val>col.max}; });
+  v.pend = {items, next}; clearTimeout(v.timer);
+  dzVoiceShow('« '+text+' »');
+  if (v.auto && !items.some(i=>i.bad)) v.timer=setTimeout(dzVoiceCommit, 2200);
+}
+function dzVoiceCommit(){
+  const v=dz.v, sn=dzCur(); if(!v.pend) return; clearTimeout(v.timer);
+  dzSnap(); let n=0; v.pend.items.forEach(it=>{ if(it.bad) return; dzV(sn,it.row)[it.L]=it.val; delete dz.review[sn+'|'+it.row+'|'+it.L]; n++; });
+  v.cur = v.pend.next; v.pend=null; dzSave(); dzRender(); dzVoiceShow('✔ سُجّلت '+n+' نقطة');
+}
+function dzVoiceCancel(){ clearTimeout(dz.v.timer); dz.v.pend=null; dzVoiceShow(); }
+// ---- المراجعة الصوتية: يقرأ الأسماء والنقاط ويتتبّع القائمة ----
+dz.rd = { on:false, i:0 };
+function dzReadStart(){
+  if (!window.speechSynthesis) return dzToast('⚠️ القراءة الصوتية غير مدعومة في هذا المتصفح');
+  const sh=dzSh(); const from = dz.cur ? sh.students.findIndex(s=>s.row===dz.cur) : 0;
+  dz.rd = { on:true, i: Math.max(0,from), paused:false };
+  document.getElementById('dz-rdgo').textContent='⏹ إيقاف القراءة'; dzReadNext();
+}
+function dzReadStop(){ dz.rd.on=false; try{ speechSynthesis.cancel(); }catch(e){} const b=document.getElementById('dz-rdgo'); if(b) b.textContent='🔊 اقرأ لي للمراجعة'; }
+function dzReadToggle(){ dz.rd.on ? dzReadStop() : dzReadStart(); }
+function dzReadNext(){
+  const sh=dzSh(), sn=dzCur(); if(!dz.rd.on) return;
+  if (dz.rd.i>=sh.students.length){ dzReadStop(); return dzToast('✅ انتهت المراجعة'); }
+  const s=sh.students[dz.rd.i], x=(dz.vals[sn]||{})[s.row]||{}; const fr=/^fr/.test(document.getElementById('dz-rdlang').value);
+  const say = n => String(n).replace('.', fr?' virgule ':' فاصلة ');
+  const text = (dz.rd.i+1)+'. '+s.nom+' '+s.prenom+'. '+sh.cols.map(c=>c.short+': '+(dzFilled(x,c.L)?say(x[c.L]):(fr?'vide':'فارغ'))).join('. ');
+  const u = new SpeechSynthesisUtterance(text); u.lang=document.getElementById('dz-rdlang').value; u.rate=parseFloat(document.getElementById('dz-rdrate').value)||1;
+  u.onstart = ()=>dzPoint(s.row); u.onend = ()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } }; u.onerror = ()=>{ if(dz.rd.on){ dz.rd.i++; dzReadNext(); } };
+  speechSynthesis.speak(u);
+}
+
+// ---- اللوحة السريعة (لوحة أرقام كبيرة، تلميذ بتلميذ) ----
+dz.q = { idx:0, ci:0, buf:'' };
+function dzQuickOpen(){
+  const sh=dzSh(), sn=dzCur(), vals=dz.vals[sn]||{};
+  let idx=sh.students.findIndex(s=>dzStatus(sh,vals[s.row]||{})!=='ok'); if(idx<0) idx=0;
+  const x=vals[sh.students[idx].row]||{}; const ci=sh.cols.findIndex(c=>!dzFilled(x,c.L));
+  dz.q={idx,ci:ci<0?0:ci,buf:''}; document.getElementById('dz-quick').classList.add('show'); dzQuickRender();
+}
+function dzQuickClose(){ document.getElementById('dz-quick').classList.remove('show'); dzRender(); }
+function dzQuickRender(){
+  const sh=dzSh(), sn=dzCur(), q=dz.q, s=sh.students[q.idx]; const x=(dz.vals[sn]||{})[s.row]||{};
+  const col=sh.cols[q.ci]; const bad = q.buf!=='' && dzNumMax(q.buf,col.max)===null;
+  const pct=Math.round(q.idx/sh.students.length*100);
+  let snip=''; const p=dz.photo[sn]; if (p && p.rows[q.idx+1]) snip=`<canvas class="dz-snip" data-snip="${q.idx+1}" width="320" height="50" style="max-width:100%"></canvas>`;
+  document.getElementById('dz-quick').innerHTML = `<div class="dz-qbox">
+    <div class="dz-qtop"><button onclick="dzQuickClose()">✕</button><div><b>${q.idx+1}</b> / ${sh.students.length}</div><div class="dz-prog" style="flex:1;margin:0 10px"><div style="width:${pct}%"></div></div></div>
+    <div class="dz-qname">${dzEsc(s.nom)} ${dzEsc(s.prenom)}</div>${snip}
+    <div class="dz-qcols">${sh.cols.map((c,i)=>{ const val = i===q.ci && q.buf!=='' ? q.buf : (dzFilled(x,c.L)?x[c.L]:'—');
+      return `<div class="dz-qc${i===q.ci?' on':''}${i===q.ci&&bad?' bad':''}" onclick="dzQSel(${i})"><small>${dzEsc(c.short)}</small><b>${val}</b><small>/${c.max}</small></div>`; }).join('')}</div>
+    <div class="dz-qpad">${['7','8','9','4','5','6','1','2','3','.','0','⌫'].map(k=>`<button onclick="dzQK('${k}')">${k}</button>`).join('')}
+      <button class="dz-qs" onclick="dzQK('.25')">.25</button><button class="dz-qs" onclick="dzQK('.5')">.5</button><button class="dz-qs" onclick="dzQK('.75')">.75</button></div>
+    <div class="dz-qnav"><button onclick="dzQPrev()">➡ السابق</button><button class="dz-qmic" onclick="dzQMic()">🎙️</button><button class="dz-go" onclick="dzQNext()">التالي ⬅</button></div></div>`;
+  dzPaintSnips();
+}
+function dzQSel(i){ dz.q.ci=i; dz.q.buf=''; dzQuickRender(); }
+function dzQK(k){
+  const q=dz.q;
+  if (k==='⌫') q.buf=q.buf.slice(0,-1);
+  else if (k.length>1){ if(q.buf===''||q.buf.includes('.')) return; q.buf+=k; }
+  else if (k==='.'){ if(q.buf.includes('.')) return; q.buf = (q.buf===''?'0':q.buf)+'.'; }
+  else { if(q.buf.length>=5) return; q.buf+=k; }
+  dzQuickRender();
+}
+function dzQNext(){
+  const sh=dzSh(), sn=dzCur(), q=dz.q, col=sh.cols[q.ci], s=sh.students[q.idx];
+  if (q.buf!==''){ const n=dzNumMax(q.buf.replace(/\.$/,''),col.max); if(n===null){ dzToast('⚠️ النقطة بين 0 و '+col.max); return; }
+    dzSnap(); dzV(sn,s.row)[col.L]=n; delete dz.review[sn+'|'+s.row+'|'+col.L]; dzSave(); }
+  q.buf=''; q.ci++; if (q.ci>=sh.cols.length){ q.ci=0; q.idx++; }
+  if (q.idx>=sh.students.length){ dzQuickClose(); return dzToast('🎉 انتهت القائمة'); }
+  dzQuickRender();
+}
+function dzQPrev(){ const sh=dzSh(), q=dz.q; q.buf=''; q.ci--; if(q.ci<0){ q.idx=Math.max(0,q.idx-1); q.ci=sh.cols.length-1; } dzQuickRender(); }
+function dzQMic(){
+  const SR=dzSR(); if(!SR) return dzToast('⚠️ الإملاء الصوتي غير مدعوم في هذا المتصفح');
+  const rec=new SR(); rec.lang=document.getElementById('dz-vlang').value||'ar-DZ'; rec.continuous=false; rec.interimResults=false;
+  rec.onresult=e=>{ const nums=dzParse(e.results[0][0].transcript); const sh=dzSh(), sn=dzCur(), q=dz.q, s=sh.students[q.idx]; if(!nums.length) return dzToast('❓ لم أفهم');
+    dzSnap(); let ci=q.ci; nums.forEach(n=>{ if(ci>=sh.cols.length) return; const c=sh.cols[ci]; if(n>=0&&n<=c.max){ dzV(sn,s.row)[c.L]=n; ci++; } });
+    dzSave(); q.buf=''; q.ci=ci; if(q.ci>=sh.cols.length){ q.ci=0; q.idx=Math.min(sh.students.length-1,q.idx+1); } dzQuickRender(); };
+  rec.onerror=()=>dzToast('⚠️ تعذّر الاستماع'); try{ rec.start(); dzToast('🎙️ تكلّم...'); }catch(e){}
+}
+// ---- التعبئة الذكية للتقديرات ----
+function dzSmartFill(quiet, only){
+  const list = only ? [only] : [dzCur()]; let n=0;
+  list.forEach(sn=>{ const sh=dz.sheets[sn]; if(!sh||!sh.obs) return;
+    sh.students.forEach(s=>{ const x=(dz.vals[sn]||{})[s.row]; if(!x) return; const a=dzAvg(sh,x); if(a===null||(x[sh.obs]&&String(x[sh.obs]).trim())) return; dzV(sn,s.row)[sh.obs]=dzApp(a); n++; }); });
+  dzSave(); if(!quiet){ dzRender(); dzToast(n?('✨ عُبّئ تقدير '+n+' تلميذ'):'لا توجد تقديرات ناقصة (أو النقاط غير مكتملة)'); }
+  return n;
+}
+// ---- درع التدقيق الذكي ----
+dz.ack = new Set(); dz.gate = 'download';
+function dzAuditScan(){
+  const out={bad:[],empty:[],obs:[],warn:[],sheets:0,untouched:[]};
+  Object.keys(dz.sheets).forEach(sn=>{
+    const sh=dz.sheets[sn], vals=dz.vals[sn]||{};
+    if (!Object.keys(vals).some(r=>Object.keys(vals[r]||{}).length)){ out.untouched.push(sn); return; }
+    out.sheets++;
+    sh.students.forEach(s=>{ const x=vals[s.row]||{}; const name=s.nom+' '+s.prenom; let full=true;
+      sh.cols.forEach(c=>{ const v=x[c.L];
+        if (!dzFilled(x,c.L)){ full=false; out.empty.push({sn,row:s.row,L:c.L,name,col:c.short,max:c.max}); }
+        else if (typeof v!=='number'||isNaN(v)||v<0||v>c.max){ full=false; out.bad.push({sn,row:s.row,L:c.L,name,col:c.short,max:c.max,v}); }
+        else if (Math.round(v*100)/100!==v || (v*4)%1!==0) { const k=sn+'|'+s.row+'|'+c.L; if(!dz.ack.has(k)) out.warn.push({k,name,col:c.short,msg:'قيمة غير معتادة ('+v+') — الأرباع المعتادة .25/.5/.75'}); }
+      });
+      if (full){ const vs=sh.cols.map(c=>x[c.L]); if (Math.max(...vs)-Math.min(...vs)>=12){ const k=sn+'|'+s.row+'|gap'; if(!dz.ack.has(k)) out.warn.push({k,name,col:'',msg:'فرق كبير بين الأعمدة ('+vs.join(' / ')+') — تأكد من القراءة'}); }
+        if (sh.obs && !(x[sh.obs]&&String(x[sh.obs]).trim())) out.obs.push({sn,row:s.row,name}); }
+    });
+  });
+  return out;
+}
+function dzAuditOpen(mode){
+  dz.gate=mode; document.getElementById('dz-audit').classList.add('show'); dzAuditRender();
+}
+function dzAuditClose(){ document.getElementById('dz-audit').classList.remove('show'); dzRender(); }
+function dzAuditRender(){
+  const r=dzAuditScan(); const m=document.getElementById('dz-audit-body');
+  const chip=(n,l,c)=>`<span class="dz-chip" style="background:${c}">${n} ${l}</span>`;
+  let h = `<div class="dz-chips">${chip(r.bad.length,'قيمة خاطئة','#e53935')}${chip(r.empty.length,'خانة فارغة','#fb8c00')}${chip(r.obs.length,'تقدير ناقص','#1e88e5')}${chip(r.warn.length,'تنبيه','#8e24aa')}</div>`;
+  if (!r.sheets) h += '<p>لم تُعبَّأ أي نقطة بعد.</p>';
+  if (r.untouched.length) h += `<p class="dz-note">أفواج لم تُعبَّأ ولن تتغير في الملف: ${r.untouched.map(dzEsc).join('، ')}</p>`;
+  const inp=(it)=>`<input class="dz-in" inputmode="decimal" placeholder="0–${it.max}" data-sn="${it.sn}" data-r="${it.row}" data-c="${it.L}" onchange="dzAuditFix(this)">`;
+  const sect=(title,arr,fn)=> arr.length ? `<h4>${title} (${arr.length})</h4><div class="dz-alist">${arr.slice(0,200).map(fn).join('')}${arr.length>200?'<div class="dz-note">… و'+(arr.length-200)+' أخرى</div>':''}</div>` : '';
+  h += sect('⛔ قيم خاطئة — يجب تصحيحها', r.bad, it=>`<div class="dz-ai"><span>${dzEsc(it.name)} <small>${dzEsc(it.sn)} · ${dzEsc(it.col)}</small></span><span class="dz-bv">${dzEsc(it.v)}</span>${inp(it)}</div>`);
+  h += sect('⚠️ خانات فارغة', r.empty, it=>`<div class="dz-ai"><span>${dzEsc(it.name)} <small>${dzEsc(it.sn)} · ${dzEsc(it.col)}</small></span>${inp(it)}</div>`);
+  h += sect('ℹ️ تنبيهات للمراجعة', r.warn, it=>`<div class="dz-ai"><span>${dzEsc(it.name)} <small>${dzEsc(it.col)}</small><br><small>${dzEsc(it.msg)}</small></span><button onclick="dzAck('${it.k}')">تم التأكد</button></div>`);
+  if (r.obs.length) h += `<h4>التقديرات الناقصة (${r.obs.length})</h4><button class="dz-go" onclick="dzAuditFillObs()">✨ تعبئة التقديرات تلقائيًا</button>`;
+  m.innerHTML = h;
+  const blocked = r.bad.length>0 || !r.sheets;
+  const btn=document.getElementById('dz-audit-go');
+  btn.disabled = blocked;
+  btn.textContent = blocked ? (r.bad.length?'صحّح القيم الخاطئة أولًا':'لا بيانات للتصدير') : ('✅ '+(dz.gate==='share'?'إرسال':'تحميل')+' الملف'+(r.empty.length?` (مع ${r.empty.length} خانة فارغة)`:'')+(r.obs.length?' — التقديرات الناقصة ستُترك فارغة':''));
+}
+function dzAuditFix(el){
+  const sn=el.dataset.sn, row=+el.dataset.r, L=el.dataset.c, col=dz.sheets[sn].cols.find(c=>c.L===L);
+  const n=dzNumMax(el.value,col.max); if(n===null){ el.style.outline='2px solid #e53935'; return; }
+  dzSnap(); if(n==='') delete dzV(sn,row)[L]; else dzV(sn,row)[L]=n; dzSave(); dzAuditRender();
+}
+function dzAck(k){ dz.ack.add(k); dzAuditRender(); }
+function dzAuditFillObs(){ dzSnap(); let n=0; Object.keys(dz.sheets).forEach(sn=>{ n+=dzSmartFill(true,sn); }); dzAuditRender(); dzToast('✨ عُبّئ '+n+' تقدير', true); }
+async function dzAuditGo(){ document.getElementById('dz-audit').classList.remove('show'); await dzExport(dz.gate==='share'); }
 // ---- التصدير: تعديل XML للملف الأصلي فقط (يحفظ التنسيق والحماية والصفوف المخفية) ----
-const dzEsc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 async function dzBuild(){
   if (typeof JSZip==='undefined') throw new Error('مكتبة الضغط غير محمّلة، تحقّقي من الاتصال');
   const zip = await JSZip.loadAsync(dz.buf);
   const wbx = new DOMParser().parseFromString(await zip.file('xl/workbook.xml').async('string'),'text/xml');
   const rels = new DOMParser().parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'),'text/xml');
   const relMap = {}; [...rels.getElementsByTagName('Relationship')].forEach(r=>relMap[r.getAttribute('Id')]=r.getAttribute('Target'));
+  let missed = 0;
   for (const sEl of [...wbx.getElementsByTagName('sheet')]) {
-    const name = sEl.getAttribute('name'); if(!dz.vals[name]) continue;
+    const name = sEl.getAttribute('name'); if(!dz.vals[name] || !dz.sheets[name]) continue;
+    const sh = dz.sheets[name]; const letters = sh.cols.map(c=>c.L).concat(sh.obs?[sh.obs]:[]);
     let t = relMap[sEl.getAttribute('r:id')] || relMap[sEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')];
     const path = t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.?\//,'');
     let xml = await zip.file(path).async('string');
     Object.entries(dz.vals[name]).forEach(([row,x])=>{
-      DZ_COLS.forEach(c=>{
-        const val = x[c]; if(val===undefined||val==='') return;
+      letters.forEach(c=>{
+        const val = x[c]; if(val===undefined||val===''||val===null) return;
         const re = new RegExp(`<c r="${c}${row}"([^>]*?)(?:/>|>[\\s\\S]*?</c>)`);
+        if (!re.test(xml)) { missed++; return; }
         xml = xml.replace(re, (m,attrs)=>{ attrs = attrs.replace(/\s+t="[^"]*"/,'');
-          return c==='H' ? `<c r="${c}${row}"${attrs} t="inlineStr"><is><t>${dzEsc(val)}</t></is></c>` : `<c r="${c}${row}"${attrs}><v>${val}</v></c>`; });
+          return c===sh.obs ? `<c r="${c}${row}"${attrs} t="inlineStr"><is><t>${dzEsc(val)}</t></is></c>` : `<c r="${c}${row}"${attrs}><v>${val}</v></c>`; });
       });
     });
     zip.file(path, xml);
   }
+  dz.missed = missed;
   return zip.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', compression:'DEFLATE'});
 }
 async function dzExport(share){
   try {
     const blob = await dzBuild(); const fname = dz.name.replace(/\.xlsx$/i,'') + '-معبّأ.xlsx';
     const file = new File([blob], fname, {type:blob.type});
+    if (dz.missed) dzToast('⚠️ تعذّر وضع '+dz.missed+' خانة (بنية الملف مختلفة) — راجع الملف');
     if (share && navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'وثيقة حجز النقاط'}); return; }
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.click();
-    showNotif(share ? 'ℹ️ تم التحميل — أرسليه للإدارة عبر واتساب أو البريد' : '✅ تم تحميل الملف المعبّأ');
-  } catch(e){ if(e.name!=='AbortError') showNotif('❌ '+e.message,'error'); }
+    if (!dz.missed) dzToast(share ? 'ℹ️ تم التحميل — أرسله للإدارة عبر واتساب أو البريد' : '✅ تم تحميل الملف المعبّأ');
+  } catch(e){ if(e.name!=='AbortError') dzToast('❌ '+e.message); }
 }
+// ---- الطباعة ----
+function dzPrintHtml(html){
+  const f=document.createElement('iframe'); f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0;'; document.body.appendChild(f);
+  const d=f.contentWindow.document; d.open(); d.write(html); d.close();
+  setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){} setTimeout(()=>f.remove(),4000); }, 400);
+}
+const DZ_PCSS = `<style>@page{size:A4;margin:12mm}body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;direction:rtl;color:#111}h1,h2,h3{margin:4px 0}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}th,td{border:1px solid #444;padding:4px 6px;text-align:center}th{background:#eee}td.n{text-align:right}.c{text-align:center}.sig{display:flex;justify-content:space-between;margin-top:26px;font-size:13px}img{max-width:100%}.kp{display:flex;gap:8px;flex-wrap:wrap}.kp div{border:1px solid #444;padding:6px 12px;border-radius:8px}tr{page-break-inside:avoid}</style>`;
+function dzPrintSheet(){
+  const sn=dzCur(), sh=dzSh(), v=dz.vals[sn]||{};
+  const rows = sh.students.map((s,i)=>{ const x=v[s.row]||{}; return `<tr><td>${i+1}</td><td>${dzEsc(s.mat)}</td><td class="n">${dzEsc(s.nom)} ${dzEsc(s.prenom)}</td>${sh.cols.map(c=>`<td>${dzFilled(x,c.L)?x[c.L]:''}</td>`).join('')}${sh.obs?`<td>${dzEsc(x[sh.obs]||'')}</td>`:''}</tr>`; }).join('');
+  dzPrintHtml(`<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>كشف النقاط</title>${DZ_PCSS}</head><body>
+  <div class="c"><b>${dzEsc(sh.head[0])}</b><br>${dzEsc(sh.head[1])}<br>${dzEsc(sh.head[2])}<br>${dzEsc(sh.head[3])}</div><h3 class="c">${dzEsc(sh.title)}</h3>
+  <table><tr><th>#</th><th>رقم التعريف</th><th>اللقب والاسم</th>${sh.cols.map(c=>`<th>${dzEsc(c.short)}</th>`).join('')}${sh.obs?'<th>التقدير</th>':''}</tr>${rows}</table>
+  <div class="sig"><span>الأستاذ(ة): ${dzEsc((userProfile&&((userProfile.nom||'')+' '+(userProfile.prenom||'')).trim())||'.................')}</span><span>مدير المؤسسة: .................</span></div></body></html>`);
+}
+// ---- تقرير مجلس القسم + مخططات 3D ----
+function dzShade(hex,p){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=c=>Math.max(0,Math.min(255,Math.round(p<0?c*(1+p):c+(255-c)*p))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+function dz3dPie(cv, items){
+  const g=cv.getContext('2d'), W=cv.width, H=cv.height; g.clearRect(0,0,W,H); g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  const tot=items.reduce((a,b)=>a+b.value,0); g.textAlign='center'; g.font='14px Tahoma,Arial';
+  if(!tot){ g.fillStyle='#666'; g.fillText('لا توجد بيانات',W/2,H/2); return; }
+  const cx=W/2, cy=H/2-8, rx=Math.min(W*0.27,H*0.55), ry=rx*0.52, depth=24; let a=-Math.PI/2;
+  const segs=items.filter(i=>i.value>0).map(i=>{ const s=a, e=a+i.value/tot*Math.PI*2; a=e; return Object.assign({},i,{s,e}); });
+  for(let d=depth; d>=1; d--) segs.forEach(sg=>{ g.fillStyle=dzShade(sg.color,-0.38); g.beginPath(); g.moveTo(cx,cy+d); g.ellipse(cx,cy+d,rx,ry,0,sg.s,sg.e); g.closePath(); g.fill(); });
+  segs.forEach(sg=>{ g.fillStyle=sg.color; g.strokeStyle='#fff'; g.lineWidth=1.5; g.beginPath(); g.moveTo(cx,cy); g.ellipse(cx,cy,rx,ry,0,sg.s,sg.e); g.closePath(); g.fill(); g.stroke(); });
+  const placed=[]; segs.forEach(sg=>{ const m=(sg.s+sg.e)/2; let lx=cx+Math.cos(m)*rx*1.32, ly=cy+Math.sin(m)*ry*1.4+(Math.sin(m)>0?depth:0);
+    for(let k=0;k<8 && placed.some(q=>Math.abs(q.x-lx)<95 && Math.abs(q.y-ly)<15);k++) ly += (Math.sin(m)>0?1:-1)*15;
+    placed.push({x:lx,y:ly}); g.fillStyle='#222'; g.fillText(sg.label+' '+Math.round(sg.value/tot*100)+'٪',lx,ly); });
+}
+function dz3dBars(cv, labels, vals, colors){
+  const g=cv.getContext('2d'), W=cv.width, H=cv.height; g.clearRect(0,0,W,H); g.fillStyle='#fff'; g.fillRect(0,0,W,H);
+  const padL=30,padB=34,padT=26,cw=W-padL-14,ch=H-padB-padT, n=vals.length, slot=cw/n, bw=slot*0.5, dx=slot*0.2, dy=dx*0.7, mx=Math.max(1,...vals);
+  g.strokeStyle='#ddd'; g.fillStyle='#777'; g.font='11px Tahoma,Arial'; g.textAlign='right';
+  for(let t=0;t<=4;t++){ const y=H-padB-ch*t/4*0.92; g.beginPath(); g.moveTo(padL,y); g.lineTo(W-6,y); g.stroke(); g.fillText(Math.round(mx*t/4),padL-4,y+4); }
+  g.textAlign='center';
+  vals.forEach((v,i)=>{ const x=padL+i*slot+(slot-bw)/2-dx/2, h=v/mx*ch*0.92, y=H-padB-h, c=colors[i%colors.length];
+    g.fillStyle=c; g.fillRect(x,y,bw,h);
+    g.fillStyle=dzShade(c,-0.3); g.beginPath(); g.moveTo(x+bw,y); g.lineTo(x+bw+dx,y-dy); g.lineTo(x+bw+dx,y+h-dy); g.lineTo(x+bw,y+h); g.closePath(); g.fill();
+    g.fillStyle=dzShade(c,0.25); g.beginPath(); g.moveTo(x,y); g.lineTo(x+dx,y-dy); g.lineTo(x+bw+dx,y-dy); g.lineTo(x+bw,y); g.closePath(); g.fill();
+    g.fillStyle='#222'; g.font='bold 12px Tahoma,Arial'; g.fillText(v,x+bw/2+dx/2,y-dy-4);
+    g.fillStyle='#444'; g.font='11px Tahoma,Arial'; g.fillText(labels[i],x+bw/2+dx/2,H-padB+16); });
+}
+function dzStats(sn){
+  const sh=dz.sheets[sn], vals=dz.vals[sn]||{}; const avgs=[]; const colSum=sh.cols.map(()=>({s:0,n:0}));
+  sh.students.forEach(s=>{ const x=vals[s.row]||{}; sh.cols.forEach((c,i)=>{ if(dzFilled(x,c.L)){ colSum[i].s+=x[c.L]; colSum[i].n++; } });
+    const a=dzAvg(sh,x); if(a!==null) avgs.push({name:s.nom+' '+s.prenom, a}); });
+  const bins=[[0,5],[5,8],[8,10],[10,12],[12,14],[14,16],[16,18],[18,20.01]]; const binN=bins.map(([lo,hi])=>avgs.filter(o=>o.a>=lo&&o.a<hi).length);
+  const apps=DZ_APP.map(([t,l])=>({label:l,min:t})); const appN=DZ_APP.map(([t,l],i)=>avgs.filter(o=>dzApp(o.a)===l).length);
+  const sorted=avgs.slice().sort((a,b)=>b.a-a.a);
+  return { n:sh.students.length, done:avgs.length, mean: avgs.length?avgs.reduce((a,b)=>a+b.a,0)/avgs.length:0, pass: avgs.length?avgs.filter(o=>o.a>=10).length/avgs.length*100:0,
+    top:sorted.slice(0,5), low:sorted.filter(o=>o.a<8).reverse(), best:sorted[0], worst:sorted[sorted.length-1], binN, appN, colMeans: sh.cols.map((c,i)=>({short:c.short,m:colSum[i].n?colSum[i].s/colSum[i].n:null})), bins };
+}
+const DZ_BINCOL=['#c62828','#e53935','#fb8c00','#fdd835','#9ccc65','#43a047','#2e7d32','#1b5e20'];
+const DZ_APPCOL=['#2e7d32','#43a047','#7cb342','#fdd835','#fb8c00','#e53935','#8e0000'];
+function dzReport(){
+  const sn=dzCur(), sh=dzSh(); const st=dzStats(sn); const m=document.getElementById('dz-rep-body');
+  if (!st.done){ m.innerHTML='<p>أكمل نقاط التلاميذ أولًا (كل الأعمدة) ليظهر التقرير.</p>'; document.getElementById('dz-rep').classList.add('show'); return; }
+  const f=n=>(Math.round(n*100)/100);
+  m.innerHTML = `<h3>${dzEsc(sh.title)}</h3><div class="dz-chips">
+    <span class="dz-chip" style="background:#1e88e5">${st.done}/${st.n} تلميذ</span><span class="dz-chip" style="background:#43a047">معدل القسم ${f(st.mean)}</span>
+    <span class="dz-chip" style="background:#8e24aa">نسبة النجاح ${f(st.pass)}٪</span><span class="dz-chip" style="background:#fb8c00">أعلى ${f(st.best.a)}</span><span class="dz-chip" style="background:#e53935">أدنى ${f(st.worst.a)}</span></div>
+    <div class="dz-charts"><canvas id="dz-c1" width="520" height="300"></canvas><canvas id="dz-c2" width="520" height="300"></canvas></div>
+    <h4>متوسط كل عمود</h4><p>${st.colMeans.map(c=>`${dzEsc(c.short)}: <b>${c.m==null?'—':f(c.m)}</b>`).join(' &nbsp;|&nbsp; ')}</p>
+    <h4>🏆 أفضل التلاميذ</h4><ol>${st.top.map(o=>`<li>${dzEsc(o.name)} — ${f(o.a)}</li>`).join('')}</ol>
+    <h4>⚠️ تلاميذ يحتاجون دعمًا (أقل من 8)</h4>${st.low.length?`<ul>${st.low.map(o=>`<li>${dzEsc(o.name)} — ${f(o.a)}</li>`).join('')}</ul>`:'<p>لا يوجد.</p>'}
+    <h4>توصيات مقترحة للمجلس</h4><ul>
+      <li>${st.pass>=70?'نتائج جيدة: نسبة النجاح '+f(st.pass)+'٪ — يُنصح بتشجيع المتفوقين وتكليفهم بدعم أقرانهم.':st.pass>=50?'نتائج متوسطة: نسبة النجاح '+f(st.pass)+'٪ — يُنصح بحصص دعم للمتعثرين.':'نتائج ضعيفة: نسبة النجاح '+f(st.pass)+'٪ — يلزم خطة علاجية عاجلة وإشراك الأولياء.'}</li>
+      ${st.low.length?`<li>استدعاء أولياء ${st.low.length} تلميذ بمعدل أقل من 8 ووضع برنامج دعم فردي.</li>`:''}
+      <li>مراجعة الأعمدة الأضعف: ${(()=>{ const w=st.colMeans.filter(c=>c.m!=null).sort((a,b)=>a.m-b.m)[0]; return w?dzEsc(w.short)+' ('+f(w.m)+')':'—'; })()}.</li></ul>`;
+  document.getElementById('dz-rep').classList.add('show');
+  dz3dPie(document.getElementById('dz-c1'), st.apps=DZ_APP.map(([t,l],i)=>({label:l,value:st.appN[i],color:DZ_APPCOL[i]})));
+  dz3dBars(document.getElementById('dz-c2'), ['0-5','5-8','8-10','10-12','12-14','14-16','16-18','18-20'], st.binN, DZ_BINCOL);
+  dz._st = st;
+}
+function dzReportClose(){ document.getElementById('dz-rep').classList.remove('show'); }
+function dzReportPrint(){
+  const sh=dzSh(); const c1=document.getElementById('dz-c1'), c2=document.getElementById('dz-c2'); if(!c1) return;
+  const body=document.getElementById('dz-rep-body').cloneNode(true); body.querySelectorAll('.dz-charts').forEach(e=>e.remove());
+  dzPrintHtml(`<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>تقرير مجلس القسم</title>${DZ_PCSS}<style>.dz-chip{border:1px solid #444;padding:3px 10px;border-radius:8px;margin:2px;display:inline-block}h3,h4{margin-top:12px}</style></head><body>
+  <div class="c"><b>${dzEsc(sh.head[0])}</b><br>${dzEsc(sh.head[1])}<br>${dzEsc(sh.head[2])}<br>${dzEsc(sh.head[3])}</div><h2 class="c">تقرير مجلس القسم</h2>
+  ${body.innerHTML.replace(/<h3>/,'<h3 class="c">')}<div style="display:flex;gap:8px;page-break-inside:avoid"><img style="width:50%" src="${c1.toDataURL('image/png')}"><img style="width:50%" src="${c2.toDataURL('image/png')}"></div>
+  <div class="sig"><span>الأستاذ(ة) المنسّق(ة): ...............</span><span>مدير المؤسسة: ...............</span></div></body></html>`);
+}
+
 </script>
 <script>window.addEventListener('load',()=>{try{applyLabsVisibility();}catch(e){}});</script>
 <script>
