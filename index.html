@@ -1847,7 +1847,7 @@ function toggleSidebar() {
 }
 
 // المخابر العلمية تظهر فقط لأساتذة المواد المعنيّة؛ بقية الأدوات (تجاربي، خرائط ذهنية، ألعاب) متاحة للجميع.
-const SCIENCE_LABS = { svt: ['علوم طبيعية'], physics: ['الفيزياء','الكيمياء'], chem: ['الفيزياء','الكيمياء'] };
+const SCIENCE_LABS = { svt: ['علوم طبيعية'], physics: ['الفيزياء','الكيمياء'], chem: ['الفيزياء','الكيمياء'], custom: ['علوم طبيعية','الفيزياء','الكيمياء'] };
 function labAllowed(which) {
   const subj = (typeof userProfile !== 'undefined' && userProfile && userProfile.subject) || '';
   if (!subj) return false; // المادة غير محدّدة: لا تظهر المخابر العلمية حتى يحدّد الأستاذ مادته
@@ -1866,9 +1866,9 @@ function applyLabsVisibility() {
   set('nav-labs-icon', anyScience ? '🔬' : '🧩');
   set('labs-title-icon', anyScience ? '🔬' : '🧩');
   set('labs-title-text', anyScience ? 'المخبر الافتراضي' : 'الأدوات التفاعلية');
-  set('labs-intro', anyScience ? 'تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.' : 'أدوات تفاعلية لأي مادة: ابني تجربتك، نظّمي دروسك بخرائط ذهنية، وأنشئي ألعابًا تعليمية بمحتواك.');
+  set('labs-intro', anyScience ? 'تجارب تفاعلية آمنة لتلاميذكم، بدون أي معدات حقيقية — اختاري المخبر المناسب لمادتكم.' : 'أدوات تفاعلية لأي مادة: نظّموا دروسكم بخرائط ذهنية، وأنشئوا ألعابًا تعليمية بمحتواكم.');
   const hint = document.getElementById('labs-hint'); if (hint) hint.style.display = (subj && !anyScience) || !subj ? 'block' : 'none';
-  if (subj && !anyScience && hint) hint.textContent = 'ℹ️ المخابر العلمية مخصصة لأساتذة الفيزياء والكيمياء وعلوم الطبيعة. إن كانت مادتكم غير صحيحة، عدّلوها من الإعدادات الشخصية.';
+  if (subj && !anyScience && hint) hint.textContent = 'ℹ️ المخابر العلمية و«تجاربي الخاصة» مخصصة لأساتذة الفيزياء والكيمياء وعلوم الطبيعة. إن كانت مادتكم غير صحيحة، عدّلوها من الإعدادات الشخصية.';
   // إغلاق أي مخبر علمي مفتوح لا يخص مادة الأستاذ
   const v = document.getElementById('labs-viewer'), fr = document.getElementById('labs-iframe');
   if (v && v.style.display !== 'none' && fr) {
