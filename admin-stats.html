@@ -86,6 +86,15 @@ tr:last-child td{border-bottom:none;}
     <tbody id="trial-table-body"></tbody>
   </table>
   <div class="empty" id="empty-msg" style="display:none;">لا توجد أي تجارب مسجّلة بعد</div>
+
+  <h2 style="margin-top:36px;font-size:1.1rem;">🏫 أساتذة متوسطة بوضريسة <span id="bd-count" style="color:#888;font-weight:400;"></span></h2>
+  <table>
+    <thead>
+      <tr><th>الاسم</th><th>المادة</th><th>المستويات</th><th>الهاتف / البريد</th><th>الكود</th><th>التسجيل</th><th>تواصل</th></tr>
+    </thead>
+    <tbody id="bd-body"></tbody>
+  </table>
+  <div class="empty" id="bd-empty" style="display:none;">لم يسجّل أي أستاذ بعد</div>
 </div>
 
 <script>
@@ -104,7 +113,33 @@ function formatDate(iso) {
   return d.toLocaleDateString('ar-DZ', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+async function fetchBoudrissa() {
+  const secret = localStorage.getItem('donia_admin_secret') || '';
+  try {
+    const res = await fetch(BACKEND_URL + '/api/admin/boudrissa', { headers: { 'x-admin-secret': secret } });
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById('bd-count').textContent = '(' + data.total + ' / ' + data.seats + ')';
+    const body = document.getElementById('bd-body');
+    body.innerHTML = '';
+    document.getElementById('bd-empty').style.display = data.teachers.length ? 'none' : 'block';
+    data.teachers.forEach(t => {
+      const wa = normalizePhoneForWhatsApp(t.phone);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${esc(t.full_name)}</td><td>${esc(t.subject)}</td><td>${esc(t.levels) || '—'}</td>
+        <td dir="ltr" style="text-align:right">${esc(t.phone)}<br>${esc(t.email) || ''}</td>
+        <td dir="ltr" style="font-family:monospace">${esc(t.license_key)}</td>
+        <td>${formatDate(t.created_at)}</td>
+        <td>${wa ? `<a class="wa-btn" href="https://wa.me/${wa}" target="_blank">💬 واتساب</a>` : '—'}</td>`;
+      body.appendChild(tr);
+    });
+  } catch (e) { /* صامت: الجدول الرئيسي يعرض الأخطاء */ }
+}
+
 async function fetchStats() {
+  fetchBoudrissa();
   const secret = localStorage.getItem('donia_admin_secret') || '';
   try {
     const res = await fetch(BACKEND_URL + '/api/admin/stats', {
@@ -146,7 +181,7 @@ async function fetchStats() {
         const waPhone = normalizePhoneForWhatsApp(t.phone);
         const status = t.status || (t.is_expired ? 'expired' : 'active');
         tr.innerHTML = `
-          <td>${t.name}</td>
+          <td>${esc(t.name)}</td>
           <td><span class="badge ${status}">${statusLabels[status] || status}</span></td>
           <td>${formatDate(t.expires_at)}</td>
           <td>${waPhone ? `<a class="wa-btn" href="https://wa.me/${waPhone}" target="_blank">💬 واتساب</a>` : '—'}</td>
