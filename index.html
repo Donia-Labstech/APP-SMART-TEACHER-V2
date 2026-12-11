@@ -491,7 +491,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
   <div class="splash-title">DONIA SMART TEACHER</div>
   <div class="splash-sub">Smart Ideas Lab · منصة المعلم الذكي</div>
   <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
-  <div class="splash-version">DONIA LABS TECH · v3.3.0 · donialabstech.online</div>
+  <div class="splash-version">DONIA LABS TECH · v3.4.0 · donialabstech.online</div>
 </div>
 
 <!-- LOGIN -->
@@ -582,7 +582,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
         </div>
       </div>
       <div style="text-align:center;margin-top:10px;font-size:0.62rem;color:var(--text3);letter-spacing:0.3px;">
-        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.3.0</span> · ما الجديد ✨</button> <button class="ver-pill" onclick="openQR()" aria-label="رمز QR للمنصة">📲 QR المنصة</button><br>
+        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.4.0</span> · ما الجديد ✨</button> <button class="ver-pill" onclick="openQR()" aria-label="رمز QR للمنصة">📲 QR المنصة</button><br>
         © 2026 DONIA LABS TECH — جميع الحقوق محفوظة<br>
         <span style="direction:ltr;display:inline-block;">donialabstech.online</span>
       </div>
@@ -603,6 +603,8 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
       </div>
       <div class="topbar-actions">
         <div class="badge-ai">🤖 AI مفعّل</div>
+        <button class="btn btn-blue" onclick="showPage('guide')" title="دليل الاستخدام الناطق" style="padding:7px 12px;">📘</button>
+        <button class="btn btn-blue" id="fx-btn" onclick="toggleFx()" title="التأثيرات السحرية" style="padding:7px 12px;">✨</button>
         <button class="btn btn-blue" id="theme-toggle-btn" onclick="toggleTheme()" title="تبديل الوضع الليلي/النهاري" style="padding:7px 12px;">🌙</button>
         <button class="btn btn-green" id="pwa-install-btn" onclick="triggerPwaInstall()" style="display:none;padding:7px 14px;">📲 تثبيت التطبيق</button>
         <div id="current-time" style="font-size:0.8rem;color:var(--text2);direction:ltr;min-width:70px;text-align:center;"></div>
@@ -710,6 +712,68 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
 .rm-box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--border2,#456);display:inline-flex;align-items:center;justify-content:center;transition:.2s}
 .remember-row input:checked+.rm-box{background:linear-gradient(135deg,#00b4ff,#7c4dff);border-color:transparent}
 .remember-row input:checked+.rm-box::after{content:"✓";color:#fff;font-size:.8rem;font-weight:900}
+
+/* ===== لمسة الطيف السحرية ===== */
+:root{--sp1:#ff4d8d;--sp2:#ff9f1c;--sp3:#ffd23f;--sp4:#2ee59d;--sp5:#00b4ff;--sp6:#8b5cf6;--spectrum:linear-gradient(90deg,#ff4d8d,#ff9f1c,#ffd23f,#2ee59d,#00b4ff,#8b5cf6,#ff4d8d)}
+@keyframes spflow{to{background-position:300% 0}}
+@keyframes aurora{to{transform:translate3d(3%,2%,0) rotate(4deg) scale(1.07)}}
+@keyframes shine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes logoglow{0%,100%{box-shadow:0 0 14px rgba(0,180,255,.7)}25%{box-shadow:0 0 18px rgba(139,92,246,.75)}50%{box-shadow:0 0 18px rgba(255,77,141,.7)}75%{box-shadow:0 0 18px rgba(46,229,157,.7)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.main{position:relative;z-index:1}
+body.fx::before{content:"";position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(24px);opacity:1.0;
+  background:radial-gradient(38% 34% at 15% 18%,rgba(139,92,246,.26),transparent 70%),radial-gradient(34% 30% at 88% 12%,rgba(0,180,255,.22),transparent 70%),radial-gradient(40% 34% at 78% 88%,rgba(255,77,141,.18),transparent 70%),radial-gradient(30% 30% at 18% 82%,rgba(46,229,157,.16),transparent 70%);animation:aurora 26s ease-in-out infinite alternate}
+body.theme-light.fx::before{opacity:.55}
+body.fx .topbar{background:color-mix(in srgb,var(--surface) 80%,transparent)}
+.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--spectrum);background-size:300% 100%;animation:spflow 9s linear infinite}
+.topbar-title{background:var(--spectrum);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:spflow 12s linear infinite}
+.sidebar-brand-logo{animation:logoglow 8s ease-in-out infinite}
+.nav-item.active{background:linear-gradient(90deg,rgba(0,180,255,.16),rgba(139,92,246,.18))!important;border-right:3px solid var(--sp6)!important}
+.nav-item:hover .nav-icon{transform:scale(1.18) rotate(-6deg)}.nav-icon{transition:transform .2s}
+.card,.stat-card{transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{border-color:rgba(139,92,246,.45);box-shadow:0 12px 32px -14px rgba(139,92,246,.5)}
+.stat-card.blue:hover{box-shadow:0 12px 30px -12px rgba(0,180,255,.6)}.stat-card.orange:hover{box-shadow:0 12px 30px -12px rgba(255,119,0,.6)}.stat-card.green:hover{box-shadow:0 12px 30px -12px rgba(0,230,118,.6)}.stat-card.purple:hover{box-shadow:0 12px 30px -12px rgba(168,85,247,.6)}
+.btn-primary,.btn-send{position:relative;overflow:hidden}
+.btn-primary::after,.btn-send::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 50%,transparent 70%);animation:shine 4.5s ease-in-out infinite;pointer-events:none}
+.btn-primary{background:linear-gradient(135deg,#00b4ff,#7c4dff 60%,#ff4d8d)!important;background-size:160% 160%}
+.msg-ai{border-image:linear-gradient(135deg,rgba(0,180,255,.5),rgba(139,92,246,.5),rgba(255,77,141,.4)) 1;border-image-slice:1}
+.fx-spark{position:fixed;z-index:9999;pointer-events:none;font-size:14px;animation:sparkfly .9s ease-out forwards}
+@keyframes sparkfly{to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(180deg);opacity:0}}
+#fx-confetti{position:fixed;inset:0;z-index:9998;pointer-events:none}
+@media (prefers-reduced-motion:reduce){body.fx::before,.topbar::after,.topbar-title,.sidebar-brand-logo,.btn-primary::after,.btn-send::after{animation:none!important}}
+/* ===== دليل ناطق ===== */
+.gh{margin-bottom:22px}
+.gh-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px;color:#fff;text-align:center;background:linear-gradient(135deg,#1b1464,#4c1d95 45%,#be185d 80%,#ea580c);background-size:200% 200%;animation:ghbg 14s ease-in-out infinite alternate;box-shadow:0 16px 40px -16px rgba(139,92,246,.7)}
+@keyframes ghbg{to{background-position:100% 100%}}
+.gh-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.18),transparent 40%),radial-gradient(circle at 90% 80%,rgba(46,229,157,.25),transparent 40%);pointer-events:none}
+.gh-hero h2{margin:0 0 4px;font-size:1.45rem;position:relative}.gh-hero p{margin:0 0 14px;opacity:.88;font-size:.85rem;position:relative}
+.gh-langs{display:inline-flex;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:30px;position:relative;margin-bottom:12px}
+.gh-langs button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:.82rem;padding:7px 16px;border-radius:24px;cursor:pointer;transition:.2s}
+.gh-langs button.on{background:#fff;color:#4c1d95;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.gh-ctl{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;position:relative}
+.gh-playbtn{border:0;border-radius:30px;padding:12px 26px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;color:#3a2000;background:linear-gradient(135deg,#ffd23f,#ff9f1c);box-shadow:0 8px 22px rgba(255,159,28,.5)}
+.gh-ctl select{font:inherit;border:0;border-radius:10px;padding:8px;background:rgba(255,255,255,.95);color:#222}
+.gh-note{margin:12px auto 0;max-width:560px;padding:8px 12px;border-radius:12px;background:rgba(255,210,63,.2);border:1px solid #ffd23f;font-size:.78rem;line-height:1.8;position:relative}
+.gh-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.gh-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px 16px 14px;overflow:hidden;transition:.25s}
+.gh-card::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:0;width:5px;background:var(--c)}
+.gh-card h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:1rem}
+.gh-ic{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:1.2rem;background:color-mix(in srgb,var(--c) 22%,transparent);flex:none}
+.gh-card ol,.gh-note,.gh-hero p{text-align:start;word-spacing:normal}.gh-hero p{text-align:center}.gh-card ol{margin:0;padding-inline-start:20px;color:var(--text2);font-size:.84rem;line-height:1.95}
+.gh-spk{position:absolute;top:12px;inset-inline-end:12px;border:0;border-radius:50%;width:34px;height:34px;cursor:pointer;background:color-mix(in srgb,var(--c) 22%,transparent);font-size:1rem}
+.gh-card.speaking{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent),0 14px 34px -14px var(--c);transform:translateY(-2px)}
+.gh-more{margin:22px 0 10px;font-weight:800;font-size:.95rem;color:var(--text2);display:flex;align-items:center;gap:10px}.gh-more::after{content:"";flex:1;height:2px;background:var(--spectrum);opacity:.6;border-radius:2px}
+@media(max-width:700px){.gh-grid{grid-template-columns:minmax(0,1fr)}.gh-hero h2{font-size:1.2rem}}
+/* ===== المساعد الناطق ===== */
+.av-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;margin-bottom:8px;border-radius:14px;background:linear-gradient(135deg,rgba(0,180,255,.1),rgba(139,92,246,.12),rgba(255,77,141,.1));border:1px solid var(--border2)}
+.av-bar select{font:inherit;font-size:.78rem;padding:6px 8px;border-radius:9px;border:1px solid var(--border2);background:var(--card2);color:var(--text)}
+.av-tg{font:inherit;font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:20px;border:1px solid var(--border2);background:var(--card);color:var(--text2);cursor:pointer;transition:.2s}
+.av-tg.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#00b4ff,#8b5cf6 60%,#ff4d8d);box-shadow:0 6px 16px -6px rgba(139,92,246,.8)}
+.av-mic{padding:10px 13px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:var(--surface);cursor:pointer;font-size:1.1rem;transition:.2s}
+.av-mic.rec{background:linear-gradient(135deg,#ff4d8d,#ff9f1c);border-color:transparent;animation:micpulse 1.1s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(255,77,141,.6)}100%{box-shadow:0 0 0 14px rgba(255,77,141,0)}}
+.chat-input-row{gap:6px}.chat-input{min-width:0;flex:1}@media(max-width:600px){.chat-input-row .btn-send{padding:10px 12px;white-space:nowrap}.chat-input-row button{flex:none}}
+.av-spk{margin-inline-start:8px;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer;background:var(--blue-dim);font-size:.85rem;vertical-align:middle}
 .ver-pill{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 12px;border-radius:20px;border:1px solid rgba(0,180,255,.35);background:linear-gradient(135deg,rgba(0,180,255,.14),rgba(124,77,255,.14));color:var(--text,#fff);font:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
 .ver-dot{width:7px;height:7px;border-radius:50%;background:#00e676;box-shadow:0 0 8px #00e676;animation:verpulse 1.8s infinite}@keyframes verpulse{50%{opacity:.35}}
 .ver-num{direction:ltr;display:inline-block}
@@ -1090,12 +1154,20 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
 
           <div>
             <div class="chat-wrap">
+              <div class="av-bar" id="av-bar">
+                <span style="font-size:.78rem;font-weight:800">🎧 صوت المساعد</span>
+                <select id="av-lang" onchange="avLangChanged()" aria-label="اللغة"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select>
+                <button class="av-tg" id="av-read" onclick="avToggleRead()">🔊 اقرأ الردود</button>
+                <button class="av-tg" id="av-conv" onclick="avToggleConv()">🎙️ محادثة صوتية</button>
+                <button class="av-tg" onclick="DSpeech.stop()" title="إيقاف القراءة">⏹️</button>
+              </div>
               <div class="chat-msgs" id="chat-msgs">
                 <div class="msg msg-ai">مرحباً أستاذة! أنا <strong>DONIA</strong>، مساعدك الذكي الجاهز لمساعدتك في أي مادة تدرّسينها 🎓 — من الابتدائي لشعب البكالوريا كاملة.<br><br>يمكنني مساعدتك في إعداد المذكرات التحضيرية، المخططات السنوية، الفروض، التمارين، وشبكات التقييم وفق المنهاج الجزائري.<br><br>💡 اختاري مادتك من اليمين لنبدأ، أو اطرحي سؤالك مباشرة!</div>
               </div>
               <div class="chat-input-row">
                 <button title="مسح وثيقة بالكاميرا" onclick="openCameraForAI()" style="padding:10px 12px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius-sm);cursor:pointer;font-size:1.1rem;" id="cam-btn">📷</button>
-                <input class="chat-input" id="chat-input" placeholder="اكتبي طلبك هنا..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}">
+                <button class="av-mic" id="av-mic" onclick="avMic()" title="تحدّث بدل الكتابة" aria-label="ميكروفون">🎤</button>
+                <input class="chat-input" id="chat-input" placeholder="اكتبي أو اضغطي 🎤" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}">
                 <button class="btn-send" id="send-btn" onclick="sendMessage()">إرسال ✈️</button>
               </div>
             </div>
@@ -1423,6 +1495,17 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
 
       <!-- ========== USER GUIDE ========== -->
       <div class="page" id="page-guide">
+        <div class="gh" id="guide-hub">
+          <div class="gh-hero">
+            <h2 id="gh-title">📘</h2><p id="gh-sub"></p>
+            <div class="gh-langs" id="gh-langs"><button data-l="ar" class="on" onclick="ghLang('ar')">العربية</button><button data-l="fr" onclick="ghLang('fr')">Français</button><button data-l="en" onclick="ghLang('en')">English</button></div>
+            <div class="gh-ctl"><button class="gh-playbtn" id="gh-play" onclick="ghToggle()"></button>
+              <select id="gh-rate" aria-label="speed"><option value="0.85">🐢 0.85×</option><option value="1" selected>1×</option><option value="1.2">🐇 1.2×</option></select></div>
+            <div class="gh-note" id="gh-note" style="display:none"></div>
+          </div>
+          <div class="gh-grid" id="gh-grid"></div>
+        </div>
+        <div class="gh-more">📚 تفاصيل موسّعة بالعربية</div>
         <div class="card" style="margin-bottom:20px;">
           <div class="card-title"><span class="card-title-icon">📘</span> دليل استخدام DONIA SMART TEACHER</div>
           <div style="font-size:0.85rem;color:var(--text2);line-height:2;">
@@ -2964,7 +3047,7 @@ async function sendMessage() {
 
   const systemPrompt = `أنت مساعد ذكي متخصص في مادة ${currentSubject} للتعليم المتوسط الجزائري.
 أنت تساعد أستاذة التعليم المتوسط الجزائري.
-تستجيب دائماً باللغة العربية الفصحى. تتخصص في:
+${avReplyLangInstruction()} تتخصص في:
 - إعداد المذكرات التحضيرية وفق المنهاج الجزائري
 - المخططات السنوية والفصلية
 - إعداد الفروض والاختبارات والتمارين مع الحلول
@@ -5014,8 +5097,14 @@ document.addEventListener('keydown', e => {
 // ============================================================
 // الإصدار + سجل التحديثات + قفل المادة والطور
 // ============================================================
-const DONIA_VERSION = '3.3.0';
+const DONIA_VERSION = '3.4.0';
 const DONIA_CHANGELOG = [
+ { v:'3.4.0', date:'11 ديسمبر 2026', title:'لمسة الطيف: دليل ناطق ومساعد يتكلم ويسمع', items:[
+  ['📘','دليل استخدام ناطق بثلاث لغات: العربية والفرنسية والإنجليزية، مع زر استماع لكل قسم أو للدليل كاملًا'],
+  ['🎤','المساعد الذكي يسمعك: اضغط الميكروفون وتحدّث بدل الكتابة'],
+  ['🔊','المساعد يتكلم: قراءة الردود صوتيًا، أو «محادثة صوتية» متواصلة بالصوت فقط'],
+  ['🌈','تصميم جديد بألوان الطيف: خلفية أورورا متحركة وعناوين متدرجة وأزرار لامعة'],
+  ['🎉','احتفالات صغيرة عند الإنجازات، وزر ✨ لإيقاف التأثيرات على الأجهزة الضعيفة']]},
  { v:'3.3.0', date:'6 ديسمبر 2026', title:'تقارير دقيقة وحفظ ذكي وQR', items:[
   ['📊','تقرير المجلس لا يُصدر إلا بعد اكتمال الحجز، مع خيار تقرير جزئي مؤقت بتحذير واضح'],
   ['🏅','الترتيب والتعليقات الذكية لكل تلميذ داخل التقرير'],
@@ -5144,7 +5233,7 @@ async function confirmLock(){
   document.getElementById('lock-ask').classList.remove('show'); _lockPending=null;
   applyProfileLock(); try{ renderPortfolioCard(); }catch(e){}
   appendMsg && document.getElementById('chat-messages') && appendMsg('ai','🔒 تم تثبيت مادتك: <strong>'+subject+'</strong> — الطور: '+stage+'. كيف يمكنني مساعدتك؟');
-  showNotif('🔒 تم تثبيت المادة والطور على حسابك','success');
+  showNotif('🔒 تم تثبيت المادة والطور على حسابك','success'); try{ doniaCelebrate(); }catch(e){}
 }
 </script>
 <script>
@@ -6090,5 +6179,131 @@ function addMsgActions(div, raw) {
 }
 </script>
 
+<script>
+// ============================================================
+// صوت المنصة: محرك نطق + دليل ناطق + مساعد يتكلم ويسمع + تأثيرات
+// ============================================================
+const DSpeech=(function(){
+  let voices=[],tok=0;
+  function load(){ try{ voices=speechSynthesis.getVoices()||[]; }catch(e){ voices=[]; } }
+  if(window.speechSynthesis){ load(); try{ speechSynthesis.addEventListener('voiceschanged',load); }catch(e){ speechSynthesis.onvoiceschanged=load; } }
+  function norm(l){ return (l||'').toLowerCase().replace('_','-'); }
+  function pick(lang){ load(); const p=lang.slice(0,2).toLowerCase(); const m=voices.filter(v=>norm(v.lang).indexOf(p)===0); if(!m.length) return null;
+    return m.find(v=>norm(v.lang)===lang.toLowerCase()&&!v.localService)||m.find(v=>norm(v.lang)===lang.toLowerCase())||m.find(v=>!v.localService)||m[0]; }
+  function clean(t){ return String(t||'').replace(/<[^>]*>/g,' ').replace(/```[\s\S]*?```/g,' ').replace(/https?:\/\/\S+/g,' ')
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ').replace(/[#*_`>|~\[\]{}=+\\^]/g,' ').replace(/\s*-\s+/g,'، ').replace(/\s+/g,' ').trim(); }
+  function chunks(t){ const parts=t.replace(/([.!؟?!،;:])\s+/g,'$1|').split('|'); const out=[]; let cur=''; parts.forEach(p=>{ if((cur+' '+p).length>170 && cur){ out.push(cur); cur=p; } else cur=(cur?cur+' ':'')+p; }); if(cur) out.push(cur); return out.filter(x=>x.trim()); }
+  function stop(){ tok++; try{ speechSynthesis.cancel(); }catch(e){} }
+  function speak(text,lang,o){ o=o||{}; stop(); const my=tok; const parts=chunks(clean(text)); const v=pick(lang); let i=0;
+    if(!window.speechSynthesis||!parts.length){ o.onend&&o.onend(); return {voice:null}; }
+    (function next(){ if(my!==tok) return; if(i>=parts.length){ o.onend&&o.onend(); return; }
+      const u=new SpeechSynthesisUtterance(parts[i]); u.lang=v?v.lang:lang; if(v) u.voice=v; u.rate=o.rate||1;
+      const adv=()=>{ if(my===tok){ i++; next(); } }; u.onend=adv; u.onerror=adv; speechSynthesis.speak(u); })();
+    return {voice:v}; }
+  return {speak,stop,pick,clean,hasVoice:l=>!!pick(l)};
+})();
+const AR_VOICE_HELP='⚠️ لا يوجد صوت عربي في جهازك. ويندوز: الإعدادات ← الوقت واللغة ← اللغة والمنطقة ← أضف العربية ← «الكلام»، ثم أعد تشغيل المتصفح. أو افتح المنصة في Microsoft Edge، أو على الهاتف.';
+
+// ---------- الدليل الناطق ----------
+const GUIDE = {
+ ar:{ dir:'rtl', lang:'ar-SA', title:'دليل الاستخدام الناطق', sub:'تعلّم المنصة في دقائق — اقرأ أو استمع', play:'استمع للدليل كاملًا', stop:'إيقاف', intro:'مرحبًا بك في منصة المعلم الذكي من DONIA LABS TECH. هذا دليل سريع يشرح لك كل شيء خطوة بخطوة.', outro:'بالتوفيق! إن احتجت أي مساعدة تواصل مع فريق DONIA عبر واتساب.', sections:[
+  {ic:'🚀',c:'#ff4d8d',t:'البداية والدخول',s:['سجّل الدخول باسمك وكود الترخيص، وفعّل خيار «تذكّرني» ليُحفظ دخولك على جهازك.','اختر مادتك والطور مرة واحدة فقط: يُثبَّتان على حسابك ولا يتغيّران إلا بطلب من فريق DONIA.','ثبّت التطبيق على هاتفك من زر «تثبيت التطبيق»، أو امسح رمز QR الموجود أسفل القائمة الجانبية.']},
+  {ic:'📊',c:'#ff9f1c',t:'تقييم الطلاب',s:['من «تقييم الطلاب الذكي» استورد ملف الدرجات بصيغة إكسل.','تظهر تلقائيًا لوحة التحكم والترتيب وتحليل النتائج والتعليقات الذكية.','غيّر الفصل من القائمة العليا؛ لكل فصل بياناته الخاصة.']},
+  {ic:'🎙️',c:'#ffd23f',t:'حجز النقاط الذكي',s:['افتح تبويب «حجز النقاط» وحمّل ملف الكشف الذي أخذته من المنصة الإدارية.','أدخل النقاط بثلاث طرق: تصوير الكشف المكتوب بخط اليد، أو الإملاء الصوتي، أو لوحة الأرقام السريعة.','استعمل «قارئ المراجعة» ليقرأ لك الأسماء والنقاط والخانات الفارغة للتأكد منها.','اضغط «تدقيق» ثم صدّر الملف. يعود كما هو بالنقاط فقط ليقبله موقع الإدارة. ويُحفظ ملفك فلا تفتحه كل مرة.','تقرير مجلس القسم والترتيب يظهران بعد اكتمال حجز كل التلاميذ.']},
+  {ic:'🤖',c:'#2ee59d',t:'المساعد الذكي الناطق',s:['اختر المادة، ثم اكتب طلبك أو اضغط الميكروفون وتحدّث.','فعّل «اقرأ الردود» ليتكلم المساعد، أو «محادثة صوتية» لحوار متواصل بصوتك فقط.','اطلب مذكرات وفروضًا وشبكات تقييم وتعليقات. وتبقى المراجعة النهائية بيدك دائمًا.']},
+  {ic:'📅',c:'#00d4ff',t:'الحضور والغياب',s:['افتح «الحضور والغياب» واختر القسم والتاريخ.','سجّل الغياب والتأخر لكل تلميذ؛ وتُحفظ بياناتك سحابيًا مع حسابك.']},
+  {ic:'📁',c:'#4d7cff',t:'الملف المهني الرقمي',s:['نظّم وثائقك ومذكراتك ونشاطاتك في ملف مهني رقمي واحد.','يمكنك مراجعته وطباعته متى احتجت.']},
+  {ic:'🧪',c:'#8b5cf6',t:'الأدوات والمخابر',s:['المخبر الافتراضي، والأدوات التفاعلية، والقصص ومسرح الطفل، ولوحة الرسم والتوقيع.','«تصحيح الفوج الجماعي» يصحح أوراق قسم كامل بالذكاء الاصطناعي، والاعتماد النهائي بيدك.','بوابة الطالب تتيح لتلاميذك رؤية نتائجهم، ومنتدى الأساتذة للتبادل بين الزملاء.']},
+  {ic:'💡',c:'#ff4d8d',t:'نصائح ذهبية',s:['عند بداية سنة دراسية جديدة استعمل «سنة جديدة» من الإعدادات: يُؤرشف القديم ويبدأ الجديد نظيفًا.','بياناتك محفوظة في السحابة، فلا تضيع عند تغيير الجهاز.','شارك المنصة مع زملائك برمز QR، وتابع جديدنا من زر «ما الجديد».']}
+ ]},
+ fr:{ dir:'ltr', lang:'fr-FR', title:'Guide d’utilisation parlant', sub:'Apprenez la plateforme en quelques minutes — lisez ou écoutez', play:'Écouter tout le guide', stop:'Arrêter', intro:'Bienvenue sur DONIA SMART TEACHER, la plateforme de DONIA LABS TECH. Voici un guide rapide, étape par étape.', outro:'Bonne continuation ! En cas de besoin, contactez l’équipe DONIA sur WhatsApp.', sections:[
+  {ic:'🚀',c:'#ff4d8d',t:'Démarrage et connexion',s:['Connectez-vous avec votre nom et votre code de licence, et cochez « Se souvenir de moi » pour rester connecté sur cet appareil.','Choisissez votre matière et votre cycle une seule fois : ils sont verrouillés sur votre compte et ne changent que sur demande à l’équipe DONIA.','Installez l’application sur votre téléphone avec le bouton « Installer », ou scannez le code QR en bas du menu.']},
+  {ic:'📊',c:'#ff9f1c',t:'Évaluation des élèves',s:['Dans « Évaluation intelligente », importez le fichier de notes au format Excel.','Le tableau de bord, le classement, l’analyse des résultats et les appréciations intelligentes apparaissent automatiquement.','Changez de trimestre depuis la barre du haut ; chaque trimestre a ses propres données.']},
+  {ic:'🎙️',c:'#ffd23f',t:'Saisie intelligente des notes',s:['Ouvrez l’onglet de saisie des notes et chargez le fichier de la plateforme administrative.','Saisissez les notes de trois façons : photo de la feuille manuscrite, dictée vocale, ou pavé numérique rapide.','Utilisez le lecteur de vérification pour entendre les noms, les notes et les cases vides.','Lancez le contrôle puis exportez : le fichier revient identique, avec seulement les notes, pour être accepté par la plateforme administrative. Votre fichier est mémorisé.','Le rapport du conseil et le classement apparaissent quand toutes les notes sont saisies.']},
+  {ic:'🤖',c:'#2ee59d',t:'Assistant intelligent parlant',s:['Choisissez la matière, puis écrivez ou appuyez sur le micro et parlez.','Activez « Lire les réponses » pour que l’assistant parle, ou « Conversation vocale » pour dialoguer uniquement à la voix.','Demandez des fiches pédagogiques, des devoirs, des grilles d’évaluation. La validation finale reste toujours la vôtre.']},
+  {ic:'📅',c:'#00d4ff',t:'Présences et absences',s:['Ouvrez « Présences et absences » et choisissez la classe et la date.','Notez les absences et les retards ; vos données sont sauvegardées dans le cloud avec votre compte.']},
+  {ic:'📁',c:'#4d7cff',t:'Portfolio professionnel numérique',s:['Regroupez vos documents, vos fiches et vos activités dans un seul portfolio numérique.','Vous pouvez le consulter et l’imprimer quand vous voulez.']},
+  {ic:'🧪',c:'#8b5cf6',t:'Outils et laboratoires',s:['Laboratoire virtuel, outils interactifs, contes et théâtre, tableau de dessin et signature.','La correction collective corrige toute une classe avec l’IA, et la décision finale vous revient.','Le portail élève permet à vos élèves de voir leurs résultats, et le forum permet d’échanger entre collègues.']},
+  {ic:'💡',c:'#ff4d8d',t:'Conseils d’or',s:['À chaque nouvelle année scolaire, utilisez « Nouvelle année » dans les paramètres : l’ancien est archivé et le nouveau démarre propre.','Vos données sont sauvegardées dans le cloud : rien n’est perdu si vous changez d’appareil.','Partagez la plateforme avec un code QR et suivez les nouveautés avec le bouton « Nouveautés ».']}
+ ]},
+ en:{ dir:'ltr', lang:'en-US', title:'Talking User Guide', sub:'Learn the platform in minutes — read or listen', play:'Listen to the whole guide', stop:'Stop', intro:'Welcome to DONIA SMART TEACHER by DONIA LABS TECH. Here is a quick step-by-step guide.', outro:'Good luck! If you need help, contact the DONIA team on WhatsApp.', sections:[
+  {ic:'🚀',c:'#ff4d8d',t:'Getting started',s:['Sign in with your name and licence code, and tick “Remember me” to stay signed in on this device.','Choose your subject and school level once: they are locked to your account and only change on request to the DONIA team.','Install the app on your phone with the “Install” button, or scan the QR code at the bottom of the menu.']},
+  {ic:'📊',c:'#ff9f1c',t:'Student evaluation',s:['In “Smart evaluation”, import your grades file in Excel format.','The dashboard, ranking, results analysis and smart comments appear automatically.','Switch term from the top bar; each term keeps its own data.']},
+  {ic:'🎙️',c:'#ffd23f',t:'Smart grade entry',s:['Open the grade-entry tab and load the sheet you downloaded from the administration platform.','Enter marks three ways: photograph the handwritten sheet, dictate by voice, or use the quick number pad.','Use the review reader to hear names, marks and empty cells read back to you.','Run the audit, then export: the file comes back unchanged with only the marks filled in, so the administration site accepts it. Your file is remembered.','The class council report and ranking appear once every student’s marks are complete.']},
+  {ic:'🤖',c:'#2ee59d',t:'Talking smart assistant',s:['Pick the subject, then type your request or press the microphone and speak.','Turn on “Read replies” so the assistant talks, or “Voice chat” for a hands-free conversation.','Ask for lesson plans, tests, grading grids and comments. The final review is always yours.']},
+  {ic:'📅',c:'#00d4ff',t:'Attendance',s:['Open “Attendance”, then choose the class and the date.','Record absences and lateness for each student; your data is saved to the cloud with your account.']},
+  {ic:'📁',c:'#4d7cff',t:'Digital professional portfolio',s:['Gather your documents, lesson plans and activities in one digital portfolio.','You can review it and print it whenever you need.']},
+  {ic:'🧪',c:'#8b5cf6',t:'Tools and labs',s:['Virtual lab, interactive tools, stories and children’s theatre, drawing and signature board.','Group grading marks a whole class with AI, and the final decision stays with you.','The student portal lets your students see their results, and the teachers’ forum lets colleagues exchange ideas.']},
+  {ic:'💡',c:'#ff4d8d',t:'Golden tips',s:['At the start of a new school year use “New year” in Settings: the old data is archived and the new year starts clean.','Your data is saved in the cloud, so nothing is lost if you change device.','Share the platform with a QR code, and follow our updates with the “What’s new” button.']}
+ ]}
+};
+
+let gh={lang:'ar',playing:false,idx:-1};
+function ghInit(){ ghLang(localStorage.getItem('donia_guide_lang')||'ar'); }
+function ghLang(l){ ghStop(); gh.lang=l; try{ localStorage.setItem('donia_guide_lang',l); }catch(e){}
+  document.querySelectorAll('#gh-langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===l)); ghRender(); }
+function ghRender(){ const g=GUIDE[gh.lang]; const hub=document.getElementById('guide-hub'); if(!hub) return; hub.dir=g.dir;
+  document.getElementById('gh-title').textContent='📘 '+g.title; document.getElementById('gh-sub').textContent=g.sub;
+  document.getElementById('gh-play').textContent='🔊 '+g.play;
+  document.getElementById('gh-grid').innerHTML=g.sections.map((x,i)=>'<div class="gh-card" id="gh-c'+i+'" style="--c:'+x.c+'"><button class="gh-spk" onclick="ghOne('+i+')" aria-label="listen">🔊</button><h3><span class="gh-ic">'+x.ic+'</span>'+x.t+'</h3><ol>'+x.s.map(t=>'<li>'+t+'</li>').join('')+'</ol></div>').join('');
+  const note=document.getElementById('gh-note'); const has=DSpeech.hasVoice(g.lang);
+  if(!has && window.speechSynthesis){ note.style.display='block'; note.dir='rtl'; note.textContent= gh.lang==='ar'?AR_VOICE_HELP : (gh.lang==='fr'?'⚠️ لا يوجد صوت فرنسي في جهازك؛ ثبّت حزمة الكلام الفرنسية أو استعمل Edge/الهاتف.':'⚠️ لا يوجد صوت إنجليزي في جهازك؛ ثبّت حزمة الكلام أو استعمل Edge/الهاتف.'); }
+  else if(!window.speechSynthesis){ note.style.display='block'; note.textContent='⚠️ المتصفح لا يدعم القراءة الصوتية.'; } else note.style.display='none'; }
+function ghMark(i){ document.querySelectorAll('.gh-card').forEach(c=>c.classList.remove('speaking')); const c=document.getElementById('gh-c'+i); if(c){ c.classList.add('speaking'); c.scrollIntoView({behavior:'smooth',block:'center'}); } }
+function ghSectionText(g,x){ return x.t+'. '+x.s.join(' '); }
+function ghOne(i){ const g=GUIDE[gh.lang]; ghStop(); ghMark(i); const r=DSpeech.speak(ghSectionText(g,g.sections[i]),g.lang,{rate:+document.getElementById('gh-rate').value,onend:()=>document.querySelectorAll('.gh-card').forEach(c=>c.classList.remove('speaking'))}); }
+function ghToggle(){ gh.playing?ghStop():ghPlay(); }
+function ghPlay(){ const g=GUIDE[gh.lang]; gh.playing=true; gh.idx=-1; const b=document.getElementById('gh-play'); b.textContent='⏹️ '+g.stop;
+  const rate=+document.getElementById('gh-rate').value; const my=++gh.run||(gh.run=1);
+  const step=(k)=>{ if(!gh.playing||my!==gh.run) return; if(k>=g.sections.length){ DSpeech.speak(g.outro,g.lang,{rate,onend:()=>{ ghStop(); try{ doniaCelebrate(); }catch(e){} }}); return; }
+    ghMark(k); DSpeech.speak(ghSectionText(g,g.sections[k]),g.lang,{rate,onend:()=>step(k+1)}); };
+  DSpeech.speak(g.intro,g.lang,{rate,onend:()=>step(0)}); }
+function ghStop(){ gh.playing=false; gh.run=(gh.run||0)+1; DSpeech.stop(); document.querySelectorAll('.gh-card').forEach(c=>c.classList.remove('speaking')); const b=document.getElementById('gh-play'); if(b&&GUIDE[gh.lang]) b.textContent='🔊 '+GUIDE[gh.lang].play; }
+
+// ---------- المساعد: يتكلم ويسمع ----------
+const AV={read:false,conv:false,rec:null,listening:false};
+const AV_STT={ar:'ar-SA',fr:'fr-FR',en:'en-US'}, AV_TTS={ar:'ar-SA',fr:'fr-FR',en:'en-US'};
+function avLang(){ const e=document.getElementById('av-lang'); return e?e.value:'ar'; }
+function avLangChanged(){ try{ localStorage.setItem('donia_av_lang',avLang()); }catch(e){} const l=avLang(); const ci=document.getElementById('chat-input'); if(ci) ci.placeholder={ar:'اكتبي أو اضغطي 🎤',fr:'Écrivez ou appuyez 🎤',en:'Type or press 🎤'}[l];
+  if(l==='ar'&&window.speechSynthesis&&!DSpeech.hasVoice('ar-SA')) showNotif(AR_VOICE_HELP,'warn'); }
+function avReplyLangInstruction(){ const l=avLang(); return l==='fr'?'تستجيب دائماً باللغة الفرنسية الواضحة والمهنية (Réponds toujours en français).' : l==='en'?'تستجيب دائماً باللغة الإنجليزية الواضحة والمهنية (Always answer in English).' : 'تستجيب دائماً باللغة العربية الفصحى.'; }
+function avToggleRead(){ AV.read=!AV.read; document.getElementById('av-read').classList.toggle('on',AV.read); try{ localStorage.setItem('donia_av_read',AV.read?'1':'0'); }catch(e){} if(!AV.read) DSpeech.stop(); else if(avLang()==='ar'&&window.speechSynthesis&&!DSpeech.hasVoice('ar-SA')) showNotif(AR_VOICE_HELP,'warn'); }
+function avToggleConv(){ AV.conv=!AV.conv; document.getElementById('av-conv').classList.toggle('on',AV.conv); if(AV.conv){ AV.read=true; document.getElementById('av-read').classList.add('on'); avMic(); } else { avStopRec(); DSpeech.stop(); } }
+function avStopRec(){ try{ AV.rec&&AV.rec.abort(); }catch(e){} AV.listening=false; const m=document.getElementById('av-mic'); if(m) m.classList.remove('rec'); }
+function avMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return showNotif('⚠️ متصفحك لا يدعم الإدخال الصوتي — جرّب Chrome أو Edge','warn');
+  if(AV.listening){ avStopRec(); return; }
+  DSpeech.stop(); const r=new SR(); AV.rec=r; r.lang=AV_STT[avLang()]; r.interimResults=true; r.continuous=false; r.maxAlternatives=1;
+  const input=document.getElementById('chat-input'); const base=input.value?input.value+' ':''; let finalText='';
+  r.onstart=()=>{ AV.listening=true; document.getElementById('av-mic').classList.add('rec'); };
+  r.onresult=e=>{ let t=''; for(let i=e.resultIndex;i<e.results.length;i++){ t+=e.results[i][0].transcript; if(e.results[i].isFinal) finalText+=e.results[i][0].transcript; } input.value=base+(finalText||t); };
+  r.onerror=e=>{ AV.listening=false; document.getElementById('av-mic').classList.remove('rec'); if(e.error==='not-allowed') showNotif('⚠️ اسمح للمتصفح باستعمال الميكروفون','warn'); };
+  r.onend=()=>{ const was=AV.listening; AV.listening=false; document.getElementById('av-mic').classList.remove('rec'); if(!was&&!finalText) return;
+    let v=input.value.trim(); const send=/(\s|^)(أرسل|ارسل|envoie|envoyer|send)\s*$/i.test(v); if(send) v=v.replace(/(\s|^)(أرسل|ارسل|envoie|envoyer|send)\s*$/i,'').trim(); input.value=v;
+    if(v&&(AV.conv||send)) sendMessage(); else if(AV.conv&&!v) setTimeout(()=>{ if(AV.conv&&!AV.listening) avMic(); },600); };
+  try{ r.start(); }catch(e){} }
+function avDetect(t){ const a=(t.match(/[\u0600-\u06FF]/g)||[]).length; if(a>t.length*0.25) return 'ar'; return /[àâçéèêëîïôûùüœ]|\b(le|la|les|des|est|pour|une|que|vous)\b/i.test(t)?'fr':'en'; }
+function avSpeakText(t,done){ const l=avDetect(t); const r=DSpeech.speak(t,AV_TTS[l],{rate:1,onend:done}); if(!r.voice&&l==='ar'&&!avSpeakText._w){ avSpeakText._w=1; showNotif(AR_VOICE_HELP,'warn'); } }
+function avSpeakMsg(btn){ const el=btn.closest('.msg'); const clone=el.cloneNode(true); clone.querySelectorAll('.av-spk').forEach(x=>x.remove()); DSpeech.stop(); avSpeakText(clone.innerText,()=>{}); }
+function avInitObserver(){ const box=document.getElementById('chat-msgs'); if(!box) return; box.querySelectorAll('.msg-ai').forEach(m=>m.dataset.av='1'); let t=null;
+  const scan=()=>{ box.querySelectorAll('.msg-ai:not(.streaming):not([data-av])').forEach(m=>{ const txt=(m.innerText||'').trim(); if(!txt) return; m.dataset.av='1'; const b=document.createElement('button'); b.className='av-spk'; b.title='استمع'; b.textContent='🔊'; b.onclick=function(){ avSpeakMsg(this); }; m.appendChild(b);
+      if(txt.indexOf('❌')===0) return; if(AV.read){ const c=m.cloneNode(true); c.querySelectorAll('.av-spk').forEach(x=>x.remove()); avSpeakText(c.innerText,()=>{ if(AV.conv) setTimeout(()=>{ if(AV.conv&&!AV.listening) avMic(); },500); }); } }); };
+  new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(scan,350); }).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); }
+
+// ---------- تأثيرات سحرية ----------
+let FX_ON=true;
+function fxApply(){ document.body.classList.toggle('fx',FX_ON); const b=document.getElementById('fx-btn'); if(b) b.style.opacity=FX_ON?'1':'.5'; }
+function toggleFx(){ FX_ON=!FX_ON; try{ localStorage.setItem('donia_fx',FX_ON?'1':'0'); }catch(e){} fxApply(); showNotif(FX_ON?'✨ التأثيرات السحرية مفعّلة':'التأثيرات متوقفة (أداء أخف)'); }
+function doniaCelebrate(){ if(!FX_ON) return; let c=document.getElementById('fx-confetti'); if(!c){ c=document.createElement('canvas'); c.id='fx-confetti'; document.body.appendChild(c); }
+  c.width=innerWidth; c.height=innerHeight; const x=c.getContext('2d'); const cols=['#ff4d8d','#ff9f1c','#ffd23f','#2ee59d','#00b4ff','#8b5cf6']; const P=[]; for(let i=0;i<110;i++) P.push({x:innerWidth/2,y:innerHeight*0.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+3,c:cols[i%6],a:Math.random()*6,va:(Math.random()-.5)*.4});
+  let f=0; (function loop(){ x.clearRect(0,0,c.width,c.height); P.forEach(p=>{ p.vy+=.35; p.x+=p.vx; p.y+=p.vy; p.a+=p.va; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r,-p.r/2,p.r*2,p.r); x.restore(); }); if(++f<130) requestAnimationFrame(loop); else c.remove(); })(); }
+function fxSparkles(){ if(!window.matchMedia||!matchMedia('(pointer:fine)').matches) return; let last=0; const em=['✨','⭐','💫','🌟'];
+  document.addEventListener('pointermove',e=>{ if(!FX_ON) return; const n=Date.now(); if(n-last<90) return; last=n; const s=document.createElement('span'); s.className='fx-spark'; s.textContent=em[Math.random()*4|0]; s.style.left=e.clientX+'px'; s.style.top=e.clientY+'px'; s.style.setProperty('--dx',(Math.random()*40-20)+'px'); s.style.setProperty('--dy',(Math.random()*40+10)+'px'); document.body.appendChild(s); setTimeout(()=>s.remove(),900); }); }
+document.addEventListener('DOMContentLoaded',()=>{
+  try{ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches; const sv=localStorage.getItem('donia_fx'); FX_ON= sv===null ? !reduce : sv==='1'; }catch(e){}
+  fxApply(); fxSparkles(); ghInit(); avInitObserver();
+  try{ const l=localStorage.getItem('donia_av_lang'); if(l&&document.getElementById('av-lang')){ document.getElementById('av-lang').value=l; avLangChanged(); } if(localStorage.getItem('donia_av_read')==='1'){ AV.read=true; document.getElementById('av-read').classList.add('on'); } }catch(e){}
+});
+</script>
 </body>
 </html>
