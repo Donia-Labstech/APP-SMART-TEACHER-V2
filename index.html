@@ -6445,5 +6445,129 @@ body.fx::before{background:radial-gradient(40% 36% at 14% 16%,rgba(34,197,94,.20
 .gh-card h3{font-size:1.08rem}
 @media(max-width:700px){html{font-size:16px}.card{padding:18px}.stat-value{font-size:2rem}.nav-item{font-size:1.02rem}}
 </style>
+<!-- ===== DONIA · أزرار إظهار/إخفاء القائمة v1 (طبقة إضافية — يمكن حذفها كاملة للرجوع) ===== -->
+<style id="menu-toggle-v1">
+.menu-toggle{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;min-width:44px;padding:0!important;border-radius:12px!important;background:var(--card2)!important;border:1px solid var(--border2)!important;color:var(--text)!important;cursor:pointer;line-height:1;transition:background .2s,border-color .2s,box-shadow .2s,transform .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.menu-toggle:hover{border-color:var(--blue)!important;box-shadow:0 0 0 3px var(--blue-dim)}
+.menu-toggle:active,.sb-close:active{transform:scale(.93)}
+.menu-toggle:focus-visible,.sb-close:focus-visible{outline:none;border-color:var(--orange)!important;box-shadow:0 0 0 3px var(--orange-glow)}
+.mt-ico{position:relative;display:block;width:20px;height:14px;pointer-events:none}
+.mt-ico i{position:absolute;right:0;height:2.4px;border-radius:3px;background:currentColor;transition:top .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1),width .28s,opacity .2s}
+.mt-ico i:nth-child(1){top:0;width:20px}
+.mt-ico i:nth-child(2){top:5.8px;width:12px;background:var(--orange)}
+.mt-ico i:nth-child(3){top:11.6px;width:20px}
+body.sb-collapsed .mt-ico i:nth-child(2){width:20px}
+.sb-close{display:none;align-items:center;justify-content:center;flex:0 0 auto;width:40px;height:40px;margin-inline-start:auto;padding:0;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);cursor:pointer;transition:border-color .2s,color .2s,transform .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.sb-close:hover{border-color:var(--orange);color:var(--orange)}
+.sb-close svg{width:18px;height:18px;display:block}
+.sidebar-overlay{background:rgba(3,8,5,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:999}
+.sidebar-overlay.show{animation:sbFade .25s ease}
+@keyframes sbFade{from{opacity:0}to{opacity:1}}
+@media (max-width:900px){
+  .sidebar{width:min(300px,86vw);transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s linear .3s;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .sidebar.open{visibility:visible;transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s}
+  .sidebar-brand{padding:16px 16px 14px}
+  .sb-close{display:inline-flex}
+  .nav-item{min-height:46px}
+  .menu-toggle[aria-expanded="true"] .mt-ico i:nth-child(1){top:5.8px;transform:rotate(45deg)}
+  .menu-toggle[aria-expanded="true"] .mt-ico i:nth-child(2){opacity:0;width:0}
+  .menu-toggle[aria-expanded="true"] .mt-ico i:nth-child(3){top:5.8px;transform:rotate(-45deg)}
+  body.sb-lock{overflow:hidden}
+}
+@media (min-width:901px){
+  .sidebar{transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s}
+  .main{transition:margin-right .3s cubic-bezier(.4,0,.2,1)}
+  body.sb-collapsed .sidebar{transform:translateX(100%);visibility:hidden;transition:transform .3s cubic-bezier(.4,0,.2,1),visibility 0s linear .3s}
+  body.sb-collapsed .main{margin-right:0}
+}
+body.sb-noanim .sidebar,body.sb-noanim .main{transition:none!important}
+@media (prefers-reduced-motion:reduce){.sidebar,.main,.menu-toggle,.mt-ico i,.sb-close{transition:none!important}.sidebar-overlay.show{animation:none}}
+</style>
+<script id="menu-toggle-v1-js">
+(function(){
+  var MQ = window.matchMedia('(max-width: 900px)');
+  var KEY = 'donia_sb_collapsed';
+  function sb(){ return document.querySelector('.sidebar'); }
+  function ov(){ return document.getElementById('sidebar-overlay'); }
+  function tb(){ return document.querySelector('.menu-toggle'); }
+  function isOpen(){
+    var s = sb(); if (!s) return false;
+    return MQ.matches ? s.classList.contains('open') : !document.body.classList.contains('sb-collapsed');
+  }
+  function sync(){
+    var b = tb(), open = isOpen();
+    if (b) {
+      var label = MQ.matches ? (open ? 'إغلاق القائمة' : 'فتح القائمة') : (open ? 'إخفاء القائمة' : 'إظهار القائمة');
+      if (b.getAttribute('aria-expanded') !== (open ? 'true' : 'false')) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (b.getAttribute('aria-label') !== label) { b.setAttribute('aria-label', label); b.title = label; }
+    }
+    document.body.classList.toggle('sb-lock', MQ.matches && open);
+  }
+  function setMobile(open, focusBack){
+    var s = sb(), o = ov(); if (!s) return;
+    s.classList.toggle('open', open);
+    if (o) o.classList.toggle('show', open);
+    sync();
+    if (open) { var c = s.querySelector('.sb-close'); if (c) try { c.focus({preventScroll:true}); } catch(e){} }
+    else if (focusBack) { var b = tb(); if (b) try { b.focus({preventScroll:true}); } catch(e){} }
+  }
+  function setDesktop(collapsed){
+    document.body.classList.toggle('sb-collapsed', collapsed);
+    try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch(e){}
+    sync();
+  }
+  // نفس اسم الدالة الأصلية: كل الأزرار القديمة (onclick="toggleSidebar()") تبقى تعمل
+  window.toggleSidebar = function(){
+    var s = sb(); if (!s) return;
+    if (MQ.matches) setMobile(!s.classList.contains('open'), true);
+    else setDesktop(!document.body.classList.contains('sb-collapsed'));
+  };
+  function init(){
+    var s = sb(), b = tb(); if (!s) return;
+    if (!s.id) s.id = 'app-sidebar';
+    s.setAttribute('aria-label', 'القائمة الرئيسية');
+    if (b) {
+      b.type = 'button';
+      b.setAttribute('aria-controls', s.id);
+      b.innerHTML = '<span class="mt-ico" aria-hidden="true"><i></i><i></i><i></i></span>';
+    }
+    var brand = s.querySelector('.sidebar-brand');
+    if (brand && !brand.querySelector('.sb-close')) {
+      var c = document.createElement('button');
+      c.type = 'button'; c.className = 'sb-close';
+      c.setAttribute('aria-label', 'إغلاق القائمة'); c.title = 'إغلاق القائمة';
+      c.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      c.addEventListener('click', function(){ setMobile(false, true); });
+      brand.appendChild(c);
+    }
+    // استرجاع حالة الإخفاء على الحاسوب بدون حركة عند الفتح
+    var saved = null; try { saved = localStorage.getItem(KEY); } catch(e){}
+    if (saved === '1') {
+      document.body.classList.add('sb-noanim', 'sb-collapsed');
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ document.body.classList.remove('sb-noanim'); }); });
+    }
+    // الدوال القديمة (showPage وغيرها) تغلق القائمة مباشرة: نتابعها لتحديث الزر
+    new MutationObserver(sync).observe(s, { attributes:true, attributeFilter:['class'] });
+    // سحب القائمة نحو اليمين لإغلاقها على الهاتف
+    var x0 = null, y0 = 0;
+    s.addEventListener('touchstart', function(e){ if (!MQ.matches || !s.classList.contains('open')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+    s.addEventListener('touchend', function(e){
+      if (x0 === null) return;
+      var t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
+      if (dx > 70 && dy < 60) setMobile(false, false);
+    }, {passive:true});
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && MQ.matches && s.classList.contains('open')) setMobile(false, true);
+    });
+    var onMQ = function(){
+      if (!MQ.matches) { s.classList.remove('open'); var o = ov(); if (o) o.classList.remove('show'); }
+      sync();
+    };
+    if (MQ.addEventListener) MQ.addEventListener('change', onMQ); else if (MQ.addListener) MQ.addListener(onMQ);
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </body>
 </html>
