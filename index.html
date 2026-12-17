@@ -7097,5 +7097,647 @@ body.uip-laser-on.uip-laser-hide #uip-laser-dot{display:none}
 })();
 </script>
 <!-- ===== /DONIA · المظهر والأدوات v1 ===== -->
+<!-- ===== DONIA · جهاز العرض واستوديو العرض v1 (طبقة إضافية — يمكن حذفها كاملة للرجوع) ===== -->
+<style id="studio-v1">
+#uip-dock.dst-on{display:flex}
+.dst-dock-btn{position:relative}
+#dst-fab{position:fixed;left:16px;bottom:16px;z-index:9990;display:none;gap:8px;padding:8px;border-radius:999px;background:var(--card);border:1px solid var(--border2)}
+#dst-fab.on{display:flex}
+#dst-fab button{width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:1.3rem;cursor:pointer}
+body:not(:has(#app.active)) #dst-fab,body:has(.sidebar.open) #dst-fab{display:none!important}
+
+/* ---------- نافذة جهاز العرض (لوحة التحكم) ---------- */
+#dst-proj{position:fixed;inset:0;z-index:10040;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,6,14,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#dst-proj.open{display:flex}
+#dst-proj .dp-box{width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--border2);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.45);direction:rtl}
+.dp-head{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:1}
+.dp-head h3{margin:0;font-size:1.15rem;flex:1}
+.dst-x{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:1.1rem;cursor:pointer}
+.dp-body{padding:16px 18px;display:grid;gap:14px}
+.dp-status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--border)}
+.dp-status b{font-weight:800}
+.dp-dot{width:10px;height:10px;border-radius:50%;background:var(--text3);flex:0 0 auto}
+.dp-dot.ok{background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+.dp-dot.live{background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.2);animation:dstPulse 1.4s infinite}
+@keyframes dstPulse{50%{opacity:.45}}
+.dp-row{display:flex;gap:8px;flex-wrap:wrap}
+.dst-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border-radius:12px;border:1px solid var(--border2);background:var(--card2);color:var(--text);font:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dst-btn:hover{border-color:var(--blue)}
+.dst-btn.pri{background:linear-gradient(135deg,var(--blue),color-mix(in srgb,var(--blue) 60%,#000));border-color:transparent;color:#fff}
+.dst-btn.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);border-color:transparent;color:#111827}
+.dst-btn.red{background:#dc2626;border-color:transparent;color:#fff}
+.dst-btn[disabled]{opacity:.45;cursor:not-allowed}
+.dp-sub{font-weight:800;color:var(--text2);font-size:.92rem;margin-top:2px}
+.dp-srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dp-src{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;border-radius:16px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:inherit;cursor:pointer;text-align:center;transition:transform .12s,border-color .2s}
+.dp-src:hover{transform:translateY(-2px);border-color:var(--blue)}
+.dp-src[aria-pressed="true"]{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim,rgba(251,191,36,.15))}
+.dp-src .i{font-size:1.7rem;line-height:1}
+.dp-src .t{font-weight:800;font-size:.95rem}
+.dp-src .d{font-size:.78rem;color:var(--text3);line-height:1.4}
+.dp-src[disabled]{opacity:.4;cursor:not-allowed;transform:none}
+.dp-prev{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center}
+.dp-prev video,.dp-prev .dp-empty{width:200px;aspect-ratio:16/9;border-radius:12px;background:#000;border:1px solid var(--border);object-fit:contain}
+.dp-prev .dp-empty{display:flex;align-items:center;justify-content:center;color:#64748b;font-size:.8rem}
+.dp-help{border:1px solid var(--border);border-radius:14px;padding:0 14px;background:transparent}
+.dp-help summary{cursor:pointer;padding:12px 0;font-weight:800}
+.dp-help ol,.dp-help ul{margin:0 0 12px;padding-inline-start:20px;line-height:1.8;color:var(--text2);font-size:.9rem}
+.dp-note{font-size:.82rem;color:var(--text3);line-height:1.6}
+@media (max-width:600px){.dp-prev{grid-template-columns:1fr}.dp-prev video,.dp-prev .dp-empty{width:100%}}
+
+/* ---------- شارة «يعرض الآن / يسجّل» ---------- */
+#dst-pill{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:10030;display:none;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:999px;background:rgba(15,23,42,.92);color:#fff;font-size:.85rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);direction:rtl}
+#dst-pill.on{display:flex}
+@media (max-width:700px){#dst-pill{bottom:calc(84px + env(safe-area-inset-bottom))}}
+#dst-pill button{border:0;border-radius:999px;padding:5px 10px;font:inherit;font-weight:700;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+#dst-pill .rec{width:9px;height:9px;border-radius:50%;background:#ef4444;animation:dstPulse 1.2s infinite}
+
+/* ---------- الاستوديو ---------- */
+#dst-studio{position:fixed;inset:0;z-index:10045;display:none;flex-direction:column;background:#060a14;color:#e5ecff;direction:rtl;font-family:var(--font-body,inherit)}
+#dst-studio.open{display:flex}
+.ds-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:#0b1222;border-bottom:1px solid #1e2c4a}
+.ds-bar h3{margin:0;font-size:1.05rem;flex:1;white-space:nowrap}
+.ds-time{font-variant-numeric:tabular-nums;font-weight:800;padding:6px 10px;border-radius:10px;background:#111a2e;color:#94a3b8;min-width:74px;text-align:center}
+.ds-time.live{color:#fff;background:#dc2626}
+.ds-main{flex:1;display:grid;grid-template-columns:1fr 330px;min-height:0}
+.ds-stagewrap{display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;background:radial-gradient(circle at 50% 40%,#0f1a33,#050810)}
+.ds-stagewrap canvas{max-width:100%;max-height:100%;aspect-ratio:16/9;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000;touch-action:none;cursor:grab}
+.ds-side{overflow-y:auto;overflow-x:hidden;padding:14px;border-right:1px solid #1e2c4a;background:#0b1222;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-content:start;min-width:0}
+.ds-side>*{min-width:0}
+.ds-sec{display:grid;gap:8px;padding:12px;border-radius:14px;background:#0f1830;border:1px solid #1e2c4a}
+.ds-sec h4{margin:0;font-size:.92rem;color:#fbbf24}
+.ds-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ds-chip{padding:8px 10px;border-radius:10px;border:1px solid #2b3d63;background:#142039;color:#e5ecff;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}
+.ds-chip[aria-pressed="true"]{background:#fbbf24;color:#111827;border-color:#fbbf24}
+.ds-chip[disabled]{opacity:.4;cursor:not-allowed}
+.ds-line{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.ds-line input[type=range]{flex:1;min-width:0;width:100%;accent-color:#fbbf24}
+.ds-line input[type=text]{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid #2b3d63;background:#0b1222;color:#fff;font:inherit}
+.ds-meter{flex:1;height:8px;border-radius:99px;background:#142039;overflow:hidden}
+.ds-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#fbbf24,#ef4444);transition:width .08s}
+.ds-msg{font-size:.82rem;color:#94a3b8;line-height:1.6}
+.ds-msg.err{color:#fca5a5}
+.ds-saved{display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);font-size:.88rem}
+.ds-saved.on{display:flex}
+.ds-saved a{color:#86efac;font-weight:800}
+@media (max-width:860px){.ds-main{grid-template-columns:1fr;grid-template-rows:auto 1fr}.ds-stagewrap{padding:10px}.ds-side{border-right:0;border-top:1px solid #1e2c4a}}
+</style>
+<script id="studio-v1-js">
+(function(){
+  'use strict';
+  if (window.__doniaStudioV1) return; window.__doniaStudioV1 = true;
+  var LS_ON = 'donia_fx_studio';
+  function get(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+  function set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function $(s, r){ return (r || document).querySelector(s); }
+  function el(tag, attrs, html){ var e = document.createElement(tag); if (attrs) for (var k in attrs) e.setAttribute(k, attrs[k]); if (html != null) e.innerHTML = html; return e; }
+  function toast(msg){ try { if (typeof window.showToast === 'function') return window.showToast(msg); } catch(e){} console.log(msg); }
+
+  var MD = navigator.mediaDevices || {};
+  var CAN = {
+    display: !!MD.getDisplayMedia,
+    camera: !!MD.getUserMedia,
+    detect: 'getScreenDetails' in window,
+    crop: typeof window.CropTarget !== 'undefined',
+    rec: typeof window.MediaRecorder !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream
+  };
+  var BROWSER_NOTE =
+    '<ul><li><b>Chrome أو Edge على الحاسوب:</b> كل شيء يعمل، ومنه التعرف التلقائي على جهاز العرض وعرض المحتوى بدون القائمة.</li>' +
+    '<li><b>Firefox أو Safari على الحاسوب:</b> العرض والاستوديو والتسجيل تعمل، لكن تسحب نافذة العرض إلى جهاز العرض بنفسك، ويُعرض التطبيق كاملاً.</li>' +
+    '<li><b>الهاتف واللوحة:</b> المتصفحات لا تسمح بمشاركة الشاشة، فيعمل تسجيل الكاميرا والسبورة فقط.</li></ul>';
+
+  // ---------- مؤقت لا يتوقف في الخلفية ----------
+  var tickers = [];
+  var worker = null;
+  function startTicker(){
+    if (worker || !tickers.length) return;
+    try {
+      var src = 'var t=null;onmessage=function(e){if(e.data==="go"){if(!t)t=setInterval(function(){postMessage(1)},33)}else{clearInterval(t);t=null}}';
+      worker = new Worker(URL.createObjectURL(new Blob([src], { type:'text/javascript' })));
+      worker.onmessage = function(){ tickers.forEach(function(f){ try { f(); } catch(e){} }); };
+      worker.postMessage('go');
+    } catch(e) {
+      worker = { iv: setInterval(function(){ tickers.forEach(function(f){ try { f(); } catch(e){} }); }, 33), postMessage:function(){}, terminate:function(){ clearInterval(this.iv); } };
+    }
+  }
+  function addTicker(f){ if (tickers.indexOf(f) < 0) tickers.push(f); startTicker(); }
+  function removeTicker(f){ tickers = tickers.filter(function(x){ return x !== f; }); if (!tickers.length && worker) { worker.postMessage('stop'); worker.terminate(); worker = null; } }
+  function stopStream(s){ if (s) s.getTracks().forEach(function(t){ try { t.stop(); } catch(e){} }); }
+
+  // ---------- مرآة السبورة ----------
+  var wbMirror = null, wbMirrorCtx = null;
+  function drawWbMirror(){
+    var st = $('#uip-wb .wb-stage'); if (!st) return;
+    var cvs = st.querySelectorAll('canvas'); if (!cvs.length) return;
+    var w = cvs[0].width || 1280, h = cvs[0].height || 720;
+    if (wbMirror.width !== w || wbMirror.height !== h) { wbMirror.width = w; wbMirror.height = h; }
+    var c = wbMirrorCtx, chalk = st.classList.contains('bg-chalk');
+    c.fillStyle = chalk ? '#173d2b' : '#ffffff'; c.fillRect(0, 0, w, h);
+    var d = window.devicePixelRatio || 1;
+    if (st.classList.contains('bg-grid') || st.classList.contains('bg-lines')) {
+      var grid = st.classList.contains('bg-grid'), step = (grid ? 28 : 36) * d;
+      c.strokeStyle = grid ? '#e5e7eb' : '#c7d2fe'; c.lineWidth = d;
+      for (var y = step; y < h; y += step) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      if (grid) for (var x = step; x < w; x += step) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+    }
+    for (var i = 0; i < cvs.length; i++) c.drawImage(cvs[i], 0, 0);
+  }
+  function whiteboardStream(){
+    if (typeof window.doniaOpenWhiteboard === 'function' && !$('#uip-wb.open')) window.doniaOpenWhiteboard();
+    if (!wbMirror) { wbMirror = document.createElement('canvas'); wbMirror.width = 1280; wbMirror.height = 720; wbMirrorCtx = wbMirror.getContext('2d'); }
+    addTicker(drawWbMirror); drawWbMirror();
+    return wbMirror.captureStream(30);
+  }
+
+  // ---------- التقاط الشاشة ----------
+  async function captureApp(contentOnly){
+    var s = await MD.getDisplayMedia({ video:{ frameRate:30, displaySurface:'browser' }, audio:false, preferCurrentTab:true, selfBrowserSurface:'include', surfaceSwitching:'include' });
+    if (contentOnly && CAN.crop) {
+      var target = $('#app .content') || $('.main') || document.body;
+      try { var ct = await window.CropTarget.fromElement(target); await s.getVideoTracks()[0].cropTo(ct); } catch(e) {}
+    }
+    return s;
+  }
+  async function captureOther(withAudio){
+    return MD.getDisplayMedia({ video:{ frameRate:30 }, audio:!!withAudio, selfBrowserSurface:'exclude', surfaceSwitching:'include', systemAudio:'include' });
+  }
+
+  // =====================================================
+  // جهاز العرض
+  // =====================================================
+  var P = { win:null, screen:null, screens:null, src:'idle', stream:null, owned:false };
+  var proj, pill;
+
+  var PROJ_HTML = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>DONIA · شاشة العرض</title><style>' +
+    'html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:#fff;cursor:none}' +
+    'body.mv{cursor:default}' +
+    'video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none}' +
+    '.idle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 35%,#13244a,#050914 70%)}' +
+    '.logo{width:150px;height:150px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:84px;font-weight:900;color:#fbbf24;background:radial-gradient(circle,#1d3a7a,#0a1430);box-shadow:0 0 0 4px rgba(251,191,36,.6),0 0 80px rgba(79,140,255,.5)}' +
+    '.name{font-size:clamp(28px,5vw,64px);font-weight:900;letter-spacing:.5px}.name b{color:#4f8cff}.name i{font-style:normal;color:#fbbf24}' +
+    '.sub{font-size:clamp(16px,2vw,26px);color:#b6c3df}.clock{font-size:clamp(20px,3vw,40px);color:#fbbf24;font-weight:800;font-variant-numeric:tabular-nums}' +
+    '.black{position:fixed;inset:0;background:#000;display:none}' +
+    '.fs{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:14px 26px;border-radius:999px;border:0;background:#fbbf24;color:#111827;font:inherit;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s}' +
+    'body.full .fs{opacity:0;pointer-events:none}body.full.mv .fs{opacity:.85;pointer-events:auto}' +
+    '</style></head><body><div class="idle"><div class="logo">D</div><div class="name"><b>DONIA</b> SMART <i>TEACHER</i></div><div class="sub">منصة المعلم الذكي</div><div class="clock"></div></div>' +
+    '<video autoplay muted playsinline></video><div class="black"></div><button class="fs" type="button">⛶ اضغط هنا لملء الشاشة</button></body></html>';
+
+  function setupProjWindow(w){
+    var d = w.document;
+    d.open(); d.write(PROJ_HTML); d.close();
+    var b = d.body, t = null;
+    var clock = d.querySelector('.clock');
+    var tick = function(){ try { clock.textContent = new Date().toLocaleTimeString('ar-DZ', { hour:'2-digit', minute:'2-digit' }); } catch(e){} };
+    tick(); w.setInterval(tick, 10000);
+    var fs = function(){
+      if (d.fullscreenElement) { d.exitFullscreen(); return; }
+      var r = d.documentElement; (r.requestFullscreen ? r.requestFullscreen() : r.webkitRequestFullscreen && r.webkitRequestFullscreen());
+    };
+    d.querySelector('.fs').addEventListener('click', fs);
+    d.addEventListener('dblclick', fs);
+    d.addEventListener('keydown', function(e){ if (e.key === 'f' || e.key === 'F') fs(); });
+    d.addEventListener('fullscreenchange', function(){ b.classList.toggle('full', !!d.fullscreenElement); });
+    d.addEventListener('mousemove', function(){ b.classList.add('mv'); clearTimeout(t); t = setTimeout(function(){ b.classList.remove('mv'); }, 2500); });
+    return w;
+  }
+  function projAlive(){ return P.win && !P.win.closed; }
+  function showOnProj(){
+    if (!projAlive()) return;
+    var d = P.win.document, v = d.querySelector('video'), idle = d.querySelector('.idle'), black = d.querySelector('.black');
+    if (!v) return;
+    black.style.display = P.src === 'black' ? 'block' : 'none';
+    if (P.stream && P.src !== 'idle' && P.src !== 'black') {
+      try { v.srcObject = P.stream; } catch(e) {}
+      v.style.display = 'block'; idle.style.display = 'none';
+      var pp = v.play && v.play(); if (pp && pp.catch) pp.catch(function(){});
+    } else { try { v.srcObject = null; } catch(e){} v.style.display = 'none'; idle.style.display = 'flex'; }
+  }
+  async function detectScreens(silent){
+    if (!CAN.detect) return null;
+    try {
+      var sd = await window.getScreenDetails();
+      P.screens = sd;
+      P.screen = sd.screens.filter(function(s){ return s !== sd.currentScreen; })[0] || null;
+      if (!sd.__dst) { sd.__dst = 1; sd.addEventListener('screenschange', function(){ P.screen = sd.screens.filter(function(s){ return s !== sd.currentScreen; })[0] || null; renderProjStatus(); }); }
+    } catch(e) { if (!silent) toast('لم يسمح المتصفح بالتعرف على الشاشات'); }
+    renderProjStatus();
+    return P.screen;
+  }
+  function openProjWindow(){
+    if (projAlive()) { try { P.win.focus(); } catch(e){} return P.win; }
+    var f = 'popup=yes,width=1024,height=640';
+    var s = P.screen;
+    if (s) f = 'popup=yes,left=' + s.availLeft + ',top=' + s.availTop + ',width=' + s.availWidth + ',height=' + s.availHeight;
+    var w = window.open('', 'donia-projector', f);
+    if (!w) { toast('المتصفح منع فتح نافذة العرض. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة'); return null; }
+    setupProjWindow(w);
+    P.win = w;
+    var watch = setInterval(function(){ if (!projAlive()) { clearInterval(watch); P.win = null; releaseProjStream(); P.src = 'idle'; renderProjStatus(); updatePill(); } }, 1000);
+    window.addEventListener('beforeunload', function(){ try { w.close(); } catch(e){} });
+    showOnProj(); renderProjStatus(); updatePill();
+    return w;
+  }
+  function releaseProjStream(){
+    if (P.owned) stopStream(P.stream);
+    if (P.src === 'whiteboard') removeTicker(drawWbMirror);
+    P.stream = null; P.owned = false;
+  }
+  async function pickSource(src){
+    var w = openProjWindow(); if (!w) return;
+    var stream = null, owned = true;
+    try {
+      if (src === 'app' || src === 'content') stream = await captureApp(src === 'content');
+      else if (src === 'other') stream = await captureOther(false);
+      else if (src === 'camera') stream = await MD.getUserMedia({ video:{ width:{ ideal:1280 }, height:{ ideal:720 } }, audio:false });
+      else if (src === 'whiteboard') stream = whiteboardStream();
+      else if (src === 'studio') { openStudio(); stream = S.out; owned = false; if (!stream) { toast('شغّل الاستوديو أولاً'); return; } }
+    } catch(e) {
+      if (e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') toast('تعذّر تشغيل هذا المصدر: ' + (e.message || e.name));
+      return;
+    }
+    releaseProjStream();
+    if (src === 'whiteboard') addTicker(drawWbMirror);
+    P.src = src; P.stream = stream; P.owned = owned && !!stream;
+    if (stream) stream.getVideoTracks().forEach(function(t){ t.addEventListener('ended', function(){ if (P.stream === stream) { P.stream = null; P.owned = false; P.src = 'idle'; showOnProj(); renderProjStatus(); updatePill(); } }); });
+    showOnProj(); renderProjStatus(); updatePill();
+    if (src !== 'idle' && src !== 'black' && src !== 'studio') closeProj();
+  }
+  function stopProjector(){ releaseProjStream(); P.src = 'idle'; if (projAlive()) { try { P.win.close(); } catch(e){} } P.win = null; renderProjStatus(); updatePill(); }
+
+  var SRCS = [
+    ['app', '🧩', 'التطبيق كاملاً', 'يظهر على جهاز العرض كل ما تراه في التطبيق', CAN.display],
+    ['content', '📄', 'المحتوى فقط', 'بدون القائمة والشريط العلوي (Chrome و Edge)', CAN.display],
+    ['whiteboard', '🖊️', 'السبورة التفاعلية', 'تكتب على حاسوبك ويراها التلاميذ مباشرة', true],
+    ['studio', '🎬', 'الاستوديو', 'الشاشة مع صورتك بالكاميرا في الزاوية', true],
+    ['camera', '📷', 'الكاميرا', 'لعرض كتاب أو تجربة أمام الكاميرا', CAN.camera],
+    ['other', '🪟', 'نافذة أخرى', 'عرض تقديمي أو فيديو أو أي برنامج آخر', CAN.display],
+    ['idle', '🏷️', 'شاشة الترحيب', 'شعار التطبيق والساعة', true],
+    ['black', '⬛', 'شاشة سوداء', 'لإيقاف العرض مؤقتاً', true]
+  ];
+  function buildProj(){
+    proj = el('div', { id:'dst-proj', role:'dialog', 'aria-label':'جهاز العرض', 'aria-modal':'true' });
+    proj.innerHTML = '<div class="dp-box">' +
+      '<div class="dp-head"><h3>📽️ جهاز العرض</h3><button type="button" class="dst-x" data-x aria-label="إغلاق">✕</button></div>' +
+      '<div class="dp-body">' +
+        '<div class="dp-status"><span class="dp-dot"></span><span class="dp-st"></span></div>' +
+        '<div class="dp-row">' +
+          (CAN.detect ? '<button type="button" class="dst-btn" data-detect>🔍 البحث عن جهاز العرض</button>' : '') +
+          '<button type="button" class="dst-btn pri" data-open>📺 فتح شاشة العرض</button>' +
+          '<button type="button" class="dst-btn red" data-stop hidden>⏹ إيقاف العرض</button>' +
+        '</div>' +
+        '<div class="dp-sub">ماذا تريد أن تعرض؟</div>' +
+        '<div class="dp-srcs">' + SRCS.map(function(s){
+          return '<button type="button" class="dp-src" data-src="' + s[0] + '" aria-pressed="false"' + (s[4] ? '' : ' disabled') + '><span class="i">' + s[1] + '</span><span class="t">' + s[2] + '</span><span class="d">' + s[3] + '</span></button>';
+        }).join('') + '</div>' +
+        '<div class="dp-prev"><video muted playsinline autoplay></video><div class="dp-note">هذه معاينة صغيرة لما يظهر الآن على جهاز العرض. يمكنك الاستمرار في العمل على حاسوبك بشكل عادي.</div></div>' +
+        '<details class="dp-help"><summary>🔌 كيف أوصل جهاز العرض؟</summary><ol>' +
+          '<li>صِل جهاز العرض بالحاسوب بكابل HDMI أو لاسلكياً.</li>' +
+          '<li>على Windows اضغط <b>Windows + P</b> واختر <b>تمديد</b> (Extend). على Mac افتح إعدادات الشاشات وألغِ <b>المطابقة</b>.</li>' +
+          '<li>اضغط «البحث عن جهاز العرض» ثم «فتح شاشة العرض»، واختر ما تعرضه.</li>' +
+          '<li>اضغط الزر الأصفر في شاشة العرض لملء الشاشة. إذا فُتحت على حاسوبك، اسحبها إلى جهاز العرض أولاً.</li>' +
+        '</ol><div class="dp-note">إذا اخترت «تكرار» بدل «تمديد»، يرى التلاميذ شاشتك كما هي دون حاجة لهذه الأداة.</div></details>' +
+        '<details class="dp-help"><summary>🌐 ما الذي يعمل في متصفحك؟</summary>' + BROWSER_NOTE + '</details>' +
+      '</div></div>';
+    document.body.appendChild(proj);
+    proj.addEventListener('click', function(e){ if (e.target === proj || e.target.closest('[data-x]')) closeProj(); });
+    var det = $('[data-detect]', proj); if (det) det.addEventListener('click', function(){ detectScreens(false); });
+    $('[data-open]', proj).addEventListener('click', openProjWindow);
+    $('[data-stop]', proj).addEventListener('click', stopProjector);
+    proj.querySelectorAll('[data-src]').forEach(function(b){ b.addEventListener('click', function(){ pickSource(b.dataset.src); }); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && proj.classList.contains('open')) closeProj(); });
+  }
+  function renderProjStatus(){
+    if (!proj) return;
+    var dot = $('.dp-dot', proj), st = $('.dp-st', proj), txt, cls = '';
+    var name = P.screen ? (P.screen.label || 'شاشة ثانية') : '';
+    var srcName = (SRCS.filter(function(s){ return s[0] === P.src; })[0] || [0, '', 'شاشة الترحيب'])[2];
+    if (projAlive()) { cls = 'live'; txt = '<b>يعرض الآن:</b> ' + srcName + (name ? ' · على ' + name : ''); }
+    else if (P.screen) { cls = 'ok'; txt = '<b>تم التعرف على جهاز العرض:</b> ' + name; }
+    else if (window.screen && window.screen.isExtended) { cls = 'ok'; txt = '<b>توجد شاشة ثانية موصولة.</b> اضغط «البحث عن جهاز العرض» لتفتح شاشة العرض عليها مباشرة'; }
+    else txt = CAN.detect ? 'لا توجد شاشة ثانية بعد. صِل جهاز العرض ثم اضغط «البحث عن جهاز العرض»' : 'افتح شاشة العرض ثم اسحبها إلى جهاز العرض';
+    dot.className = 'dp-dot ' + cls; st.innerHTML = txt;
+    $('[data-stop]', proj).hidden = !projAlive();
+    proj.querySelectorAll('[data-src]').forEach(function(b){ b.setAttribute('aria-pressed', projAlive() && b.dataset.src === P.src ? 'true' : 'false'); });
+    var pv = $('.dp-prev video', proj);
+    try { pv.srcObject = projAlive() && P.stream ? P.stream : null; } catch(e){}
+  }
+  function openProj(){ if (!proj) buildProj(); proj.classList.add('open'); renderProjStatus(); if (CAN.detect && !P.screens && window.screen && window.screen.isExtended) detectScreens(true); }
+  function closeProj(){ if (proj) proj.classList.remove('open'); }
+
+  // =====================================================
+  // الاستوديو
+  // =====================================================
+  var S = { primary:'none', pstream:null, cam:null, mic:null, camOn:true, micOn:true, shape:'circle', size:0.24, pos:'bl', cx:null, cy:null, mirror:true,
+            title:'', titleOn:false, res:720, rec:null, chunks:[], t0:0, paused:0, pauseAt:0, out:null, canvas:null, ctx:null, pv:null, cv:null, audio:null, dest:null, an:null, lastUrl:null };
+  var studio;
+  var vPrimary = document.createElement('video'), vCam = document.createElement('video');
+  [vPrimary, vCam].forEach(function(v){ v.muted = true; v.playsInline = true; v.autoplay = true; });
+
+  function sizeCanvas(){ var h = S.res, w = Math.round(h * 16 / 9); if (S.canvas.width !== w) { S.canvas.width = w; S.canvas.height = h; } }
+  function rr(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function camRect(W, H){
+    var big = S.primary === 'none';
+    if (big) { var bw = W * 0.56, bh = S.shape === 'wide' ? bw * 9 / 16 : bw * 0.75; if (S.shape === 'circle' || S.shape === 'square') { bh = H * 0.66; bw = bh; } return { x:(W - bw) / 2, y:(H - bh) / 2 - H * 0.04, w:bw, h:bh }; }
+    var w = W * S.size, h = S.shape === 'wide' ? w * 9 / 16 : w, m = W * 0.025, x, y;
+    if (S.cx != null) { x = S.cx * W - w / 2; y = S.cy * H - h / 2; }
+    else { x = S.pos.indexOf('l') >= 0 ? m : W - w - m; y = S.pos.indexOf('t') >= 0 ? m : H - h - m - (S.titleOn && S.title ? H * 0.12 : 0); }
+    x = Math.max(0, Math.min(W - w, x)); y = Math.max(0, Math.min(H - h, y));
+    return { x:x, y:y, w:w, h:h };
+  }
+  function drawCover(c, v, x, y, w, h, mirror){
+    var vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return false;
+    var s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+    c.save(); if (mirror) { c.translate(x + w, y); c.scale(-1, 1); c.drawImage(v, sx, sy, sw, sh, 0, 0, w, h); } else c.drawImage(v, sx, sy, sw, sh, x, y, w, h); c.restore();
+    return true;
+  }
+  function drawContain(c, v, W, H){
+    var vw = v.videoWidth || v.width, vh = v.videoHeight || v.height; if (!vw || !vh) return false;
+    var s = Math.min(W / vw, H / vh), w = vw * s, h = vh * s; c.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); return true;
+  }
+  function drawBackdrop(c, W, H){
+    var g = c.createRadialGradient(W * .5, H * .3, 10, W * .5, H * .5, W * .75); g.addColorStop(0, '#16295a'); g.addColorStop(1, '#050914');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(79,140,255,.08)'; for (var i = 0; i < 6; i++) { c.beginPath(); c.arc(W * (0.1 + i * 0.17), H * (0.2 + (i % 3) * 0.3), H * 0.18, 0, 7); c.fill(); }
+  }
+  function compose(){
+    var c = S.ctx, W = S.canvas.width, H = S.canvas.height;
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    var drew = false;
+    if (S.primary === 'whiteboard') { if (wbMirror) { drawWbMirror(); drew = drawContain(c, wbMirror, W, H); } }
+    else if (S.primary !== 'none' && S.pstream) drew = drawContain(c, vPrimary, W, H);
+    if (!drew) {
+      drawBackdrop(c, W, H);
+      if (S.primary !== 'none') { c.fillStyle = '#94a3b8'; c.font = '700 ' + Math.round(H * 0.035) + 'px Tahoma,Arial'; c.textAlign = 'center'; c.fillText('اختر ما تريد مشاركته من القائمة الجانبية', W / 2, H / 2); }
+    }
+    if (S.camOn && S.cam) {
+      var r = camRect(W, H), rad = S.shape === 'circle' ? Math.min(r.w, r.h) / 2 : Math.min(r.w, r.h) * 0.12;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = H * 0.03; rr(c, r.x, r.y, r.w, r.h, rad); c.fillStyle = '#0b1222'; c.fill(); c.restore();
+      c.save(); rr(c, r.x, r.y, r.w, r.h, rad); c.clip(); if (!drawCover(c, vCam, r.x, r.y, r.w, r.h, S.mirror)) { c.fillStyle = '#142039'; c.fillRect(r.x, r.y, r.w, r.h); } c.restore();
+      c.save(); rr(c, r.x, r.y, r.w, r.h, rad); c.lineWidth = Math.max(3, H * 0.006); var gg = c.createLinearGradient(r.x, r.y, r.x + r.w, r.y + r.h); gg.addColorStop(0, '#fbbf24'); gg.addColorStop(1, '#4f8cff'); c.strokeStyle = gg; c.stroke(); c.restore();
+    }
+    if (S.titleOn && S.title) {
+      var th = H * 0.085, tw = Math.min(W * 0.7, th * 0.5 * S.title.length + th * 1.6), tx = W - tw - W * 0.03, ty = H - th - H * 0.035;
+      c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 16; rr(c, tx, ty, tw, th, th * 0.22);
+      var tg = c.createLinearGradient(tx, 0, tx + tw, 0); tg.addColorStop(0, 'rgba(15,23,42,.92)'); tg.addColorStop(1, 'rgba(30,58,138,.95)'); c.fillStyle = tg; c.fill(); c.restore();
+      c.fillStyle = '#fbbf24'; c.fillRect(tx + tw - th * 0.12, ty, th * 0.12, th);
+      c.fillStyle = '#fff'; c.font = '800 ' + Math.round(th * 0.42) + 'px Tahoma,Arial'; c.textAlign = 'right'; c.textBaseline = 'middle'; c.direction = 'rtl';
+      c.fillText(S.title, tx + tw - th * 0.35, ty + th / 2); c.textBaseline = 'alphabetic';
+    }
+    if (S.rec && S.rec.state === 'recording') { c.fillStyle = '#ef4444'; c.beginPath(); c.arc(W * 0.03, H * 0.05, H * 0.012, 0, 7); c.fill(); }
+    if (S.pv) { var pc = S.pv.getContext('2d'); if (S.pv.width !== W) { S.pv.width = W; S.pv.height = H; } pc.drawImage(S.canvas, 0, 0); }
+    if (S.an) { var a = new Uint8Array(S.an.fftSize); S.an.getByteTimeDomainData(a); var m = 0; for (var i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - 128)); var bar = $('.ds-meter i', studio); if (bar) bar.style.width = Math.min(100, m / 1.1) + '%'; }
+    updateTime();
+  }
+
+  function setMsg(t, err){ var m = $('.ds-msg', studio); if (m) { m.textContent = t || ''; m.classList.toggle('err', !!err); } }
+  async function setPrimary(p){
+    if (p === S.primary && p !== 'screen' && p !== 'app') return;
+    var ns = null;
+    try {
+      if (p === 'screen') ns = await captureOther(true);
+      else if (p === 'app') ns = await captureApp(true);
+      else if (p === 'whiteboard') { whiteboardStream(); }
+    } catch(e) { if (e && e.name !== 'NotAllowedError' && e.name !== 'AbortError') setMsg('تعذّرت المشاركة: ' + (e.message || e.name), true); return; }
+    if (S.pstream) { stopStream(S.pstream); S.pstream = null; }
+    if (S.primary === 'whiteboard' && p !== 'whiteboard' && P.src !== 'whiteboard') removeTicker(drawWbMirror);
+    S.primary = p; S.pstream = ns;
+    if (ns) {
+      vPrimary.srcObject = ns; var pp = vPrimary.play(); if (pp && pp.catch) pp.catch(function(){});
+      ns.getVideoTracks().forEach(function(t){ t.addEventListener('ended', function(){ if (S.pstream === ns) { S.pstream = null; S.primary = 'none'; renderStudio(); } }); });
+      connectAudio();
+      if (p === 'app') { setMsg('تُسجَّل صفحات التطبيق. أخفِ الاستوديو بزر «إخفاء» وتابع شرحك، ويستمر التسجيل.'); }
+      else setMsg('');
+    } else if (p === 'whiteboard') setMsg('اكتب على السبورة، وتظهر في الاستوديو مباشرة. اضغط ✕ في السبورة للرجوع هنا.');
+    else setMsg('');
+    renderStudio();
+  }
+  async function setCam(on){
+    S.camOn = on;
+    if (on && !S.cam) {
+      try { S.cam = await MD.getUserMedia({ video:{ width:{ ideal:1280 }, height:{ ideal:720 }, facingMode:'user' }, audio:false }); vCam.srcObject = S.cam; var pp = vCam.play(); if (pp && pp.catch) pp.catch(function(){}); }
+      catch(e) { S.camOn = false; setMsg('لم نتمكن من تشغيل الكاميرا. تأكد أنك سمحت للمتصفح باستخدامها.', true); }
+    }
+    if (!on && S.cam) { stopStream(S.cam); S.cam = null; }
+    renderStudio();
+  }
+  function connectAudio(){
+    try {
+      if (!S.audio) { var AC = window.AudioContext || window.webkitAudioContext; S.audio = new AC(); S.dest = S.audio.createMediaStreamDestination(); S.an = S.audio.createAnalyser(); S.an.fftSize = 512; }
+      if (S.audio.state === 'suspended') S.audio.resume();
+      if (S.micSrc) { try { S.micSrc.disconnect(); } catch(e){} S.micSrc = null; }
+      if (S.dispSrc) { try { S.dispSrc.disconnect(); } catch(e){} S.dispSrc = null; }
+      if (S.mic && S.micOn) { S.micSrc = S.audio.createMediaStreamSource(S.mic); S.micSrc.connect(S.dest); S.micSrc.connect(S.an); }
+      if (S.pstream && S.pstream.getAudioTracks().length) { S.dispSrc = S.audio.createMediaStreamSource(new MediaStream(S.pstream.getAudioTracks())); S.dispSrc.connect(S.dest); }
+    } catch(e) {}
+  }
+  async function setMic(on){
+    S.micOn = on;
+    if (on && !S.mic) {
+      try { S.mic = await MD.getUserMedia({ audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true }, video:false }); }
+      catch(e) { S.micOn = false; setMsg('لم نتمكن من تشغيل الميكروفون. تأكد أنك سمحت للمتصفح باستخدامه.', true); }
+    }
+    if (!on && S.mic) { stopStream(S.mic); S.mic = null; }
+    connectAudio(); renderStudio();
+  }
+  function pickMime(){
+    var list = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    for (var i = 0; i < list.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(list[i])) return list[i];
+    return '';
+  }
+  function startRec(){
+    if (!CAN.rec) { setMsg('متصفحك لا يدعم التسجيل. استعمل Chrome أو Edge.', true); return; }
+    connectAudio();
+    var tracks = S.out.getVideoTracks().slice();
+    if (S.dest && ((S.mic && S.micOn) || (S.pstream && S.pstream.getAudioTracks().length))) tracks = tracks.concat(S.dest.stream.getAudioTracks());
+    var mime = pickMime(), opts = { videoBitsPerSecond: S.res >= 1080 ? 6000000 : 3500000 };
+    if (mime) opts.mimeType = mime;
+    var rec; try { rec = new MediaRecorder(new MediaStream(tracks), opts); } catch(e) { setMsg('تعذّر بدء التسجيل: ' + (e.message || e.name), true); return; }
+    S.chunks = []; S.rec = rec; S.t0 = Date.now(); S.paused = 0; S.pauseAt = 0;
+    rec.ondataavailable = function(e){ if (e.data && e.data.size) S.chunks.push(e.data); };
+    rec.onstop = function(){
+      var type = rec.mimeType || mime || 'video/webm', ext = type.indexOf('mp4') >= 0 ? 'mp4' : 'webm';
+      var blob = new Blob(S.chunks, { type:type.split(';')[0] }); S.chunks = [];
+      if (S.lastUrl) URL.revokeObjectURL(S.lastUrl);
+      S.lastUrl = URL.createObjectURL(blob);
+      var name = 'درس-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.' + ext;
+      var a = document.createElement('a'); a.href = S.lastUrl; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      var box = $('.ds-saved', studio); box.innerHTML = '✅ حُفظ الفيديو في مجلد التنزيلات: <span>' + name + '</span> · <a href="' + S.lastUrl + '" download="' + name + '">تنزيله مرة أخرى</a> · ' + (blob.size / 1048576).toFixed(1) + ' MB';
+      box.classList.add('on');
+      S.rec = null; renderStudio(); updatePill();
+    };
+    rec.start(1000);
+    $('.ds-saved', studio).classList.remove('on');
+    renderStudio(); updatePill();
+  }
+  function pauseRec(){ if (!S.rec) return; if (S.rec.state === 'recording') { S.rec.pause(); S.pauseAt = Date.now(); } else if (S.rec.state === 'paused') { S.rec.resume(); S.paused += Date.now() - S.pauseAt; S.pauseAt = 0; } renderStudio(); updatePill(); }
+  function stopRec(){ if (S.rec && S.rec.state !== 'inactive') S.rec.stop(); }
+  function recTime(){ if (!S.rec) return 0; var now = S.pauseAt || Date.now(); return Math.max(0, now - S.t0 - S.paused); }
+  function fmt(ms){ var s = Math.floor(ms / 1000), m = Math.floor(s / 60), h = Math.floor(m / 60); return (h ? h + ':' : '') + String(m % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+  function updateTime(){ var t = $('.ds-time', studio); if (!t) return; t.textContent = fmt(recTime()); t.classList.toggle('live', !!S.rec); var pt = $('#dst-pill .pt'); if (pt) pt.textContent = fmt(recTime()); }
+
+  function chip(group, val, label, pressed, dis){ return '<button type="button" class="ds-chip" data-g="' + group + '" data-v="' + val + '" aria-pressed="' + (pressed ? 'true' : 'false') + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>'; }
+  function buildStudio(){
+    studio = el('div', { id:'dst-studio', role:'dialog', 'aria-label':'استوديو العرض' });
+    studio.innerHTML =
+      '<div class="ds-bar"><h3>🎬 استوديو العرض</h3>' +
+        '<span class="ds-time">00:00</span>' +
+        '<button type="button" class="dst-btn red" data-a="rec">⏺ تسجيل</button>' +
+        '<button type="button" class="dst-btn" data-a="pause" hidden>⏸ إيقاف مؤقت</button>' +
+        '<button type="button" class="dst-btn gold" data-a="stoprec" hidden>⏹ إنهاء وحفظ</button>' +
+        '<button type="button" class="dst-btn" data-a="proj">📽️ إلى جهاز العرض</button>' +
+        '<button type="button" class="dst-btn" data-a="hide" title="يبقى التسجيل يعمل">⤓ إخفاء</button>' +
+        '<button type="button" class="dst-x" data-a="close" aria-label="إغلاق الاستوديو">✕</button></div>' +
+      '<div class="ds-main"><div class="ds-stagewrap"><canvas></canvas></div><div class="ds-side">' +
+        '<div class="ds-saved"></div>' +
+        '<div class="ds-sec"><h4>🖥️ ماذا تعرض؟</h4><div class="ds-chips">' +
+          chip('p', 'screen', '🖥️ الشاشة أو نافذة', false, !CAN.display) + chip('p', 'app', '🧩 صفحات التطبيق', false, !CAN.display) +
+          chip('p', 'whiteboard', '🖊️ السبورة', false) + chip('p', 'none', '👤 أنا فقط', true) +
+        '</div><div class="ds-msg"></div></div>' +
+        '<div class="ds-sec"><h4>📷 الكاميرا</h4><div class="ds-chips">' + chip('cam', '1', 'تشغيل', true, !CAN.camera) + chip('cam', '0', 'إيقاف', false) + chip('mir', '1', '↔️ مرآة', true) + '</div>' +
+          '<div class="ds-chips">' + chip('shape', 'circle', '⚪ دائرة', true) + chip('shape', 'square', '⬜ مربع', false) + chip('shape', 'wide', '▭ مستطيل', false) + '</div>' +
+          '<div class="ds-line">الحجم <input type="range" min="12" max="45" value="24" data-size aria-label="حجم صورة الكاميرا"></div>' +
+          '<div class="ds-chips">' + chip('pos', 'tr', '↗ أعلى يمين', false) + chip('pos', 'tl', '↖ أعلى يسار', false) + chip('pos', 'br', '↘ أسفل يمين', false) + chip('pos', 'bl', '↙ أسفل يسار', true) + '</div>' +
+          '<div class="ds-msg" style="color:#64748b">يمكنك أيضاً سحب صورتك بالفأرة أو بإصبعك داخل المعاينة.</div></div>' +
+        '<div class="ds-sec"><h4>🎙️ الصوت</h4><div class="ds-chips">' + chip('mic', '1', 'تشغيل الميكروفون', true, !CAN.camera) + chip('mic', '0', 'إيقاف', false) + '</div>' +
+          '<div class="ds-line">المستوى <span class="ds-meter"><i></i></span></div></div>' +
+        '<div class="ds-sec"><h4>🏷️ شريط الاسم</h4><div class="ds-line"><input type="text" maxlength="60" data-title placeholder="مثال: الأستاذ داود · درس الكسور"></div>' +
+          '<div class="ds-chips">' + chip('tt', '1', 'إظهار', false) + chip('tt', '0', 'إخفاء', true) + '</div></div>' +
+        '<div class="ds-sec"><h4>⚙️ جودة الفيديو</h4><div class="ds-chips">' + chip('res', '720', 'HD 720p', true) + chip('res', '1080', 'Full HD 1080p', false) + '</div>' +
+          '<div class="ds-msg">يُحفظ الفيديو على جهازك فقط في مجلد التنزيلات، ولا يُرفع إلى أي مكان.</div></div>' +
+        '<details class="dp-help" style="border-color:#1e2c4a"><summary>🌐 ما الذي يعمل في متصفحك؟</summary>' + BROWSER_NOTE + '</details>' +
+      '</div></div>';
+    document.body.appendChild(studio);
+    S.pv = $('.ds-stagewrap canvas', studio);
+    S.canvas = document.createElement('canvas'); S.ctx = S.canvas.getContext('2d'); sizeCanvas();
+    try { S.title = get('donia_studio_title', ''); } catch(e){}
+    $('[data-title]', studio).value = S.title;
+    studio.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b || b.disabled) return;
+      var a = b.dataset.a, g = b.dataset.g, v = b.dataset.v;
+      if (a === 'rec') startRec(); else if (a === 'pause') pauseRec(); else if (a === 'stoprec') stopRec();
+      else if (a === 'proj') { pickSource('studio'); setMsg('فُتحت شاشة العرض. إذا ظهرت على حاسوبك، اسحبها إلى جهاز العرض واضغط زرها الأصفر.'); }
+      else if (a === 'hide') hideStudio();
+      else if (a === 'close') closeStudio();
+      else if (g === 'p') setPrimary(v);
+      else if (g === 'cam') setCam(v === '1');
+      else if (g === 'mic') setMic(v === '1');
+      else if (g === 'mir') { S.mirror = !S.mirror; renderStudio(); }
+      else if (g === 'shape') { S.shape = v; renderStudio(); }
+      else if (g === 'pos') { S.pos = v; S.cx = S.cy = null; renderStudio(); }
+      else if (g === 'tt') { S.titleOn = v === '1'; renderStudio(); }
+      else if (g === 'res') { if (S.rec) { setMsg('غيّر الجودة قبل بدء التسجيل', true); return; } S.res = +v; sizeCanvas(); renderStudio(); }
+    });
+    $('[data-size]', studio).addEventListener('input', function(e){ S.size = +e.target.value / 100; });
+    $('[data-title]', studio).addEventListener('input', function(e){ S.title = e.target.value.trim(); set('donia_studio_title', S.title); if (S.title && !S.titleOn) { S.titleOn = true; renderStudio(); } });
+    var drag = null;
+    function cpt(e){ var r = S.pv.getBoundingClientRect(); return { x:(e.clientX - r.left) / r.width, y:(e.clientY - r.top) / r.height }; }
+    S.pv.addEventListener('pointerdown', function(e){
+      if (!S.camOn || !S.cam || S.primary === 'none') return;
+      var p = cpt(e), W = S.canvas.width, H = S.canvas.height, r = camRect(W, H);
+      if (p.x * W >= r.x && p.x * W <= r.x + r.w && p.y * H >= r.y && p.y * H <= r.y + r.h) { drag = { dx:p.x - (r.x + r.w / 2) / W, dy:p.y - (r.y + r.h / 2) / H }; S.pv.setPointerCapture(e.pointerId); S.pv.style.cursor = 'grabbing'; }
+    });
+    S.pv.addEventListener('pointermove', function(e){ if (!drag) return; var p = cpt(e); S.cx = Math.max(0, Math.min(1, p.x - drag.dx)); S.cy = Math.max(0, Math.min(1, p.y - drag.dy)); });
+    var end = function(){ if (drag) { drag = null; S.pv.style.cursor = ''; renderStudio(); } };
+    S.pv.addEventListener('pointerup', end); S.pv.addEventListener('pointercancel', end);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && studio.classList.contains('open') && !$('#uip-wb.open') && !(proj && proj.classList.contains('open'))) hideStudio(); });
+  }
+  function renderStudio(){
+    if (!studio) return;
+    var setG = function(g, val){ studio.querySelectorAll('[data-g="' + g + '"]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === String(val) ? 'true' : 'false'); }); };
+    setG('p', S.primary); setG('cam', S.camOn && S.cam ? 1 : 0); setG('mic', S.micOn && S.mic ? 1 : 0); setG('mir', S.mirror ? 1 : 0);
+    setG('shape', S.shape); setG('pos', S.cx == null ? S.pos : ''); setG('tt', S.titleOn ? 1 : 0); setG('res', S.res);
+    var rec = !!S.rec, paused = rec && S.rec.state === 'paused';
+    $('[data-a="rec"]', studio).hidden = rec; $('[data-a="pause"]', studio).hidden = !rec; $('[data-a="stoprec"]', studio).hidden = !rec;
+    $('[data-a="pause"]', studio).textContent = paused ? '▶️ متابعة' : '⏸ إيقاف مؤقت';
+  }
+  async function openStudio(){
+    if (!studio) buildStudio();
+    studio.classList.add('open'); document.body.style.overflow = 'hidden';
+    if (!S.out) {
+      S.out = S.canvas.captureStream ? S.canvas.captureStream(30) : null;
+      addTicker(compose);
+      if (CAN.camera) { await setCam(true); await setMic(true); }
+    }
+    renderStudio(); updatePill();
+  }
+  function hideStudio(){ if (studio) studio.classList.remove('open'); if (!$('#uip-wb.open')) document.body.style.overflow = ''; if (!S.rec && P.src !== 'studio') shutStudio(); updatePill(); }
+  function closeStudio(){
+    if (S.rec) { if (!confirm('التسجيل ما زال يعمل. هل تريد إنهاءه وحفظ الفيديو؟')) return; stopRec(); }
+    if (P.src === 'studio') { releaseProjStream(); P.src = 'idle'; showOnProj(); renderProjStatus(); }
+    if (studio) studio.classList.remove('open'); document.body.style.overflow = '';
+    shutStudio(); updatePill();
+  }
+  function shutStudio(){
+    if (S.rec) return;
+    removeTicker(compose);
+    if (S.primary === 'whiteboard' && P.src !== 'whiteboard') removeTicker(drawWbMirror);
+    stopStream(S.pstream); stopStream(S.cam); stopStream(S.mic); stopStream(S.out);
+    S.pstream = S.cam = S.mic = S.out = null; S.primary = 'none'; S.camOn = true; S.micOn = true;
+    if (S.audio) { try { S.audio.close(); } catch(e){} S.audio = S.dest = S.an = null; }
+  }
+
+  // ---------- الشارة العلوية ----------
+  function buildPill(){
+    pill = el('div', { id:'dst-pill', role:'status' });
+    document.body.appendChild(pill);
+    pill.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'studio') openStudio(); else if (b.dataset.a === 'proj') openProj(); else if (b.dataset.a === 'stop') stopRec();
+    });
+  }
+  function updatePill(){
+    if (!pill) return;
+    var studioOpen = studio && studio.classList.contains('open');
+    var h = '';
+    if (S.rec && !studioOpen) h += '<span class="rec"></span><span>يسجّل <span class="pt">' + fmt(recTime()) + '</span></span><button type="button" data-a="studio">🎬 الاستوديو</button><button type="button" data-a="stop">⏹ حفظ</button>';
+    if (projAlive() && !studioOpen && !(proj && proj.classList.contains('open'))) h += '<span>📽️ يعرض الآن</span><button type="button" data-a="proj">التحكم</button>';
+    pill.innerHTML = h; pill.classList.toggle('on', !!h);
+  }
+  setInterval(updatePill, 2000);
+
+  // ---------- أزرار الشريط والإعدادات ----------
+  function studioOn(){ return get(LS_ON, '1') === '1'; }
+  function ensureDock(){
+    var dock = $('#uip-dock'), host = dock;
+    if (!host) { host = $('#dst-fab'); if (!host) { host = el('div', { id:'dst-fab', role:'toolbar', 'aria-label':'العرض والاستوديو' }); document.body.appendChild(host); } }
+    if (!$('[data-a="dst-proj"]', host)) {
+      var b1 = el('button', { type:'button', 'data-a':'dst-proj', class:'dst-dock-btn', title:'جهاز العرض', 'aria-label':'جهاز العرض' }, '📽️');
+      var b2 = el('button', { type:'button', 'data-a':'dst-studio', class:'dst-dock-btn', title:'استوديو العرض والتسجيل', 'aria-label':'استوديو العرض والتسجيل' }, '🎬');
+      b1.addEventListener('click', function(e){ e.stopPropagation(); openProj(); });
+      b2.addEventListener('click', function(e){ e.stopPropagation(); openStudio(); });
+      host.appendChild(b1); host.appendChild(b2);
+    }
+    var on = studioOn();
+    host.querySelectorAll('.dst-dock-btn').forEach(function(b){ b.style.display = on ? '' : 'none'; });
+    if (dock) dock.classList.toggle('dst-on', on); else host.classList.toggle('on', on);
+  }
+  function buildSettings(){
+    var page = document.getElementById('page-settings');
+    if (!page || document.getElementById('dst-card')) return;
+    var card = el('div', { class:'card', id:'dst-card', style:'margin-bottom:20px' });
+    card.innerHTML = '<div class="card-title"><span class="card-title-icon">📽️</span> جهاز العرض والاستوديو</div>' +
+      '<div class="toggle-row"><div><div class="toggle-label">🎬 أزرار العرض والاستوديو</div><div class="toggle-desc">زر 📽️ لعرض التطبيق أو السبورة على جهاز العرض، وزر 🎬 لاستوديو بصورتك من الكاميرا وتسجيل الدرس فيديو</div></div>' +
+      '<label class="toggle-switch"><input type="checkbox" id="dst-t-on"' + (studioOn() ? ' checked' : '') + '><span class="toggle-slider"></span></label></div>' +
+      '<div class="dp-row" style="margin-top:10px"><button type="button" class="dst-btn" data-o="proj">📽️ فتح جهاز العرض</button><button type="button" class="dst-btn" data-o="studio">🎬 فتح الاستوديو</button></div>' +
+      '<details class="dp-help" style="margin-top:12px"><summary>🌐 ما الذي يعمل في متصفحك؟</summary>' + BROWSER_NOTE + '</details>';
+    var anchor = document.getElementById('ui-pro-card');
+    if (anchor && anchor.parentNode === page) page.insertBefore(card, anchor.nextSibling); else page.insertBefore(card, page.firstChild);
+    $('#dst-t-on', card).addEventListener('change', function(e){ set(LS_ON, e.target.checked ? '1' : '0'); ensureDock(); });
+    $('[data-o="proj"]', card).addEventListener('click', openProj);
+    $('[data-o="studio"]', card).addEventListener('click', openStudio);
+  }
+
+  window.doniaStudio = { openProjector:openProj, openStudio:openStudio, setupProjWindow:setupProjWindow, _state:{ P:P, S:S } };
+
+  function init(){
+    buildSettings(); ensureDock(); buildPill();
+    var ps = document.getElementById('page-settings');
+    if (ps) new MutationObserver(function(){ if (!document.getElementById('dst-card')) buildSettings(); }).observe(ps, { childList:true });
+    var tries = 0, iv = setInterval(function(){ ensureDock(); if (++tries > 10) clearInterval(iv); }, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 0); }); else setTimeout(init, 0);
+})();
+</script>
+<!-- ===== /DONIA · جهاز العرض واستوديو العرض v1 ===== -->
 </body>
 </html>
