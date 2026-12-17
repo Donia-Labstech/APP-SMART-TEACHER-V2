@@ -7739,5 +7739,237 @@ body:not(:has(#app.active)) #dst-fab,body:has(.sidebar.open) #dst-fab{display:no
 })();
 </script>
 <!-- ===== /DONIA · جهاز العرض واستوديو العرض v1 ===== -->
+<!-- ===== DONIA · الرجوع والتراجع v1 (طبقة إضافية — يمكن حذفها كاملة دون أن يتأثر شيء آخر) ===== -->
+<style id="nav-back-v1">
+.dnb-back{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid #fbbf24;background:rgba(251,191,36,.12);color:inherit;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;flex:0 0 auto}
+.dnb-back:hover{background:rgba(251,191,36,.25)}
+.dnb-back:focus-visible,.dnb-ur:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+.dnb-back .a{font-size:1.15rem;line-height:1}
+#dnb-top{display:none;color:var(--text,#111827)}
+#dnb-top.on{display:inline-flex}
+#uip-wb .dnb-back,#dst-studio .dnb-back{color:#fff}
+.dnb-ur{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:40px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.dnb-ur:hover{background:rgba(255,255,255,.16)}
+.dnb-ur[disabled]{opacity:.38;cursor:default}
+.dnb-ur .a{font-size:1.2rem;line-height:1}
+#uip-wb [data-act="undo"],#uip-wb [data-act="redo"]{padding:0 10px}
+#uip-wb .dnb-l{font-size:.85rem}
+@media (max-width:700px){
+  #dnb-top .t,.dnb-ur .t,#uip-wb .dnb-l{display:none}
+  #dnb-top{min-height:38px;padding:0 10px}
+  #dst-studio .dnb-back .t,#uip-wb .dnb-back .t{display:none}
+}
+#dst-studio [hidden],#dst-proj [hidden]{display:none!important}
+</style>
+<script id="nav-back-v1-js">
+(function(){
+  if (window.__dnbV1) return; window.__dnbV1 = true;
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var BACK_HTML = '<span class="a" aria-hidden="true">→</span><span class="t">رجوع</span>';
+  function click(sel){ var b = $(sel); if (b) b.click(); }
+  function typing(t){ return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+
+  // ---------- النوافذ المفتوحة فوق التطبيق (الأعلى أولاً) ----------
+  var OV = [
+    { k:'wb', on:function(){ return !!$('#uip-wb.open'); }, close:function(){ click('#uip-wb [data-act="close"]'); } },
+    { k:'proj', on:function(){ return !!$('#dst-proj.open'); }, close:function(){ click('#dst-proj [data-x]'); } },
+    { k:'studio', on:function(){ return !!$('#dst-studio.open'); }, close:function(){ click('#dst-studio [data-a="hide"]'); } },
+    { k:'modal', on:function(){ return !!$('.modal-bg.show'); }, close:function(){ var m = document.querySelectorAll('.modal-bg.show'); if (m.length) m[m.length - 1].classList.remove('show'); } },
+    { k:'lab', on:function(){ var v = $('#labs-viewer'); return !!(v && v.style.display !== 'none' && $('#page-labs.active')); }, close:function(){ if (typeof window.closeLab === 'function') window.closeLab(); } },
+    { k:'side', on:function(){ return !!$('#sidebar-overlay.show'); }, close:function(){ if (typeof window.toggleSidebar === 'function') window.toggleSidebar(); } }
+  ];
+  function top(){ for (var i = 0; i < OV.length; i++) { try { if (OV[i].on()) return OV[i]; } catch(e){} } return null; }
+
+  // ---------- سجل الصفحات ----------
+  function curPage(){ var p = $('.page.active'); return p && p.id ? p.id.replace(/^page-/, '') : 'dashboard'; }
+  var pages = [], restoring = false;
+  function goPage(id){
+    restoring = true;
+    try {
+      var btn = $('.nav-item[onclick*="\'' + id + '\'"]');
+      if (typeof window.showPage === 'function') window.showPage(id, btn);
+    } catch(e){} finally { restoring = false; }
+    refresh();
+  }
+  function wrap(name){
+    var f = window[name];
+    if (typeof f !== 'function' || f.__dnb) return;
+    var w = function(){
+      var before = curPage();
+      var r = f.apply(this, arguments);
+      var after = curPage();
+      if (!restoring && after !== before) {
+        if (!pages.length) pages.push(before);
+        pages.push(after); if (pages.length > 40) pages.shift();
+        var tk = keys[keys.length - 1], ov = null;
+        OV.forEach(function(o){ if (o.k === tk) ov = o; });
+        var ovOn = false; try { ovOn = ov && ov.on(); } catch(e){}
+        if (ov && !ovOn) { try { history.replaceState({ dnb:++seq }, ''); } catch(e){} keys[keys.length - 1] = 'page'; known[ov.k] = false; }
+        else push('page');
+        sync(true);
+      }
+      refresh();
+      return r;
+    };
+    w.__dnb = true;
+    try { window[name] = w; } catch(e){}
+  }
+
+  // ---------- زر الرجوع في المتصفح ----------
+  var keys = [], ignore = 0, seq = 0;
+  function push(k){ try { history.pushState({ dnb:++seq }, ''); keys.push(k); } catch(e){} }
+  function dropOwn(k){
+    // نافذة أُغلقت بزرها الخاص (✕ أو Esc): نحذف خطوتها من سجل المتصفح حتى يبقى الرجوع دقيقاً
+    if (keys.length && keys[keys.length - 1] === k) { keys.pop(); ignore++; try { history.back(); } catch(e){ ignore--; } }
+    else { var i = keys.lastIndexOf(k); if (i >= 0) keys.splice(i, 1); }
+  }
+  function doBack(){
+    var o = top();
+    if (o) { o.close(); sync(true); refresh(); return true; }
+    if (pages.length > 1) { pages.pop(); goPage(pages[pages.length - 1]); return true; }
+    return false;
+  }
+  function goBack(){
+    if (keys.length) { try { history.back(); return; } catch(e){} }
+    doBack();
+  }
+  window.addEventListener('popstate', function(){
+    if (ignore) { ignore--; return; }
+    if (keys.length) keys.pop();
+    doBack();
+  });
+  window.doniaBack = goBack;
+
+  // ---------- مراقبة فتح وإغلاق النوافذ ----------
+  var known = {};
+  function sync(fromBack){
+    OV.forEach(function(o){
+      var on = false; try { on = o.on(); } catch(e){}
+      var was = !!known[o.k];
+      if (on && !was) { push(o.k); if (o.k === 'studio') studioOpened(); }
+      else if (!on && was && !fromBack) dropOwn(o.k);
+      known[o.k] = on;
+    });
+    inject();
+  }
+  var pend = false;
+  function schedule(){ if (pend) return; pend = true; setTimeout(function(){ pend = false; sync(false); refresh(); }, 30); }
+
+  // ---------- أزرار الرجوع ----------
+  function backBtn(id, label){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dnb-back'; if (id) b.id = id;
+    b.setAttribute('aria-label', label || 'رجوع'); b.title = (label || 'رجوع') + ' (Esc)';
+    b.innerHTML = BACK_HTML;
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); goBack(); });
+    return b;
+  }
+  function inject(){
+    var tb = $('.topbar > div');
+    if (tb && !$('#dnb-top')) tb.insertBefore(backBtn('dnb-top', 'رجوع إلى الصفحة السابقة'), tb.firstChild);
+    var wbBar = $('#uip-wb .wb-bar');
+    if (wbBar && !$('.dnb-back', wbBar)) {
+      wbBar.insertBefore(backBtn(null, 'رجوع من السبورة'), wbBar.firstChild);
+      var u = $('[data-act="undo"]', wbBar), r = $('[data-act="redo"]', wbBar);
+      if (u) { u.innerHTML = '↶ <span class="dnb-l">تراجع</span>'; u.title = 'تراجع (Ctrl+Z)'; }
+      if (r) { r.innerHTML = '↷ <span class="dnb-l">إعادة</span>'; r.title = 'إعادة (Ctrl+Y)'; }
+    }
+    var ph = $('#dst-proj .dp-head');
+    if (ph && !$('.dnb-back', ph)) ph.insertBefore(backBtn(null, 'رجوع من جهاز العرض'), ph.firstChild);
+    var sb = $('#dst-studio .ds-bar');
+    if (sb && !$('.dnb-back', sb)) {
+      sb.insertBefore(backBtn(null, 'رجوع من الاستوديو'), sb.firstChild);
+      var h = $('h3', sb);
+      var ub = document.createElement('button'); ub.type = 'button'; ub.className = 'dnb-ur'; ub.dataset.dnb = 'undo'; ub.title = 'تراجع (Ctrl+Z)'; ub.setAttribute('aria-label', 'تراجع عن آخر تغيير'); ub.innerHTML = '<span class="a" aria-hidden="true">↶</span><span class="t">تراجع</span>';
+      var rb = document.createElement('button'); rb.type = 'button'; rb.className = 'dnb-ur'; rb.dataset.dnb = 'redo'; rb.title = 'إعادة (Ctrl+Y)'; rb.setAttribute('aria-label', 'إعادة التغيير'); rb.innerHTML = '<span class="a" aria-hidden="true">↷</span><span class="t">إعادة</span>';
+      ub.addEventListener('click', function(e){ e.stopPropagation(); undo(); });
+      rb.addEventListener('click', function(e){ e.stopPropagation(); redo(); });
+      if (h && h.nextSibling) { sb.insertBefore(rb, h.nextSibling); sb.insertBefore(ub, rb); } else { sb.appendChild(ub); sb.appendChild(rb); }
+      hookStudio();
+      urState();
+    }
+  }
+  function refresh(){
+    var t = $('#dnb-top');
+    if (t) t.classList.toggle('on', pages.length > 1 || !!top());
+  }
+
+  // ---------- التراجع والإعادة في الاستوديو ----------
+  var U = [], R = [], last = null, applying = false, hooked = false;
+  function S(){ try { return window.doniaStudio && window.doniaStudio._state && window.doniaStudio._state.S; } catch(e){ return null; } }
+  function snap(){
+    var s = S(); if (!s) return null;
+    return { mirror:!!s.mirror, shape:s.shape, size:Math.round(s.size * 100), pos:s.pos, cx:s.cx, cy:s.cy, titleOn:!!s.titleOn, title:s.title || '', res:s.res,
+             cam:!!(s.camOn && s.cam), mic:!!(s.micOn && s.mic) };
+  }
+  function same(a, b){ return JSON.stringify(a) === JSON.stringify(b); }
+  function studioOpened(){ U = []; R = []; setTimeout(function(){ last = snap(); urState(); }, 900); }
+  function check(){
+    if (applying) return;
+    var cur = snap(); if (!cur) return;
+    if (last && !same(cur, last)) { U.push(last); if (U.length > 60) U.shift(); R = []; }
+    last = cur; urState();
+  }
+  function soon(){ setTimeout(check, 60); setTimeout(check, 1200); }
+  function urState(){
+    var st = $('#dst-studio'); if (!st) return;
+    var u = $('[data-dnb="undo"]', st), r = $('[data-dnb="redo"]', st);
+    if (u) u.disabled = !U.length; if (r) r.disabled = !R.length;
+  }
+  function pressGroup(st, g, val){ st.querySelectorAll('[data-g="' + g + '"]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.v === String(val) ? 'true' : 'false'); }); }
+  function apply(t){
+    var s = S(), st = $('#dst-studio'); if (!s || !st || !t) return;
+    applying = true;
+    s.mirror = t.mirror; s.shape = t.shape; s.size = t.size / 100; s.pos = t.pos; s.cx = t.cx; s.cy = t.cy; s.titleOn = t.titleOn;
+    if (s.title !== t.title) { s.title = t.title; try { localStorage.setItem('donia_studio_title', t.title); } catch(e){} var ti = $('[data-title]', st); if (ti) ti.value = t.title; }
+    var sz = $('[data-size]', st); if (sz) sz.value = t.size;
+    pressGroup(st, 'mir', t.mirror ? 1 : 0); pressGroup(st, 'shape', t.shape); pressGroup(st, 'pos', t.cx == null ? t.pos : ''); pressGroup(st, 'tt', t.titleOn ? 1 : 0);
+    if (t.res !== s.res && !s.rec) { var rb = $('[data-g="res"][data-v="' + t.res + '"]', st); if (rb) rb.click(); }
+    var now = snap();
+    if (now && now.cam !== t.cam) click('#dst-studio [data-g="cam"][data-v="' + (t.cam ? 1 : 0) + '"]');
+    if (now && now.mic !== t.mic) click('#dst-studio [data-g="mic"][data-v="' + (t.mic ? 1 : 0) + '"]');
+    setTimeout(function(){ applying = false; last = snap(); urState(); }, 1300);
+  }
+  function undo(){ if (!U.length || applying) return; var cur = snap(); if (cur) R.push(cur); apply(U.pop()); urState(); }
+  function redo(){ if (!R.length || applying) return; var cur = snap(); if (cur) U.push(cur); apply(R.pop()); urState(); }
+  function hookStudio(){
+    if (hooked) return; var st = $('#dst-studio'); if (!st) return; hooked = true;
+    if (!last) last = snap();
+    st.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-g]'); if (b) soon(); });
+    var sz = $('[data-size]', st); if (sz) sz.addEventListener('change', soon);
+    var ti = $('[data-title]', st);
+    if (ti) { var tt = null; ti.addEventListener('input', function(){ clearTimeout(tt); tt = setTimeout(check, 900); }); ti.addEventListener('change', soon); }
+    var cv = $('.ds-stagewrap canvas', st); if (cv) { cv.addEventListener('pointerup', soon); cv.addEventListener('pointercancel', soon); }
+  }
+
+  // ---------- لوحة المفاتيح ----------
+  window.addEventListener('keydown', function(e){
+    // Esc: إن لم تكن هناك نافذة مفتوحة، نرجع إلى الصفحة السابقة (النوافذ تتكفل بـ Esc بنفسها)
+    if (e.key === 'Escape' && !typing(e.target) && !top() && pages.length > 1) { e.preventDefault(); goBack(); return; }
+    var studioOpen = !!$('#dst-studio.open') && !$('#uip-wb.open') && !$('#dst-proj.open');
+    if (!studioOpen || typing(e.target) || !(e.ctrlKey || e.metaKey)) return;
+    var k = e.key.toLowerCase();
+    if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+  }, true);
+
+  function init(){
+    wrap('showPage'); wrap('showPage_direct');
+    pages = [curPage()];
+    OV.forEach(function(o){ try { known[o.k] = o.on(); } catch(e){ known[o.k] = false; } });
+    inject(); refresh();
+    new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i], t = m.target;
+        if (m.type === 'childList' || (t.id && /^(uip-wb|dst-proj|dst-studio|labs-viewer|sidebar-overlay)$/.test(t.id)) || (t.classList && (t.classList.contains('modal-bg') || t.classList.contains('page')))) { schedule(); return; }
+      }
+    }).observe(document.body, { childList:true, attributes:true, subtree:true, attributeFilter:['class', 'style'] });
+    // نعيد التغليف إن أعادت طبقة أخرى تعريف showPage لاحقاً
+    setTimeout(function(){ wrap('showPage'); wrap('showPage_direct'); }, 1500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 50); }); else setTimeout(init, 50);
+})();
+</script>
+<!-- ===== /DONIA · الرجوع والتراجع v1 ===== -->
 </body>
 </html>
