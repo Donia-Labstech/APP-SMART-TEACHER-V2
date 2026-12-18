@@ -7971,5 +7971,304 @@ body:not(:has(#app.active)) #dst-fab,body:has(.sidebar.open) #dst-fab{display:no
 })();
 </script>
 <!-- ===== /DONIA · الرجوع والتراجع v1 ===== -->
+<!-- ===== DONIA · قراءة الصور بالذكاء الاصطناعي v1: تصحيح الأوراق + تصوير كشف النقاط (طبقة إضافية — يمكن حذفها كاملة للرجوع) ===== -->
+<style id="ai-vision-v1">
+#aiv-card .aiv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#aiv-card .aiv-row .field-input{flex:1;min-width:220px;max-width:420px;direction:ltr;text-align:left}
+#aiv-card .aiv-note{font-size:.8rem;color:var(--text2);line-height:1.9}
+#aiv-card .aiv-status{margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm,10px);background:var(--surface,rgba(127,127,127,.08));font-size:.82rem;line-height:1.8}
+#aiv-card .aiv-ok{color:var(--green,#16a34a)}#aiv-card .aiv-bad{color:var(--danger,#dc2626)}#aiv-card .aiv-warn{color:var(--warn,#d97706)}
+#aiv-card a{color:var(--blue,#2563eb)}
+#aiv-test-out{margin-top:8px;font-size:.82rem;white-space:pre-wrap}
+</style>
+<script id="ai-vision-v1-js">
+(function(){
+  'use strict';
+  var LS_KEY = 'donia_vision_gemini_key', LS_MODELS = 'donia_vision_gemini_models';
+  var GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+  // نماذج Gemini الحالية (gemini-2.0-flash أُوقف من Google في 1 جوان 2026)
+  var GEMINI_TEXT = 'gemini-3.6-flash';
+  var PREF = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview'];
+  // مزوّدون يقرؤون الصور عبر الخادم — بدون DeepSeek / Groq / Cerebras لأنها لا تقرأ الصور
+  var VISION_FALLBACKS = [
+    { provider: 'gemini', model: 'gemini-3.6-flash' },
+    { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
+    { provider: 'gemini', model: 'gemini-2.5-flash-lite' },
+    { provider: 'openai', model: 'gpt-4o-mini' }
+  ];
+  var NO_VISION = { deepseek: 1, groq: 1, cerebras: 1, mistral: 1 };
+  var NAMES = { claude: 'Claude', gemini: 'Gemini', deepseek: 'DeepSeek', groq: 'Groq', cerebras: 'Cerebras', openai: 'OpenAI', mistral: 'Mistral' };
+
+  function getKey(){ try { return (localStorage.getItem(LS_KEY) || '').trim(); } catch(e){ return ''; } }
+  function nm(p){ return NAMES[p] || p || '—'; }
+  function notif(t, type){ try { showNotif(t, type || 'success'); } catch(e){} }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function licOk(){ try { return typeof isLicenseValid === 'function' ? isLicenseValid() : true; } catch(e){ return false; } }
+  function bUrl(){ try { return backendUrl; } catch(e){ return ''; } }
+  function lTok(){ try { return licenseToken; } catch(e){ return ''; } }
+
+  // ---------- 1) تحديث نموذج Gemini المتوقف في سلسلة التبديل وفي بطاقة الاختيار ----------
+  function fixGeminiModel(){
+    try { FALLBACK_CHAIN.forEach(function(f){ if (f.provider === 'gemini' && /^gemini-2\.0-flash/.test(f.model)) f.model = GEMINI_TEXT; }); } catch(e){}
+    try { if (currentModel && currentModel.provider === 'gemini' && /^gemini-2\.0-flash/.test(currentModel.model)) currentModel.model = GEMINI_TEXT; } catch(e){}
+    document.querySelectorAll('.model-card[onclick*="gemini-2.0-flash"]').forEach(function(c){
+      c.setAttribute('onclick', c.getAttribute('onclick').replace('gemini-2.0-flash', GEMINI_TEXT));
+      var d = c.querySelector('.model-desc'); if (d) d.textContent = GEMINI_TEXT + ' — سريع ومجاني، ويقرأ الصور';
+    });
+  }
+  if (typeof window.selectModel === 'function' && !window.selectModel.__aiv) {
+    var _sel = window.selectModel;
+    window.selectModel = function(provider, model, el){
+      if (provider === 'gemini' && /^gemini-2\.0-flash/.test(model || '')) model = GEMINI_TEXT;
+      return _sel.call(this, provider, model, el);
+    };
+    window.selectModel.__aiv = true;
+  }
+
+  // ---------- 2) أدوات الرسائل ----------
+  function hasImage(messages){
+    return Array.isArray(messages) && messages.some(function(m){
+      return m && Array.isArray(m.content) && m.content.some(function(p){ return p && (p.type === 'image' || p.type === 'image_url'); });
+    });
+  }
+  function toGeminiParts(content){
+    if (typeof content === 'string') return [{ text: content }];
+    var parts = [];
+    (content || []).forEach(function(p){
+      if (!p) return;
+      if (p.type === 'text') parts.push({ text: p.text || '' });
+      else if (p.type === 'image' && p.source) parts.push({ inline_data: { mime_type: p.source.media_type || 'image/jpeg', data: p.source.data } });
+      else if (p.type === 'image_url' && p.image_url) {
+        var m = String(p.image_url.url || '').match(/^data:([^;]+);base64,(.*)$/);
+        if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      }
+    });
+    return parts;
+  }
+
+  // ---------- 3) Gemini مباشرة بمفتاح الأستاذ (يبقى المفتاح في هذا المتصفح فقط) ----------
+  function gErr(status, data){
+    var msg = (data && data.error && data.error.message) || ('HTTP ' + status);
+    var reason = JSON.stringify((data && data.error && data.error.details) || '');
+    if (/API_KEY_INVALID|API key not valid/i.test(msg + reason)) return new Error('مفتاح Gemini غير صحيح');
+    if (status === 429) return new Error('تجاوزت الحصة المجانية لـ Gemini مؤقتًا — أعيدي المحاولة بعد دقيقة');
+    if (status === 403) return new Error('مفتاح Gemini غير مسموح له (فعّلي Gemini API في حسابك)');
+    var e = new Error('Gemini: ' + msg); e.status = status; return e;
+  }
+  function rank(name){
+    var i = PREF.indexOf(name); if (i >= 0) return i;
+    var v = (name.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1];
+    return 100 - (v ? parseFloat(v) * 10 : 0) + (/lite/.test(name) ? 5 : 0) + (/preview/.test(name) ? 3 : 0);
+  }
+  async function geminiModels(key, fresh){
+    if (!fresh) { try { var c = JSON.parse(localStorage.getItem(LS_MODELS) || 'null'); if (c && c.k === key.slice(-6) && c.m && c.m.length && Date.now() - c.t < 3 * 86400000) return c.m; } catch(e){} }
+    var resp = await fetch(GEMINI + '/models?pageSize=1000', { headers: { 'x-goog-api-key': key } });
+    var data = {}; try { data = await resp.json(); } catch(e){}
+    if (!resp.ok) { var er = gErr(resp.status, data); if (/غير صحيح|غير مسموح/.test(er.message)) throw er; return PREF.slice(0, 4); }
+    var list = (data.models || []).filter(function(m){
+      var n = String(m.name || '').replace(/^models\//, '');
+      return /^gemini-/.test(n) && /flash/.test(n) && !/(image|tts|audio|live|embed|thinking|exp|robotics|computer)/.test(n) &&
+        (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0;
+    }).map(function(m){ return String(m.name).replace(/^models\//, ''); });
+    list.sort(function(a, b){ return rank(a) - rank(b); });
+    if (!list.length) list = PREF.slice(0, 4);
+    try { localStorage.setItem(LS_MODELS, JSON.stringify({ k: key.slice(-6), t: Date.now(), m: list.slice(0, 4) })); } catch(e){}
+    return list.slice(0, 4);
+  }
+  async function geminiDirect(key, system, messages){
+    var contents = (messages || []).map(function(m){ return { role: m.role === 'assistant' ? 'model' : 'user', parts: toGeminiParts(m.content) }; });
+    var body = { contents: contents, generationConfig: { temperature: 0.2, maxOutputTokens: 8192 } };
+    if (system) body.system_instruction = { parts: [{ text: system }] };
+    var models = await geminiModels(key), lastErr = null, tried404 = false;
+    for (var i = 0; i < models.length; i++) {
+      var resp = await fetch(GEMINI + '/models/' + encodeURIComponent(models[i]) + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
+      });
+      var data = {}; try { data = await resp.json(); } catch(e){}
+      if (!resp.ok) {
+        lastErr = gErr(resp.status, data);
+        if (resp.status === 404 || resp.status === 400 && /model/i.test(lastErr.message)) { tried404 = true; continue; }
+        if (resp.status >= 500) continue;
+        throw lastErr;
+      }
+      var cand = (data.candidates || [])[0];
+      var text = cand && cand.content && (cand.content.parts || []).map(function(p){ return p.thought ? '' : (p.text || ''); }).join('');
+      if (text && text.trim()) return { reply: text, model: models[i] };
+      if (data.promptFeedback && data.promptFeedback.blockReason) throw new Error('رفض Gemini الصورة (' + data.promptFeedback.blockReason + ')');
+      lastErr = new Error('رد فارغ من ' + models[i]);
+    }
+    if (tried404) { try { localStorage.removeItem(LS_MODELS); } catch(e){} }
+    throw lastErr || new Error('تعذّر الاتصال بـ Gemini');
+  }
+
+  // ---------- 4) عبر الخادم: Claude أولاً ثم مزوّدون يقرؤون الصور فقط ----------
+  async function backendVision(system, messages){
+    var url = bUrl();
+    if (!url) throw new Error('لم يتم إعداد رابط الخادم');
+    var resp = await fetch(url + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + lTok() },
+      body: JSON.stringify({ provider: 'claude', model: 'claude-sonnet-4-6', system: system, messages: messages, fallbacks: VISION_FALLBACKS })
+    });
+    var data = {}; try { data = await resp.json(); } catch(e){}
+    if (resp.status === 401) { try { clearLicense(); } catch(e){} throw new Error('انتهت صلاحية الترخيص — يرجى تسجيل الدخول من جديد'); }
+    if (!resp.ok || data.error) throw new Error(data.error || ('خطأ خادم: ' + resp.status));
+    var used = data.usedProvider || 'claude';
+    if (NO_VISION[used]) throw new Error('أجاب الخادم عبر ' + nm(used) + ' وهو لا يقرأ الصور');
+    if (!String(data.reply || '').trim()) throw new Error('رد فارغ من الخادم');
+    return { reply: data.reply, provider: used };
+  }
+
+  // ---------- 5) المسار الموحّد لقراءة الصور ----------
+  async function visionAI(system, messages){
+    if (!licOk()) throw new Error('انتهت صلاحية الترخيص أو لم يتم تسجيل الدخول — يرجى تسجيل الدخول من جديد');
+    var errs = [], key = getKey();
+    if (key) {
+      try { var g = await geminiDirect(key, system, messages); window.doniaVisionLast = { route: 'gemini-key', model: g.model, at: Date.now() }; return g.reply; }
+      catch(e){ errs.push('مفتاح Gemini الخاص بك: ' + e.message); }
+    }
+    try {
+      var b = await backendVision(system, messages);
+      window.doniaVisionLast = { route: 'server', provider: b.provider, at: Date.now() };
+      if (b.provider !== 'claude') notif('ℹ️ قُرئت الصورة عبر ' + nm(b.provider) + ' (Claude غير متاح على الخادم)', 'success');
+      return b.reply;
+    } catch(e){ errs.push('الخادم: ' + e.message); }
+    window.doniaVisionLast = { route: 'none', errs: errs, at: Date.now() };
+    var e2 = new Error('تعذّرت قراءة الصورة. DeepSeek (المزوّد الافتراضي) لا يقرأ الصور، وقراءة الصور تحتاج Gemini أو Claude. الحل السريع: الإعدادات ← «قراءة الصور بالذكاء الاصطناعي» ← ضعي مفتاح Gemini المجاني. [' + errs.join(' | ') + ']');
+    e2.aivErrs = errs; throw e2;
+  }
+  window.doniaVisionAI = visionAI;
+
+  // ---------- 6) استبدال callBackendAI: الصور ← مسار الصور، والنصوص ← كما كانت (DeepSeek) ----------
+  if (typeof window.callBackendAI === 'function' && !window.callBackendAI.__aiv) {
+    window.callBackendAI = async function(provider, model, systemPrompt, messages){
+      if (hasImage(messages)) return visionAI(systemPrompt, messages);
+      // نفس السلوك الأصلي مع تصحيح رسالة التبديل (كانت تذكر Gemini دائمًا)
+      if (!bUrl()) throw new Error('لم يتم إعداد رابط الخادم الخلفي في الإعدادات');
+      if (!licOk()) throw new Error('انتهت صلاحية الترخيص أو لم يتم تسجيل الدخول — يرجى تسجيل الدخول من جديد');
+      fixGeminiModel();
+      var fallbacks = FALLBACK_CHAIN.filter(function(f){ return !(f.provider === provider && f.model === model); });
+      var resp = await fetch(bUrl() + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + lTok() },
+        body: JSON.stringify({ provider: provider, model: model, system: systemPrompt, messages: messages, fallbacks: fallbacks })
+      });
+      var data = {}; try { data = await resp.json(); } catch(e){}
+      if (resp.status === 401) { try { clearLicense(); } catch(e){} throw new Error('انتهت صلاحية الترخيص — يرجى تسجيل الدخول من جديد'); }
+      if (!resp.ok || data.error) throw new Error(data.error || ('خطأ خادم: ' + resp.status));
+      if (data.usedProvider && data.usedProvider !== provider) notif('⚠️ تعذّر الوصول إلى ' + nm(provider) + '، تم التبديل تلقائيًا إلى ' + nm(data.usedProvider) + ' — قد تختلف جودة الرد قليلاً', 'error');
+      return data.reply || '';
+    };
+    window.callBackendAI.__aiv = true;
+  }
+
+  // ---------- 7) ماسح الوثائق: زر اختيار صورة من الجهاز ----------
+  function resizeFile(file, max){
+    return new Promise(function(res, rej){
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function(){ var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.88)); };
+      img.onerror = function(){ URL.revokeObjectURL(u); rej(new Error('تعذّرت قراءة الصورة')); };
+      img.src = u;
+    });
+  }
+  function addPickButton(){
+    if (document.getElementById('aiv-pick-btn')) return;
+    var send = document.querySelector('button[onclick="sendCapturedToAI()"]');
+    if (!send) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn btn-blue'; btn.id = 'aiv-pick-btn'; btn.textContent = '🖼️ صورة من الجهاز';
+    btn.title = 'اختيار صورة ورقة الإجابة من المعرض أو الملفات';
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'aiv-pick-input'; inp.style.display = 'none';
+    btn.addEventListener('click', function(){ inp.click(); });
+    inp.addEventListener('change', async function(){
+      var f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+      try {
+        var url = await resizeFile(f, 1800);
+        capturedImageData = url;
+        var wrap = document.getElementById('captured-doc-wrap');
+        if (wrap) wrap.innerHTML = '<img src="' + url + '" style="max-width:100%;border-radius:var(--radius-sm);" alt="صورة الورقة">';
+        notif('🖼️ تم تحميل الصورة — اضغطي «🤖 إرسال للذكاء الاصطناعي»');
+      } catch(e){ notif('❌ ' + e.message, 'error'); }
+    });
+    send.parentNode.insertBefore(btn, send);
+    send.parentNode.appendChild(inp);
+  }
+
+  // ---------- 8) بطاقة الإعدادات ----------
+  function routeHtml(){
+    var key = getKey(), last = window.doniaVisionLast, h = '';
+    h += key ? '<div class="aiv-ok">✅ مفتاح Gemini محفوظ في هذا المتصفح — يُستعمل أولاً لقراءة الصور.</div>'
+             : '<div class="aiv-warn">⚠️ لا يوجد مفتاح Gemini — قراءة الصور تعتمد على الخادم (Claude أو Gemini إن كان مفعّلاً هناك).</div>';
+    h += '<div>📝 النصوص (المحادثة، التحضير...) تبقى على المزوّد المختار (DeepSeek افتراضيًا).</div>';
+    if (last) {
+      if (last.route === 'gemini-key') h += '<div class="aiv-ok">آخر قراءة صورة: نجحت عبر مفتاحك (' + esc(last.model) + ').</div>';
+      else if (last.route === 'server') h += '<div class="aiv-ok">آخر قراءة صورة: نجحت عبر الخادم (' + esc(nm(last.provider)) + ').</div>';
+      else h += '<div class="aiv-bad">آخر قراءة صورة فشلت: ' + esc((last.errs || []).join(' | ')) + '</div>';
+    }
+    return h;
+  }
+  function refreshCard(){ var s = document.getElementById('aiv-status'); if (s) s.innerHTML = routeHtml(); }
+  function testImage(){
+    var c = document.createElement('canvas'); c.width = 480; c.height = 200;
+    var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 200);
+    g.fillStyle = '#111'; g.font = 'bold 64px Arial'; g.textAlign = 'center'; g.fillText('14,5 / 20', 240, 120);
+    return c.toDataURL('image/jpeg', 0.9).split(',')[1];
+  }
+  async function runTest(){
+    var out = document.getElementById('aiv-test-out'); if (!out) return;
+    out.className = ''; out.textContent = '⏳ جارٍ إرسال صورة تجريبية مكتوب فيها 14,5 / 20 ...';
+    var msgs = [{ role: 'user', content: [
+      { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: testImage() } },
+      { type: 'text', text: 'What number is written in this image? Answer with the exact text only.' } ] }];
+    try {
+      var r = await visionAI(undefined, msgs);
+      var ok = /14[.,]5/.test(r);
+      out.className = ok ? 'aiv-ok' : 'aiv-warn';
+      out.textContent = (ok ? '✅ قراءة الصور تعمل. الرد: ' : '⚠️ وصل رد لكنه غير متوقع: ') + String(r).trim().slice(0, 200);
+    } catch(e){ out.className = 'aiv-bad'; out.textContent = '❌ ' + e.message; }
+    refreshCard();
+  }
+  function buildCard(){
+    var page = document.getElementById('page-settings');
+    if (!page || document.getElementById('aiv-card')) return;
+    var card = document.createElement('div');
+    card.className = 'card'; card.id = 'aiv-card'; card.style.marginBottom = '20px';
+    card.innerHTML =
+      '<div class="card-title"><span class="card-title-icon">🔍</span> قراءة الصور بالذكاء الاصطناعي</div>' +
+      '<div class="aiv-note">تُستعمل في <b>📝 تصحيح ورقة الإجابة</b> (ماسح الوثائق) و<b>📷 تصوير كشف النقاط</b>. DeepSeek لا يقرأ الصور، لذلك تُرسل الصور تلقائيًا إلى Gemini أو Claude، وتبقى بقية الميزات على DeepSeek.<br>' +
+      'مفتاح Gemini مجاني: افتحي <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key ← انسخيه هنا. يبقى المفتاح في هذا المتصفح فقط ويُرسل إلى Google وحدها.</div>' +
+      '<div class="aiv-row"><input type="password" class="field-input" id="aiv-key" placeholder="AIza..." autocomplete="off" spellcheck="false">' +
+      '<button type="button" class="btn" id="aiv-eye" title="إظهار/إخفاء">👁️</button></div>' +
+      '<div class="aiv-row"><button type="button" class="btn btn-green" id="aiv-save">💾 حفظ المفتاح</button>' +
+      '<button type="button" class="btn btn-blue" id="aiv-test">🧪 اختبار قراءة صورة</button>' +
+      '<button type="button" class="btn btn-danger" id="aiv-del">🗑️ حذف المفتاح</button></div>' +
+      '<div id="aiv-test-out"></div>' +
+      '<div class="aiv-status" id="aiv-status"></div>';
+    var models = Array.prototype.find.call(page.querySelectorAll('.card'), function(c){ return /نماذج الذكاء الاصطناعي/.test((c.querySelector('.card-title') || {}).textContent || ''); });
+    if (models) page.insertBefore(card, models); else page.appendChild(card);
+    var inp = card.querySelector('#aiv-key');
+    inp.value = getKey();
+    card.querySelector('#aiv-eye').addEventListener('click', function(){ inp.type = inp.type === 'password' ? 'text' : 'password'; });
+    card.querySelector('#aiv-save').addEventListener('click', function(){
+      var v = inp.value.trim();
+      if (!v) return notif('⚠️ ألصقي المفتاح أولاً', 'warn');
+      if (!/^[A-Za-z0-9_\-]{20,}$/.test(v)) return notif('⚠️ شكل المفتاح غير صحيح — يبدأ عادة بـ AIza', 'warn');
+      localStorage.setItem(LS_KEY, v); localStorage.removeItem(LS_MODELS); refreshCard(); notif('✅ تم حفظ مفتاح Gemini — جرّبي «اختبار قراءة صورة»');
+    });
+    card.querySelector('#aiv-del').addEventListener('click', function(){
+      localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_MODELS); inp.value = ''; refreshCard(); notif('🗑️ تم حذف مفتاح Gemini من هذا المتصفح');
+    });
+    card.querySelector('#aiv-test').addEventListener('click', runTest);
+    refreshCard();
+  }
+
+  function init(){ fixGeminiModel(); addPickButton(); buildCard(); setTimeout(function(){ fixGeminiModel(); addPickButton(); buildCard(); }, 1500); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 80); }); else setTimeout(init, 80);
+})();
+</script>
+<!-- ===== /DONIA · قراءة الصور بالذكاء الاصطناعي v1 ===== -->
 </body>
 </html>
