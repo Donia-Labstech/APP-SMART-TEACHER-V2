@@ -1,16 +1,26 @@
 {
-  "name": "DONIA SMART TEACHER",
-  "short_name": "DONIA",
-  "description": "منصة المعلم الذكي — حلول ذكية مبتكرة لأجلكم",
-  "start_url": ".",
-  "scope": ".",
+  "id": "/",
+  "name": "DONIA SMART TEACHER - منصة المعلم الذكي",
+  "short_name": "المعلم الذكي",
+  "description": "منصة المعلم الذكي — مساعد ذكي للأستاذ: تحضير الدروس والاختبارات بالذكاء الاصطناعي، تقييم التلاميذ، الحضور والغياب، والمخابر الافتراضية.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#080c1a",
-  "theme_color": "#00b4ff",
+  "orientation": "any",
+  "background_color": "#050c2b",
+  "theme_color": "#0f2f8f",
   "lang": "ar",
   "dir": "rtl",
+  "categories": ["education", "productivity"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/phone-dashboard.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "لوحة التحكم" },
+    { "src": "/screenshots/phone-ai.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "المساعد الذكي" },
+    { "src": "/screenshots/phone-labs.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "المخابر الافتراضية" }
   ]
 }

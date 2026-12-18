@@ -8270,5 +8270,120 @@ body:not(:has(#app.active)) #dst-fab,body:has(.sidebar.open) #dst-fab{display:no
 })();
 </script>
 <!-- ===== /DONIA · قراءة الصور بالذكاء الاصطناعي v1 ===== -->
+<!-- ===== DONIA · جاهزية Google Play v1 ===== -->
+<style id="play-ready-v1">
+.dpr-flag{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:3px 10px;border-radius:14px;border:1px solid var(--border,#2a3a6a);background:transparent;color:var(--text3,#8a96b8);font:inherit;font-size:.72rem;cursor:pointer}
+.dpr-flag:hover{color:var(--danger,#ff5a5a);border-color:var(--danger,#ff5a5a)}
+.dpr-ov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.dpr-box{width:min(440px,100%);max-height:90vh;overflow:auto;background:var(--card,#101a3a);color:var(--text,#fff);border:1px solid var(--border,#2a3a6a);border-radius:16px;padding:18px;direction:rtl}
+.dpr-box h3{margin:0 0 10px;font-size:1rem}
+.dpr-box label{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:.85rem;cursor:pointer}
+.dpr-box textarea{width:100%;min-height:80px;margin-top:8px;border-radius:10px;border:1px solid var(--border,#2a3a6a);background:transparent;color:inherit;padding:8px;font:inherit;box-sizing:border-box}
+.dpr-row{display:flex;gap:8px;justify-content:flex-start;margin-top:12px;flex-wrap:wrap}
+.dpr-row button{padding:9px 16px;border-radius:10px;border:0;font:inherit;font-weight:700;cursor:pointer;min-height:40px}
+.dpr-send{background:var(--danger,#e04848);color:#fff}
+.dpr-cancel{background:var(--bg2,#1b2650);color:var(--text,#fff)}
+</style>
+<script id="play-ready-v1-js">
+(function(){
+  'use strict';
+  // 1) هل التطبيق مفتوح من تطبيق أندرويد (Google Play)؟
+  var PKG = 'online.donialabstech.teacher';
+  var isApp = false;
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('source') === 'twa') sessionStorage.setItem('donia_twa', '1');
+    if ((document.referrer || '').indexOf('android-app://' + PKG) === 0) sessionStorage.setItem('donia_twa', '1');
+    isApp = sessionStorage.getItem('donia_twa') === '1';
+  } catch (e) {}
+  window.DONIA_IS_PLAY_APP = isApp;
+  if (isApp) document.documentElement.classList.add('donia-play-app');
+
+  // 2) رابط سياسة الخصوصية على نفس النطاق
+  function fixPolicyLinks(root){
+    (root || document).querySelectorAll('a[href*="privacy-policy.html"]').forEach(function(a){ a.href = '/privacy.html'; });
+  }
+
+  // 3) داخل تطبيق Google Play: لا روابط شراء أو تجديد خارج المتجر (سياسة المدفوعات)
+  function neutralizePurchase(root){
+    if (!isApp) return;
+    var r = root || document;
+    var b = document.getElementById('trial-reminder-banner');
+    if (b && !b.dataset.dpr) {
+      b.dataset.dpr = '1';
+      b.querySelectorAll('a').forEach(function(a){ a.remove(); });
+      var s = b.querySelector('span');
+      if (s) s.textContent = s.textContent.split('—')[0].trim();
+    }
+    r.querySelectorAll('div').forEach(function(d){
+      if (d.children.length > 3) return;
+      var t = d.textContent || '';
+      if (t.indexOf('لم تحصلي على كود بعد') === 0 && !d.dataset.dpr) { d.dataset.dpr='1'; d.textContent = 'أدخلي كود الترخيص الخاص بك.'; }
+    });
+    r.querySelectorAll('.card').forEach(function(c){
+      if (c.dataset.dpr) return;
+      var w = c.innerHTML;
+      if (w.indexOf('أو تجديد الترخيص') > -1) { c.dataset.dpr='1'; c.innerHTML = w.replace('أو مشكلة تقنية أو تجديد الترخيص', 'أو مشكلة تقنية'); fixPolicyLinks(c); }
+    });
+  }
+
+  // 4) زر الإبلاغ عن محتوى الذكاء الاصطناعي (سياسة المحتوى المولَّد بالذكاء الاصطناعي)
+  var REPORT_TO = 'contact@donialabstech.online';
+  function openReport(text){
+    var ov = document.createElement('div'); ov.className = 'dpr-ov';
+    ov.innerHTML = '<div class="dpr-box" role="dialog" aria-modal="true"><h3>🚩 الإبلاغ عن محتوى</h3>'
+      + '<div style="font-size:.8rem;color:var(--text3,#8a96b8)">ساعدينا على تحسين المساعد. اختاري السبب:</div>'
+      + ['محتوى غير لائق أو مسيء','معلومة خاطئة','محتوى غير مناسب للتلاميذ','سبب آخر'].map(function(x,i){return '<label><input type="radio" name="dpr-r" value="'+x+'"'+(i===0?' checked':'')+'> '+x+'</label>';}).join('')
+      + '<textarea placeholder="ملاحظة (اختياري)"></textarea>'
+      + '<div class="dpr-row"><button class="dpr-send" type="button">إرسال البلاغ</button><button class="dpr-cancel" type="button">رجوع</button></div></div>';
+    document.body.appendChild(ov);
+    function close(){ ov.remove(); }
+    ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+    ov.querySelector('.dpr-cancel').onclick = close;
+    ov.querySelector('.dpr-send').onclick = function(){
+      var reason = (ov.querySelector('input[name=dpr-r]:checked')||{}).value || '';
+      var note = ov.querySelector('textarea').value || '';
+      var body = 'السبب: ' + reason + '\nملاحظة: ' + note + '\n\nالمحتوى المبلَّغ عنه:\n' + String(text||'').slice(0, 1200);
+      try { var l = JSON.parse(localStorage.getItem('donia_ai_reports')||'[]'); l.push({at:new Date().toISOString(), reason:reason, note:note, text:String(text||'').slice(0,500)}); localStorage.setItem('donia_ai_reports', JSON.stringify(l.slice(-50))); } catch(e){}
+      location.href = 'mailto:' + REPORT_TO + '?subject=' + encodeURIComponent('بلاغ عن محتوى - DONIA SMART TEACHER') + '&body=' + encodeURIComponent(body);
+      close();
+      if (typeof showNotif === 'function') showNotif('✅ شكرًا، تم تجهيز البلاغ');
+    };
+  }
+  window.doniaReportContent = openReport;
+  function addFlag(msg){
+    if (!msg || msg.dataset.dprFlag || msg.classList.contains('streaming')) return;
+    if ((msg.textContent||'').trim().length < 20) return;
+    msg.dataset.dprFlag = '1';
+    var btn = document.createElement('button'); btn.type='button'; btn.className='dpr-flag'; btn.textContent='🚩 إبلاغ';
+    btn.title = 'الإبلاغ عن هذا الرد';
+    btn.onclick = function(e){ e.stopPropagation(); var c = msg.cloneNode(true); c.querySelectorAll('.dpr-flag').forEach(function(x){x.remove();}); openReport(c.textContent); };
+    msg.appendChild(btn);
+  }
+  function scanChat(){ document.querySelectorAll('#chat-msgs .msg-ai').forEach(addFlag); }
+
+  // 5) بطاقة في الإعدادات
+  function settingsCard(){
+    var page = document.getElementById('page-settings');
+    if (!page || document.getElementById('dpr-card')) return;
+    var c = document.createElement('div'); c.className='card'; c.id='dpr-card'; c.style.marginTop='16px';
+    c.innerHTML = '<div class="card-title">🛡️ الخصوصية والإبلاغ</div>'
+      + '<div style="font-size:.85rem;color:var(--text2);line-height:2">بياناتك محفوظة على جهازك. إن ظهر لك محتوى غير لائق أو خاطئ من المساعد الذكي، يمكنك الإبلاغ عنه.</div>'
+      + '<div class="dpr-row"><button type="button" class="dpr-send" id="dpr-report-any">🚩 الإبلاغ عن محتوى</button>'
+      + '<a href="/privacy.html" target="_blank" class="dpr-cancel" style="padding:9px 16px;border-radius:10px;text-decoration:none;font-weight:700">📄 سياسة الخصوصية</a></div>';
+    page.appendChild(c);
+    c.querySelector('#dpr-report-any').onclick = function(){ openReport('(بلاغ عام من الإعدادات)'); };
+  }
+
+  function run(){ fixPolicyLinks(); neutralizePurchase(); scanChat(); settingsCard(); }
+  function init(){
+    run();
+    var t = null;
+    new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 250); }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(init, 120); }); else setTimeout(init, 120);
+})();
+</script>
+<!-- ===== /DONIA · جاهزية Google Play v1 ===== -->
 </body>
 </html>
