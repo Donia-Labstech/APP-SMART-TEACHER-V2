@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "online.donialabstech.teacher",
+        "sha256_cert_fingerprints": ["C6:C4:29:B3:84:5C:1E:50:41:67:25:72:9C:0A:8A:2C:AA:6C:52:37:32:E5:76:FE:97:A8:A2:D6:03:9A:23:A8"]
+      }
+    }]
