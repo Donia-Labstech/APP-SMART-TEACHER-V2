@@ -1,0 +1,18 @@
+# DONIA SMART TEACHER · نبضة مجانية تبقي خادم Render مستيقظًا
+# تطرق الخادم كل 5 دقائق (Render المجاني ينام بعد 15 دقيقة دون زيارات).
+# مجاني لأن المستودع عام. ملاحظة: GitHub قد يؤخر الجدولة أحيانًا.
+name: keep-render-awake
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Render backend
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://donia-smart-teacher-v2.onrender.com/ || echo 000)
+          echo "Render answered: $code"
