@@ -8385,5 +8385,124 @@ body:not(:has(#app.active)) #dst-fab,body:has(.sidebar.open) #dst-fab{display:no
 })();
 </script>
 <!-- ===== /DONIA · جاهزية Google Play v1 ===== -->
+<!-- ===== DONIA · ترخيص المختبرين v1 ===== -->
+<style id="tester-licence-v1">
+.dtl-btn{display:block;width:100%;margin-top:10px;padding:11px 14px;border-radius:12px;border:1px dashed var(--gold,#f5c542);background:transparent;color:var(--gold,#f5c542);font:inherit;font-weight:800;font-size:.86rem;cursor:pointer;min-height:44px}
+.dtl-btn:hover{background:rgba(245,197,66,.08)}
+.dtl-box p{font-size:.82rem;line-height:1.7;color:var(--text2,#c8d0e8);margin:0 0 8px}
+.dtl-f{display:flex;gap:6px;align-items:center;margin:8px 0}
+.dtl-f input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--border,#2a3a6a);background:transparent;color:inherit;font:inherit;font-size:.9rem;min-height:42px;box-sizing:border-box}
+.dtl-ico{flex:none;width:42px;height:42px;border-radius:10px;border:1px solid var(--border,#2a3a6a);background:transparent;color:inherit;font-size:1.05rem;cursor:pointer}
+.dtl-ico.on{border-color:var(--danger,#e04848);color:var(--danger,#e04848)}
+.dtl-msg{font-size:.8rem;margin-top:8px;min-height:1.2em}
+.dtl-key{direction:ltr;text-align:center;font:700 1.05rem/1.4 monospace;letter-spacing:1px;padding:10px;border-radius:10px;border:1px solid var(--gold,#f5c542);margin:8px 0;user-select:all}
+.dtl-go{background:var(--gold,#f5c542);color:#111}
+</style>
+<script id="tester-licence-v1-js">
+(function(){
+  'use strict';
+  // يظهر فقط داخل تطبيق Google Play (المختبرون أعضاء المجموعة)
+  var isApp = !!window.DONIA_IS_PLAY_APP;
+  try { isApp = isApp || sessionStorage.getItem('donia_twa') === '1'; } catch(e){}
+  if (!isApp) return;
+
+  var API = 'https://zximkkjuiqraatdkgasy.supabase.co/functions/v1/tester-license';
+  var INTRO = 'شكرًا لانضمامك إلى مختبري تطبيق المعلم الذكي. اكتبي اسمك وبريد Gmail الذي انضممت به إلى مجموعة المختبرين، وستحصلين فورًا على ترخيص كامل لمدة 30 يومًا.';
+
+  function speak(t){
+    try {
+      if (!window.speechSynthesis) return notif('القراءة الصوتية غير متاحة في هذا الجهاز', 'warn');
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t); u.lang = 'ar-DZ'; u.rate = 0.95;
+      var v = (speechSynthesis.getVoices()||[]).filter(function(x){ return /^ar/i.test(x.lang); })[0]; if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch(e){}
+  }
+  function notif(t, k){ if (typeof showNotif === 'function') showNotif(t, k || 'success'); }
+
+  function dictate(input, btn){
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return notif('الإدخال بالميكروفون غير متاح في هذا الجهاز', 'warn');
+    var r = new SR(); r.lang = 'ar-DZ'; r.interimResults = false; r.maxAlternatives = 1;
+    btn.classList.add('on');
+    r.onresult = function(e){ input.value = (e.results[0][0].transcript || '').trim(); };
+    r.onend = function(){ btn.classList.remove('on'); };
+    r.onerror = function(){ btn.classList.remove('on'); notif('لم أسمع جيدًا، حاولي مرة أخرى', 'warn'); };
+    try { r.start(); } catch(e){ btn.classList.remove('on'); }
+  }
+
+  function useKey(d){
+    var u = document.getElementById('login-user'), k = document.getElementById('login-license'), rm = document.getElementById('login-remember');
+    if (u && !u.value.trim()) u.value = d.teacher_name || '';
+    if (k) k.value = d.license_key;
+    if (rm) rm.checked = true;
+    try { localStorage.setItem('donia_tester_key', JSON.stringify({ k: d.license_key, exp: d.expires_at })); } catch(e){}
+    if (typeof window.doLogin === 'function') window.doLogin();
+  }
+
+  function open(){
+    var ov = document.createElement('div'); ov.className = 'dpr-ov';
+    ov.innerHTML = '<div class="dpr-box dtl-box" role="dialog" aria-modal="true">'
+      + '<h3>🧪 ترخيص المختبرين — شهر مجاني</h3>'
+      + '<p>' + INTRO + '</p>'
+      + '<div class="dtl-f"><input id="dtl-name" type="text" maxlength="60" placeholder="الاسم الكامل" autocomplete="name"><button type="button" class="dtl-ico" id="dtl-mic" title="املئي الاسم بالصوت" aria-label="املئي الاسم بالصوت">🎤</button></div>'
+      + '<div class="dtl-f"><input id="dtl-mail" type="email" dir="ltr" maxlength="120" placeholder="name@gmail.com" autocomplete="email" inputmode="email"><button type="button" class="dtl-ico" id="dtl-say" title="استمعي للشرح" aria-label="استمعي للشرح">🔊</button></div>'
+      + '<div class="dtl-msg" id="dtl-msg" aria-live="polite"></div>'
+      + '<div id="dtl-res"></div>'
+      + '<div class="dpr-row"><button class="dpr-send dtl-go" type="button" id="dtl-go">احصلي على ترخيصي</button><button class="dpr-cancel" type="button" id="dtl-x">رجوع</button></div>'
+      + '<p style="margin-top:10px;font-size:.72rem;color:var(--text3,#8a96b8)">ترخيص واحد لكل بريد، وعدد التراخيص محدود (30). نحفظ بريدك فقط لتفعيل الترخيص.</p>'
+      + '</div>';
+    document.body.appendChild(ov);
+    var $ = function(id){ return ov.querySelector('#' + id); };
+    var prev = (function(){ try { return JSON.parse(localStorage.getItem('donia_tester_key') || 'null'); } catch(e){ return null; } })();
+    var nm = document.getElementById('login-user'); if (nm && nm.value) $('dtl-name').value = nm.value;
+    function close(){ try { speechSynthesis.cancel(); } catch(e){} ov.remove(); }
+    ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+    document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape' && document.body.contains(ov)) { close(); document.removeEventListener('keydown', esc); } });
+    $('dtl-x').onclick = close;
+    $('dtl-say').onclick = function(){ speak(INTRO); };
+    $('dtl-mic').onclick = function(){ dictate($('dtl-name'), $('dtl-mic')); };
+    if (prev && prev.k) {
+      $('dtl-res').innerHTML = '<p>ترخيصك المحفوظ على هذا الجهاز:</p><div class="dtl-key">' + String(prev.k).replace(/[^A-Z0-9-]/gi,'') + '</div>';
+    }
+    $('dtl-go').onclick = async function(){
+      var btn = this, msg = $('dtl-msg');
+      var name = $('dtl-name').value.trim(), mail = $('dtl-mail').value.trim().toLowerCase();
+      if (!name) { msg.style.color = 'var(--warn,#ffb020)'; msg.textContent = 'اكتبي اسمك أولًا.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail)) { msg.style.color = 'var(--warn,#ffb020)'; msg.textContent = 'اكتبي بريد Gmail صحيحًا.'; return; }
+      btn.disabled = true; btn.textContent = '⏳ جارٍ إنشاء الترخيص...'; msg.textContent = '';
+      try {
+        var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, name: name }) });
+        var d = await r.json().catch(function(){ return {}; });
+        if (!r.ok || !d.ok) throw new Error(d.error || 'تعذّر إنشاء الترخيص الآن، حاولي بعد قليل.');
+        d.teacher_name = name;
+        var exp = d.expires_at ? new Date(d.expires_at).toLocaleDateString('ar-DZ') : '';
+        $('dtl-res').innerHTML = '<p>' + (d.existing ? 'هذا ترخيصك الذي حصلت عليه سابقًا' : '✅ تم! هذا ترخيصك') + (exp ? ' — صالح حتى ' + exp : '') + '. احتفظي به:</p>'
+          + '<div class="dtl-key">' + String(d.license_key).replace(/[^A-Z0-9-]/gi,'') + '</div>'
+          + '<div class="dpr-row"><button type="button" class="dpr-cancel" id="dtl-copy">📋 نسخ الكود</button></div>';
+        $('dtl-copy').onclick = function(){ try { navigator.clipboard.writeText(d.license_key); notif('✅ تم نسخ الكود'); } catch(e){} };
+        speak('تم إنشاء ترخيصك. جارٍ الدخول إلى المنصة.');
+        setTimeout(function(){ close(); useKey(d); }, 1600);
+      } catch(err) {
+        msg.style.color = 'var(--danger,#e04848)'; msg.textContent = '❌ ' + err.message;
+        btn.disabled = false; btn.textContent = 'احصلي على ترخيصي';
+      }
+    };
+    setTimeout(function(){ $('dtl-name').focus(); }, 50);
+  }
+  window.doniaTesterLicence = open;
+
+  function addButton(){
+    var lb = document.getElementById('login-btn');
+    if (!lb || document.getElementById('dtl-open')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.id = 'dtl-open'; b.className = 'dtl-btn';
+    b.textContent = '🧪 أنا مختبِر في Google Play — فعّلي شهرًا مجانًا';
+    b.onclick = open;
+    lb.insertAdjacentElement('afterend', b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addButton); else addButton();
+})();
+</script>
+<!-- ===== /DONIA · ترخيص المختبرين v1 ===== -->
 </body>
 </html>
