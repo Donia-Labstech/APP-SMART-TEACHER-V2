@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مختبر الأشكال ثلاثية الأبعاد | DONIA SMART TEACHER</title>
+<meta name="description" content="مختبر تفاعلي للأشكال الهندسية: دوّر الشكل، افرد شبكته، وغيّر أبعاده لترى المساحة والحجم مباشرة.">
+<meta name="theme-color" content="#0f1720">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1720;--panel:#16212d;--line:#24364a;--ink:#eef4f8;--mute:#9db0c2;--gold:#e6b035;--green:#2ee59d;--blue:#4aa8ff;--red:#ff5a6a;--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+h1{font-family:Cairo,sans-serif;font-size:1.25rem;margin:0;line-height:1.3}
+h1 small{display:block;font-size:.78rem;color:var(--mute);font-weight:600;font-family:'IBM Plex Sans Arabic',sans-serif}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;margin-bottom:6px}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.9rem;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:40px}
+.chip small{color:var(--mute);font-weight:400;font-size:.72rem;direction:ltr}
+.chip[aria-pressed="true"]{background:linear-gradient(135deg,#1f6f52,#18503e);border-color:var(--green)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+.stage{position:relative;background:radial-gradient(circle at 50% 35%,#1c2c3c,#0b1219 75%);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-height:340px;height:min(62vh,560px);touch-action:none}
+@media (max-width:860px){.stage{height:52vh;min-height:300px}}
+.stage canvas{display:block;width:100%;height:100%;outline:none}
+.stage .hint{position:absolute;bottom:10px;right:12px;left:12px;text-align:center;font-size:.78rem;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.stage .tools{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}
+.ibtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:rgba(22,33,45,.85);color:var(--ink);font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ibtn[aria-pressed="true"]{border-color:var(--green);color:var(--green)}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:.9rem}
+.unfold{position:absolute;bottom:34px;right:12px;left:62px;display:flex;align-items:center;gap:10px;background:rgba(15,23,32,.75);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.unfold label{font-size:.8rem;color:var(--mute);white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-family:Cairo,sans-serif;font-size:1.05rem;margin:0}
+.dim{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.dim label{font-size:.86rem}
+.dim output{font-weight:700;color:var(--gold);direction:ltr;min-width:62px;text-align:left}
+.dim input{grid-column:1/-1}
+input[type=range]{width:100%;accent-color:var(--green);height:28px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{background:#0f1a24;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:1.15rem;color:var(--green);direction:ltr}
+.stat span{font-size:.72rem;color:var(--mute)}
+.formulas{display:flex;flex-direction:column;gap:6px}
+.fx{background:#0f1a24;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fx .t{font-size:.78rem;color:var(--mute)}
+.fx .f{font-weight:600;margin-top:2px;unicode-bidi:plaintext;text-align:right}
+.fx .c{direction:ltr;text-align:left;color:var(--gold);font-weight:700;margin-top:2px;font-size:.95rem}
+.note{font-size:.76rem;color:var(--mute)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:1px solid var(--line);background:#1c2a38;color:var(--ink);border-radius:12px;padding:10px 8px;font-weight:600;font-size:.86rem;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover,.btn:focus-visible{border-color:var(--blue)}
+.btn.primary{background:linear-gradient(135deg,#1f8a62,#156548);border-color:#2ee59d55}
+.btn.gold{background:linear-gradient(135deg,#b88a1e,#8d6812);border-color:#e6b03555}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.on{border-color:var(--red);color:#ffd3d8}
+.mic-heard{font-size:.8rem;color:var(--mute);min-height:1.2em}
+footer{margin-top:12px;text-align:center;font-size:.78rem;color:var(--mute)}
+footer a{color:var(--gold);text-decoration:none}
+/* نافذة */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal.show{display:flex}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;padding:16px;max-height:92vh;overflow:auto;position:relative}
+.sheet h3{font-family:Cairo,sans-serif;margin:0 0 8px;font-size:1.1rem}
+.x{position:absolute;top:10px;left:10px}
+.qrbox{background:#fff;border-radius:16px;padding:12px;max-width:260px;margin:8px auto}
+.qrbox svg,.qrbox img{width:100%;height:auto;display:block}
+.url{direction:ltr;font-size:.75rem;color:var(--mute);word-break:break-all;text-align:center;margin-bottom:10px}
+.q{font-size:1.02rem;line-height:1.7;margin:6px 0 10px}
+.ans{display:flex;gap:8px}
+.ans input{flex:1;min-width:0;background:#0f1a24;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:10px;font-size:1.05rem;direction:ltr;text-align:left}
+.res{margin-top:10px;border-radius:12px;padding:10px;font-size:.92rem;line-height:1.7;display:none}
+.res.ok{display:block;background:#123b2c;border:1px solid #2ee59d66}
+.res.no{display:block;background:#3b1a20;border:1px solid #ff5a6a66}
+.score{font-size:.8rem;color:var(--mute);margin-top:8px;text-align:center}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#0b1219;border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:.88rem;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+/* وضع العرض على السبورة */
+.board{display:none;position:absolute;top:12px;right:12px;left:64px;pointer-events:none;flex-direction:column;gap:8px;align-items:flex-end}
+.board .bt{font-family:Cairo,sans-serif;font-size:clamp(1.4rem,3vw,2.6rem);text-shadow:0 2px 10px #000}
+.board .bs{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.board .bs div{background:rgba(11,18,25,.8);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:clamp(1rem,2.2vw,1.8rem)}
+.board .bs b{color:var(--gold);direction:ltr;display:inline-block}
+body.present .wrap{max-width:none;padding:0}
+body.present header,body.present .chips,body.present .panel,body.present footer{display:none}
+body.present .main{display:block}
+body.present .stage{height:100vh;height:100dvh;border-radius:0;border:0}
+body.present .board{display:flex}
+body.present .hint{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧊 مختبر الأشكال ثلاثية الأبعاد<small>دوّر الشكل، افرد شبكته، وغيّر أبعاده لترى المساحة والحجم مباشرة</small></h1>
+  </header>
+
+  <nav class="chips" id="chips" aria-label="اختر الشكل"></nav>
+
+  <div class="main">
+    <section class="stage" id="stage" aria-label="الشكل ثلاثي الأبعاد">
+      <div class="loading" id="loading">جارٍ تحميل المختبر…</div>
+      <div class="tools">
+        <button class="ibtn" id="t-rot" aria-pressed="true" title="تدوير تلقائي" aria-label="تدوير تلقائي">⟳</button>
+        <button class="ibtn" id="t-zin" title="تكبير" aria-label="تكبير">＋</button>
+        <button class="ibtn" id="t-zout" title="تصغير" aria-label="تصغير">－</button>
+        <button class="ibtn" id="t-reset" title="إعادة الوضع" aria-label="إعادة الوضع">⌂</button>
+        <button class="ibtn" id="t-present" title="عرض على السبورة" aria-label="عرض على السبورة">⛶</button>
+      </div>
+      <div class="board" id="board" aria-hidden="true"><div class="bt" id="b-title"></div><div class="bs" id="b-stats"></div></div>
+      <div class="unfold" id="unfold-row">
+        <label for="unfold">الشبكة</label>
+        <input type="range" id="unfold" min="0" max="100" value="0" aria-label="فرد الشبكة">
+      </div>
+      <div class="hint" id="hint">اسحب لتدوير الشكل • استعمل إصبعين أو عجلة الفأرة للتكبير</div>
+    </section>
+
+    <aside class="panel">
+      <h2 id="p-title"></h2>
+      <div id="dims"></div>
+      <div class="stats" id="stats"></div>
+      <div class="formulas" id="formulas"></div>
+      <div class="note">π ≈ 3.14 • الوحدة: سنتيمتر (cm)</div>
+      <div class="actions">
+        <button class="btn primary" id="a-net">📐 افرد الشبكة</button>
+        <button class="btn" id="a-read">🔊 اقرأ</button>
+        <button class="btn gold" id="a-ex">✏️ تمرين بنقرة</button>
+        <button class="btn" id="a-qr">📲 رمز QR</button>
+        <button class="btn" id="a-pdf">🖨️ شبكة للطباعة</button>
+        <button class="btn" id="a-mic">🎤 أوامر صوتية</button>
+      </div>
+      <div class="mic-heard" id="heard" aria-live="polite"></div>
+    </aside>
+  </div>
+  <footer>من <a href="https://teacher.donialabstech.online" target="_blank" rel="noopener">DONIA SMART TEACHER</a> · DONIA LABS TECH</footer>
+</div>
+
+<div class="modal" id="m-qr" role="dialog" aria-modal="true" aria-labelledby="qr-h">
+  <div class="sheet" style="text-align:center">
+    <button class="ibtn x" data-close aria-label="إغلاق">✕</button>
+    <h3 id="qr-h">📲 امسح لفتح الشكل</h3>
+    <div class="note" id="qr-sub"></div>
+    <div class="qrbox" id="qr-box"></div>
+    <div class="url" id="qr-url"></div>
+    <div class="actions">
+      <button class="btn primary" id="qr-dl">⬇️ تحميل الصورة</button>
+      <button class="btn" id="qr-share">📤 مشاركة الرابط</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m-ex" role="dialog" aria-modal="true" aria-labelledby="ex-h">
+  <div class="sheet">
+    <button class="ibtn x" data-close aria-label="إغلاق">✕</button>
+    <h3 id="ex-h">✏️ تمرين بنقرة</h3>
+    <div class="q" id="ex-q"></div>
+    <div class="ans">
+      <input id="ex-in" inputmode="decimal" autocomplete="off" placeholder="جوابك" aria-label="جوابك">
+      <button class="btn primary" id="ex-check">تحقّق</button>
+    </div>
+    <div class="res" id="ex-res" aria-live="polite"></div>
+    <div class="actions" style="margin-top:10px">
+      <button class="btn gold" id="ex-new">🎲 تمرين جديد</button>
+      <button class="btn" id="ex-read">🔊 اقرأ السؤال</button>
+    </div>
+    <div class="score" id="ex-score"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* الصوت: نستعمل صوت التطبيق إن كان المختبر داخله، وإلا نحمّل ملف الصوت نفسه */
+(function(){
+  var p=null; try{ if(window.parent!==window && window.parent.DONIA_VOICE) p=window.parent.DONIA_VOICE; }catch(e){}
+  if(p){ window.GEO_VOICE=p; return; }
+  var s=document.createElement('script'); s.src='donia-voice.js'; s.onload=function(){ window.GEO_VOICE=window.DONIA_VOICE; }; document.head.appendChild(s);
+})();
+</script>
+<script src="libs/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var PI=3.14, TAU=Math.PI*2;
+function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){e.classList.remove('show');},2600); }
+function fmt(x){ var r=Math.round(x*100)/100; return (Math.abs(r-Math.round(r))<1e-9? String(Math.round(r)) : r.toFixed(2).replace(/0$/,'')); }
+function say(t){ var V=window.GEO_VOICE; if(!V||!V.say){ toast('القراءة الصوتية غير متاحة في هذا المتصفح'); return; } V.say(t,{lang:'ar-SA'}); }
+
+/* ---------- تعريف الأشكال والقوانين ---------- */
+var SHAPES={
+ cube:{name:'المكعب',fr:'Cube',ic:'🧊',dims:[['a','طول الحرف',1,10,4]],fev:[6,12,8],net:true,
+  calc:function(d){var a=d.a;return{A:6*a*a,V:a*a*a,rows:[
+   ['المساحة الجانبية','4 × a²','4 × '+fmt(a)+'² = '+fmt(4*a*a)+' cm²'],
+   ['المساحة الكلية','6 × a²','6 × '+fmt(a)+'² = '+fmt(6*a*a)+' cm²'],
+   ['الحجم','a³',fmt(a)+'³ = '+fmt(a*a*a)+' cm³']]};},
+  speak:function(d){return 'مكعب طول حرفه '+fmt(d.a)+' سنتيمتر.';}},
+ cuboid:{name:'متوازي المستطيلات',fr:'Pavé droit',ic:'📦',dims:[['L','الطول L',1,10,6],['W','العرض l',1,10,4],['H','الارتفاع h',1,10,3]],fev:[6,12,8],net:true,
+  calc:function(d){var L=d.L,W=d.W,H=d.H,al=2*(L+W)*H,at=al+2*L*W;return{A:at,V:L*W*H,rows:[
+   ['المساحة الجانبية','2 × (L + l) × h','2 × ('+fmt(L)+' + '+fmt(W)+') × '+fmt(H)+' = '+fmt(al)+' cm²'],
+   ['المساحة الكلية','المساحة الجانبية + 2 × L × l',fmt(al)+' + 2 × '+fmt(L)+' × '+fmt(W)+' = '+fmt(at)+' cm²'],
+   ['الحجم','L × l × h',fmt(L)+' × '+fmt(W)+' × '+fmt(H)+' = '+fmt(L*W*H)+' cm³']]};},
+  speak:function(d){return 'متوازي مستطيلات طوله '+fmt(d.L)+' وعرضه '+fmt(d.W)+' وارتفاعه '+fmt(d.H)+' سنتيمتر.';}},
+ prism:{name:'الموشور القائم',sub:'قاعدته مثلث متقايس الأضلاع',fr:'Prisme droit',ic:'🔺',dims:[['a','ضلع القاعدة a',1,10,4],['h','الارتفاع h',1,12,6]],fev:[5,9,6],net:true,
+  calc:function(d){var a=d.a,h=d.h,B=Math.sqrt(3)/4*a*a,al=3*a*h,at=al+2*B;return{A:at,V:B*h,rows:[
+   ['مساحة القاعدة','(√3 ÷ 4) × a²','0.433 × '+fmt(a)+'² ≈ '+fmt(B)+' cm²'],
+   ['المساحة الجانبية','محيط القاعدة × h = 3 × a × h','3 × '+fmt(a)+' × '+fmt(h)+' = '+fmt(al)+' cm²'],
+   ['المساحة الكلية','الجانبية + 2 × القاعدة',fmt(al)+' + 2 × '+fmt(B)+' ≈ '+fmt(at)+' cm²'],
+   ['الحجم','مساحة القاعدة × h',fmt(B)+' × '+fmt(h)+' ≈ '+fmt(B*h)+' cm³']]};},
+  speak:function(d){return 'موشور قائم قاعدته مثلث متقايس الأضلاع طول ضلعه '+fmt(d.a)+' سنتيمتر، وارتفاعه '+fmt(d.h)+' سنتيمتر.';}},
+ pyramid:{name:'الهرم المنتظم',sub:'قاعدته مربع',fr:'Pyramide régulière',ic:'🔻',dims:[['a','ضلع القاعدة a',1,10,4],['h','الارتفاع h',1,12,5]],fev:[5,8,5],net:true,
+  calc:function(d){var a=d.a,h=d.h,s=Math.sqrt(h*h+a*a/4),al=2*a*s,at=al+a*a;return{A:at,V:a*a*h/3,rows:[
+   ['الارتفاع الجانبي (العامد)','s = √(h² + (a ÷ 2)²)','√('+fmt(h)+'² + '+fmt(a/2)+'²) ≈ '+fmt(s)+' cm'],
+   ['المساحة الجانبية','4 × (a × s ÷ 2)','2 × '+fmt(a)+' × '+fmt(s)+' ≈ '+fmt(al)+' cm²'],
+   ['المساحة الكلية','الجانبية + a²',fmt(al)+' + '+fmt(a)+'² ≈ '+fmt(at)+' cm²'],
+   ['الحجم','(a² × h) ÷ 3','('+fmt(a)+'² × '+fmt(h)+') ÷ 3 ≈ '+fmt(a*a*h/3)+' cm³']]};},
+  speak:function(d){return 'هرم منتظم قاعدته مربع طول ضلعه '+fmt(d.a)+' سنتيمتر، وارتفاعه '+fmt(d.h)+' سنتيمتر.';}},
+ cylinder:{name:'الأسطوانة',fr:'Cylindre',ic:'🥫',dims:[['r','نصف القطر r',0.5,6,2],['h','الارتفاع h',1,12,5]],fev:[3,2,0],fevNote:'وجهان مستويان ووجه منحنٍ',net:true,
+  calc:function(d){var r=d.r,h=d.h,al=2*PI*r*h,at=al+2*PI*r*r;return{A:at,V:PI*r*r*h,rows:[
+   ['المساحة الجانبية','2 × π × r × h','2 × 3.14 × '+fmt(r)+' × '+fmt(h)+' = '+fmt(al)+' cm²'],
+   ['المساحة الكلية','الجانبية + 2 × π × r²',fmt(al)+' + 2 × 3.14 × '+fmt(r)+'² = '+fmt(at)+' cm²'],
+   ['الحجم','π × r² × h','3.14 × '+fmt(r)+'² × '+fmt(h)+' = '+fmt(PI*r*r*h)+' cm³']]};},
+  speak:function(d){return 'أسطوانة نصف قطر قاعدتها '+fmt(d.r)+' سنتيمتر، وارتفاعها '+fmt(d.h)+' سنتيمتر.';}},
+ cone:{name:'المخروط',fr:'Cône',ic:'🍦',dims:[['r','نصف القطر r',0.5,6,2.5],['h','الارتفاع h',1,12,5]],fev:[2,1,1],fevNote:'وجه مستوٍ ووجه منحنٍ، والرأس هو القمة',net:true,
+  calc:function(d){var r=d.r,h=d.h,l=Math.sqrt(r*r+h*h),al=PI*r*l,at=al+PI*r*r;return{A:at,V:PI*r*r*h/3,rows:[
+   ['المولّد','l = √(r² + h²)','√('+fmt(r)+'² + '+fmt(h)+'²) ≈ '+fmt(l)+' cm'],
+   ['المساحة الجانبية','π × r × l','3.14 × '+fmt(r)+' × '+fmt(l)+' ≈ '+fmt(al)+' cm²'],
+   ['المساحة الكلية','الجانبية + π × r²',fmt(al)+' + 3.14 × '+fmt(r)+'² ≈ '+fmt(at)+' cm²'],
+   ['الحجم','(π × r² × h) ÷ 3','(3.14 × '+fmt(r)+'² × '+fmt(h)+') ÷ 3 ≈ '+fmt(PI*r*r*h/3)+' cm³']]};},
+  speak:function(d){return 'مخروط نصف قطر قاعدته '+fmt(d.r)+' سنتيمتر، وارتفاعه '+fmt(d.h)+' سنتيمتر.';}},
+ sphere:{name:'الكرة',fr:'Sphère',ic:'⚪',dims:[['r','نصف القطر r',0.5,6,3]],fev:[1,0,0],fevNote:'وجه منحنٍ واحد',net:false,
+  calc:function(d){var r=d.r;return{A:4*PI*r*r,V:4/3*PI*r*r*r,rows:[
+   ['المساحة','4 × π × r²','4 × 3.14 × '+fmt(r)+'² = '+fmt(4*PI*r*r)+' cm²'],
+   ['الحجم','(4 ÷ 3) × π × r³','(4 ÷ 3) × 3.14 × '+fmt(r)+'³ ≈ '+fmt(4/3*PI*r*r*r)+' cm³']]};},
+  speak:function(d){return 'كرة نصف قطرها '+fmt(d.r)+' سنتيمتر.';}}
+};
+var ORDER=['cube','cuboid','prism','pyramid','cylinder','cone','sphere'];
+
+/* ---------- الحالة ---------- */
+var Q=new URLSearchParams(location.search);
+var state={shape:SHAPES[Q.get('shape')]?Q.get('shape'):'cube',d:{},u:0,target:null};
+function resetDims(k){ var d={}; SHAPES[k].dims.forEach(function(x){ var v=parseFloat(Q.get(x[0])); d[x[0]]=(k===state.shape&&!isNaN(v))?Math.min(x[3],Math.max(x[2],v)):x[4]; }); return d; }
+state.d=resetDims(state.shape);
+
+/* ---------- الواجهة ---------- */
+function renderChips(){
+  $('chips').innerHTML=ORDER.map(function(k){var s=SHAPES[k];return '<button class="chip" data-k="'+k+'" aria-pressed="'+(k===state.shape)+'"><span aria-hidden="true">'+s.ic+'</span>'+s.name+' <small>'+s.fr+'</small></button>';}).join('');
+}
+$('chips').addEventListener('click',function(e){var b=e.target.closest('.chip');if(b)setShape(b.getAttribute('data-k'));});
+
+function renderPanel(){
+  var s=SHAPES[state.shape];
+  $('p-title').textContent=s.ic+' '+s.name+(s.sub?' ('+s.sub+')':'');
+  $('dims').innerHTML=s.dims.map(function(x){return '<div class="dim"><label for="d-'+x[0]+'">'+x[1]+'</label><output id="o-'+x[0]+'">'+fmt(state.d[x[0]])+' cm</output><input type="range" id="d-'+x[0]+'" data-k="'+x[0]+'" min="'+x[2]+'" max="'+x[3]+'" step="0.5" value="'+state.d[x[0]]+'"></div>';}).join('');
+  $('a-net').disabled=!s.net; $('a-pdf').disabled=!s.net; $('unfold-row').style.display=s.net?'':'none';
+  updateStats();
+}
+$('dims').addEventListener('input',function(e){var k=e.target.getAttribute('data-k');if(!k)return;state.d[k]=parseFloat(e.target.value);$('o-'+k).textContent=fmt(state.d[k])+' cm';updateStats();rebuild(true);});
+
+function updateStats(){
+  var s=SHAPES[state.shape],c=s.calc(state.d);
+  var fev=s.fev;
+  $('stats').innerHTML='<div class="stat"><b>'+fev[0]+'</b><span>أوجه</span></div><div class="stat"><b>'+fev[1]+'</b><span>أحرف</span></div><div class="stat"><b>'+fev[2]+'</b><span>رؤوس</span></div>'+(s.fevNote?'<div class="note" style="grid-column:1/-1">'+s.fevNote+'</div>':'');
+  $('formulas').innerHTML=c.rows.map(function(r){return '<div class="fx"><div class="t">'+r[0]+'</div><div class="f">'+r[1]+'</div><div class="c">'+r[2]+'</div></div>';}).join('');
+  $('b-title').textContent=s.ic+' '+s.name;
+  $('b-stats').innerHTML='<div>المساحة الكلية: <b>'+fmt(c.A)+' cm²</b></div><div>الحجم: <b>'+fmt(c.V)+' cm³</b></div>';
+}
+function speechText(){
+  var s=SHAPES[state.shape],c=s.calc(state.d),t=s.speak(state.d)+' ';
+  t+=(state.shape==='sphere'?'مساحتها ':'مساحته الكلية ')+'تساوي '+fmt(c.A)+' سنتيمتر مربع تقريبًا. ';
+  t+=(['sphere','cylinder'].indexOf(state.shape)>=0?'وحجمها ':'وحجمه ')+'يساوي '+fmt(c.V)+' سنتيمتر مكعب تقريبًا. ';
+  if(s.fev[0]>1 && state.shape!=='cylinder' && state.shape!=='cone') t+='عدد الأوجه '+s.fev[0]+'، وعدد الأحرف '+s.fev[1]+'، وعدد الرؤوس '+s.fev[2]+'.';
+  return t.replace(/\./g,'، ').replace(/(\d)،\s(\d)/g,'$1 فاصل $2').replace(/،\s*$/,'.');
+}
+
+/* ---------- المشهد ثلاثي الأبعاد ---------- */
+if(!window.THREE){ $('loading').textContent='تعذّر تحميل المختبر. تحقّق من الاتصال ثم أعد فتح الصفحة.'; return; }
+var stage=$('stage');
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+stage.insertBefore(renderer.domElement,stage.firstChild);
+renderer.domElement.setAttribute('tabindex','0');
+renderer.domElement.setAttribute('aria-label','اسحب لتدوير الشكل');
+$('loading').remove();
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(38,1,0.1,500);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,0.85));
+var dl=new THREE.DirectionalLight(0xffffff,0.75); dl.position.set(6,10,8); scene.add(dl);
+var view=new THREE.Group(); scene.add(view);       // يدور باللمس
+var holder=new THREE.Group(); view.add(holder);   // يُعاد توسيطه
+var model=null, folds=[], faces=[], updaters=[], radius=5;
+var COLORS=[0x2ee59d,0x4aa8ff,0xe6b035,0xff7a8a,0xa78bfa,0x22d3b8,0xf59e0b];
+var EDGE=new THREE.LineBasicMaterial({color:0x0b1219});
+function mat(i){return new THREE.MeshLambertMaterial({color:COLORS[i%COLORS.length],side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,transparent:true,opacity:.94});}
+function disposeObj(o){o.traverse(function(n){if(n.geometry)n.geometry.dispose();if(n.material&&n.material!==EDGE)n.material.dispose();});}
+
+/* وجه مضلّع مستوٍ في المستوى المحلي */
+function polyFace(pts,ci){
+  var sh=new THREE.Shape(pts.map(function(p){return new THREE.Vector2(p[0],p[1]);}));
+  var m=new THREE.Mesh(new THREE.ShapeGeometry(sh),mat(ci));
+  var lg=new THREE.BufferGeometry().setFromPoints(pts.map(function(p){return new THREE.Vector3(p[0],p[1],0);}));
+  m.add(new THREE.LineLoop(lg,EDGE));
+  return m;
+}
+/* مفصل: يُلصق وجه ابن على الضلع i من الأب، ويطوى بزاوية alpha */
+function attach(parent,ppts,i,cpts,alpha,ci,hingeEdges){
+  var A=ppts[i],B=ppts[(i+1)%ppts.length];
+  var h=new THREE.Group(); h.position.set(A[0],A[1],0); h.rotation.z=Math.atan2(B[1]-A[1],B[0]-A[0]); parent.add(h);
+  var f=new THREE.Group(); h.add(f);
+  var mesh=polyFace(cpts,ci); f.add(mesh);
+  folds.push({g:f,alpha:alpha});
+  var rec={mesh:mesh,pts:cpts,hinge:{0:true}};
+  if(hingeEdges) hingeEdges[i]=true;
+  faces.push(rec);
+  return {obj:f,pts:cpts,rec:rec};
+}
+function rect(L,W){return [[L,0],[0,0],[0,-W],[L,-W]];}
+function tri(L,hh){return [[L,0],[0,0],[L/2,-hh]];}
+
+function buildPoly(k,d){
+  var root=new THREE.Group(); root.rotation.x=-Math.PI/2;
+  var R90=Math.PI/2, base, br;
+  function addBase(pts){ var m=polyFace(pts,0); root.add(m); br={mesh:m,pts:pts,hinge:{}}; faces.push(br); return br; }
+  if(k==='cube'||k==='cuboid'){
+    var L=k==='cube'?d.a:d.L, W=k==='cube'?d.a:d.W, H=k==='cube'?d.a:d.H;
+    base=[[0,0],[L,0],[L,W],[0,W]]; addBase(base);
+    attach(root,base,0,rect(L,H),R90,1,br.hinge);
+    attach(root,base,1,rect(W,H),R90,2,br.hinge);
+    var back=attach(root,base,2,rect(L,H),R90,3,br.hinge);
+    attach(root,base,3,rect(W,H),R90,4,br.hinge);
+    var top=attach(back.obj,back.pts,2,rect(L,W),R90,5,back.rec.hinge);
+  } else if(k==='prism'){
+    var a=d.a,h=d.h; base=[[0,0],[a,0],[a,h],[0,h]]; addBase(base);
+    attach(root,base,1,rect(h,a),Math.PI*2/3,1,br.hinge);
+    attach(root,base,3,rect(h,a),Math.PI*2/3,2,br.hinge);
+    attach(root,base,0,tri(a,a*Math.sqrt(3)/2),R90,3,br.hinge);
+    attach(root,base,2,tri(a,a*Math.sqrt(3)/2),R90,4,br.hinge);
+  } else if(k==='pyramid'){
+    var a2=d.a,hh=d.h,s=Math.sqrt(hh*hh+a2*a2/4),th=Math.atan2(hh,a2/2);
+    base=[[0,0],[a2,0],[a2,a2],[0,a2]]; addBase(base);
+    for(var i=0;i<4;i++) attach(root,base,i,tri(a2,s),Math.PI-th,i+1,br.hinge);
+  }
+  return root;
+}
+
+function stripGeo(cols,rows){ // شبكة رؤوس قابلة للتشكيل
+  var g=new THREE.BufferGeometry(), pos=new Float32Array((cols+1)*(rows+1)*3), idx=[];
+  for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var a=r*(cols+1)+c,b=a+1,cc=a+cols+1,dd=cc+1;idx.push(a,cc,b,b,cc,dd);}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setIndex(idx); return g;
+}
+function outline(geo){ return new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),EDGE); }
+
+function buildCylinder(d){
+  var r=d.r,h=d.h,W=TAU*r,M=64;
+  var outer=new THREE.Group(), g=new THREE.Group(); outer.add(g);
+  var geo=stripGeo(M,1), side=new THREE.Mesh(geo,mat(1)); g.add(side);
+  var line=null;
+  var top=new THREE.Group(), bot=new THREE.Group();
+  var cg1=new THREE.CircleGeometry(r,64); cg1.translate(0,r,0);
+  var cg2=new THREE.CircleGeometry(r,64); cg2.translate(0,-r,0);
+  var t=new THREE.Mesh(cg1,mat(0)), b=new THREE.Mesh(cg2,mat(2));
+  t.add(outline(cg1)); b.add(outline(cg2));
+  top.add(t); bot.add(b); top.position.set(0,h,0); g.add(top); g.add(bot);
+  updaters.push(function(u){
+    var p=geo.attributes.position.array, R=u>0.995?1e6:r/(1-u);
+    for(var row=0;row<2;row++)for(var c=0;c<=M;c++){var s=-W/2+W*c/M,ph=s/R,o=(row*(M+1)+c)*3;
+      p[o]=R*Math.sin(ph); p[o+1]=row*h; p[o+2]=R*(1-Math.cos(ph));}
+    geo.attributes.position.needsUpdate=true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+    if(line){g.remove(line);line.geometry.dispose();} line=outline(geo); g.add(line);
+    top.rotation.x=(Math.PI/2)*(1-u); bot.rotation.x=-(Math.PI/2)*(1-u);
+    outer.rotation.x=-(Math.PI/2)*u;
+  });
+  return outer;
+}
+function buildCone(d){
+  var r=d.r,h=d.h,l=Math.sqrt(r*r+h*h),Psi=TAU*r/l,M=72;
+  var g=new THREE.Group(), geo=stripGeo(M,1), side=new THREE.Mesh(geo,mat(1)); g.add(side);
+  var line=null, disk=new THREE.Group(), cg=new THREE.CircleGeometry(r,64); cg.translate(0,r,0);
+  var dm=new THREE.Mesh(cg,mat(0)); dm.add(outline(cg)); disk.add(dm); g.add(disk);
+  updaters.push(function(u){
+    var rp=r+(l-r)*u, hp=Math.sqrt(Math.max(0,l*l-rp*rp)), p=geo.attributes.position.array;
+    for(var c=0;c<=M;c++){var psi=-Psi/2+Psi*c/M,th=psi*l/rp,o=c*3,o2=(M+1+c)*3;
+      p[o]=0;p[o+1]=0;p[o+2]=0; p[o2]=rp*Math.sin(th); p[o2+1]=-hp; p[o2+2]=rp*Math.cos(th);}
+    geo.attributes.position.needsUpdate=true; geo.computeVertexNormals(); geo.computeBoundingSphere();
+    if(line){g.remove(line);line.geometry.dispose();} line=outline(geo); g.add(line);
+    var dg=Math.atan2(-hp,rp), delta=Math.PI*(1-u)+dg*u;
+    disk.position.set(0,-hp,rp); disk.rotation.x=Math.PI/2-delta;
+  });
+  return g;
+}
+function buildSphere(d){
+  var g=new THREE.Group(), sg=new THREE.SphereGeometry(d.r,48,32), m=new THREE.Mesh(sg,mat(1));
+  var eq=new THREE.Mesh(new THREE.TorusGeometry(d.r,d.r*0.008,6,96),new THREE.MeshBasicMaterial({color:0x0b1219}));
+  eq.rotation.x=Math.PI/2; g.add(m); g.add(eq); return g;
+}
+
+function applyU(u){
+  folds.forEach(function(f){f.g.rotation.x=-f.alpha*(1-u);});
+  updaters.forEach(function(fn){fn(u);});
+  recenter();
+}
+var box=new THREE.Box3(), ctr=new THREE.Vector3();
+function recenter(){ var rx=view.rotation.x,ry=view.rotation.y; view.rotation.set(0,0,0); holder.position.set(0,0,0); view.updateMatrixWorld(true); box.setFromObject(model); box.getCenter(ctr); holder.position.set(-ctr.x,-ctr.y,-ctr.z); view.rotation.set(rx,ry,0,'XYZ'); }
+
+function rebuild(keepU){
+  if(model){holder.remove(model);disposeObj(model);}
+  folds=[];faces=[];updaters=[];
+  var k=state.shape,d=state.d;
+  if(k==='cylinder')model=buildCylinder(d); else if(k==='cone')model=buildCone(d); else if(k==='sphere')model=buildSphere(d); else model=buildPoly(k,d);
+  holder.add(model);
+  // نصف القطر المناسب للكاميرا: أكبر من الشكل مطويًا ومفرودًا
+  var rr=0, s=new THREE.Sphere();
+  [0,1].forEach(function(u){applyU(u);box.setFromObject(model);box.getBoundingSphere(s);rr=Math.max(rr,s.radius);});
+  radius=rr||5;
+  if(!SHAPES[k].net) state.u=0;
+  applyU(state.u);
+  fitCamera(); need();
+}
+
+/* ---------- الكاميرا والتحكم باللمس ---------- */
+var yaw=0.6,pitch=0.45,zoom=1,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fitCamera(){ var vf=camera.fov*Math.PI/360, hf=Math.atan(Math.tan(vf)*(camera.aspect||1)), dist=radius/Math.sin(Math.min(vf,hf))*1.1/zoom; camera.position.set(0,dist*0.15,dist); camera.lookAt(0,0,0); camera.near=dist/50; camera.far=dist*10; camera.updateProjectionMatrix(); }
+function size(){ var w=stage.clientWidth,h=stage.clientHeight; if(!w||!h)return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); fitCamera(); need(); }
+new ResizeObserver(size).observe(stage);
+var ptrs={},lastD=0,moved=false;
+var cv=renderer.domElement;
+cv.addEventListener('pointerdown',function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};moved=false;setAuto(false);$('hint').style.opacity=0;});
+cv.addEventListener('pointermove',function(e){var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
+  if(ids.length===1){yaw+=(e.clientX-p.x)*0.01;pitch=Math.max(-1.3,Math.min(1.3,pitch+(e.clientY-p.y)*0.01));moved=true;}
+  p.x=e.clientX;p.y=e.clientY;
+  if(ids.length===2){var a=ptrs[ids[0]],b=ptrs[ids[1]],dd=Math.hypot(a.x-b.x,a.y-b.y);if(lastD){zoom=Math.max(0.5,Math.min(3,zoom*dd/lastD));fitCamera();}lastD=dd;}
+  need();});
+function up(e){delete ptrs[e.pointerId];if(Object.keys(ptrs).length<2)lastD=0;}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(0.5,Math.min(3,zoom*(e.deltaY<0?1.1:0.9)));fitCamera();need();},{passive:false});
+cv.addEventListener('dblclick',resetView);
+cv.addEventListener('keydown',function(e){var k=e.key;if(k==='ArrowLeft')yaw-=.15;else if(k==='ArrowRight')yaw+=.15;else if(k==='ArrowUp')pitch=Math.max(-1.3,pitch-.15);else if(k==='ArrowDown')pitch=Math.min(1.3,pitch+.15);else if(k==='+')zoomBy(1.15);else if(k==='-')zoomBy(1/1.15);else return;e.preventDefault();need();});
+function zoomBy(f){zoom=Math.max(0.5,Math.min(3,zoom*f));fitCamera();need();}
+function resetView(){yaw=0.6;pitch=0.45;zoom=1;fitCamera();need();}
+function setAuto(v){auto=v;$('t-rot').setAttribute('aria-pressed',String(v));need();}
+$('t-rot').onclick=function(){setAuto(!auto);};
+$('t-zin').onclick=function(){zoomBy(1.2);};
+$('t-zout').onclick=function(){zoomBy(1/1.2);};
+$('t-reset').onclick=resetView;
+
+/* ---------- حلقة الرسم: تعمل فقط عند الحاجة ---------- */
+var dirty=true,running=false,visible=true,lastT=0;
+function need(){dirty=true;if(!running&&visible&&!document.hidden){running=true;lastT=performance.now();requestAnimationFrame(loop);}}
+function loop(t){
+  var dt=Math.min(0.05,(t-lastT)/1000);lastT=t;var anim=false;
+  if(state.target!==null){var dir=state.target>state.u?1:-1;state.u+=dir*dt*0.8;if((dir>0&&state.u>=state.target)||(dir<0&&state.u<=state.target)){state.u=state.target;state.target=null;}applyU(state.u);$('unfold').value=Math.round(state.u*100);netLabel();anim=true;}
+  if(auto){yaw+=dt*0.35;anim=true;}
+  view.rotation.set(pitch,yaw,0,'XYZ');
+  if(dirty||anim){renderer.render(scene,camera);dirty=false;}
+  if(anim&&visible&&!document.hidden)requestAnimationFrame(loop);else running=false;
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)need();});
+new IntersectionObserver(function(en){visible=en[0].isIntersecting;if(visible)need();}).observe(stage);
+
+/* ---------- الشبكة ---------- */
+function netLabel(){ $('a-net').innerHTML=state.u>0.5?'📦 اطوِ الشكل':'📐 افرد الشبكة'; }
+function unfold(to){ if(!SHAPES[state.shape].net){toast('الكرة ليس لها شبكة مستوية');return;} state.target=to; setAuto(false); pitch=to>0.5?1.0:0.45; need(); }
+$('a-net').onclick=function(){unfold(state.u>0.5?0:1);};
+$('unfold').addEventListener('input',function(e){state.target=null;state.u=e.target.value/100;applyU(state.u);netLabel();setAuto(false);need();});
+
+function setShape(k,keepDims){
+  if(!SHAPES[k])return;
+  state.shape=k; if(!keepDims) state.d=resetDims(k);
+  state.u=0;state.target=null;$('unfold').value=0;netLabel();
+  renderChips();renderPanel();rebuild();resetView();setAuto(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  try{history.replaceState(null,'',location.pathname+'?shape='+k);}catch(e){}
+}
+
+/* ---------- القراءة ---------- */
+$('a-read').onclick=function(){say(speechText());};
+
+/* ---------- وضع العرض على السبورة ---------- */
+function present(on){
+  document.body.classList.toggle('present',on);
+  $('t-present').setAttribute('aria-pressed',String(on));
+  if(on){var el=document.documentElement;try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch(function(){});}catch(e){}}
+  else{try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+  setTimeout(size,120);
+}
+$('t-present').onclick=function(){present(!document.body.classList.contains('present'));};
+document.addEventListener('fullscreenchange',function(){if(!document.fullscreenElement&&document.body.classList.contains('present'))present(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){document.querySelectorAll('.modal.show').forEach(function(m){m.classList.remove('show');});}});
+
+/* ---------- نوافذ ---------- */
+document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-close]'))m.classList.remove('show');});});
+function loadScript(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s);});}
+
+/* ---------- رمز QR لكل شكل ---------- */
+var BASE=(location.protocol==='https:'?location.origin:'https://teacher.donialabstech.online')+'/lab-geo3d.html';
+function shareUrl(){ var p=new URLSearchParams(); p.set('shape',state.shape); Object.keys(state.d).forEach(function(k){p.set(k,state.d[k]);}); return BASE+'?'+p.toString(); }
+var qrData='';
+$('a-qr').onclick=function(){
+  (window.qrcode?Promise.resolve():loadScript('libs/qrcode.min.js')).then(function(){
+    var url=shareUrl(),q=qrcode(0,'M');q.addData(url);q.make();
+    $('qr-box').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true});
+    qrData=q.createDataURL(10,4);
+    $('qr-url').textContent=url;
+    $('qr-sub').textContent=SHAPES[state.shape].name+' بالأبعاد الحالية. يفتح على هاتف التلميذ مباشرة.';
+    $('m-qr').classList.add('show');
+  }).catch(function(){toast('تعذّر إنشاء الرمز. تحقّق من الاتصال.');});
+};
+$('qr-dl').onclick=function(){var a=document.createElement('a');a.href=qrData;a.download='donia-'+state.shape+'-qr.gif';document.body.appendChild(a);a.click();a.remove();};
+$('qr-share').onclick=function(){var url=shareUrl();if(navigator.share){navigator.share({title:SHAPES[state.shape].name,text:'افتح الشكل في مختبر الأشكال',url:url}).catch(function(){});}else{try{navigator.clipboard.writeText(url);toast('تم نسخ الرابط');}catch(e){toast(url);}}};
+
+/* ---------- تمرين بنقرة ---------- */
+var ex=null,score={ok:0,all:0};
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+var EXT={cube:{a:[2,9]},cuboid:{L:[3,10],W:[2,7],H:[2,8]},prism:{a:[2,8],h:[3,10]},pyramid:{a:[2,8],h:[3,9]},cylinder:{r:[1,5],h:[2,10]},cone:{r:[1,5],h:[3,10]},sphere:{r:[1,6]}};
+function newEx(){
+  var k=state.shape,d={},e=EXT[k];Object.keys(e).forEach(function(n){d[n]=rnd(e[n][0],e[n][1]);});
+  var ask=Math.random()<0.5?'V':'A',s=SHAPES[k],c=s.calc(d);
+  var what=ask==='V'?'الحجم (cm³)':(k==='sphere'?'المساحة (cm²)':'المساحة الكلية (cm²)');
+  ex={k:k,d:d,ask:ask,ans:ask==='V'?c.V:c.A,c:c};
+  $('ex-q').textContent=s.speak(d).replace(/سنتيمتر/g,'cm')+' احسب '+what+'.'+(['cylinder','cone','sphere'].indexOf(k)>=0?' خذ π ≈ 3.14':'')+(['prism','pyramid','cone'].indexOf(k)>=0?' (قرّب إلى جزء من مئة)':'');
+  $('ex-in').value='';$('ex-res').className='res';$('ex-res').innerHTML='';
+  state.d=d;renderPanel();rebuild();
+  setTimeout(function(){try{$('ex-in').focus();}catch(_){}},60);
+}
+function checkEx(){
+  if(!ex)return;var v=parseFloat(String($('ex-in').value).replace(',','.').replace(/[^\d.\-]/g,''));
+  if(isNaN(v)){toast('اكتب عددًا');return;}
+  var tol=Math.max(0.05,Math.abs(ex.ans)*0.01),ok=Math.abs(v-ex.ans)<=tol;score.all++;if(ok)score.ok++;
+  var row=ex.c.rows.filter(function(r){return ex.ask==='V'?/الحجم/.test(r[0]):(/الكلية/.test(r[0])||(ex.k==='sphere'&&/المساحة/.test(r[0])));})[0];
+  var r=$('ex-res');
+  r.className='res '+(ok?'ok':'no');
+  r.innerHTML=(ok?'🎉 أحسنت! جواب صحيح.':'ليس بعد. الجواب الصحيح: <b dir="ltr">'+fmt(ex.ans)+'</b>')+(row?'<div class="note" style="margin-top:6px">'+row[1]+'<br><span dir="ltr">'+row[2]+'</span></div>':'');
+  $('ex-score').textContent='النتيجة: '+score.ok+' من '+score.all;
+  say(ok?'أحسنت، جواب صحيح.':'ليس بعد. الجواب الصحيح هو '+fmt(ex.ans).replace('.',' فاصل '));
+}
+$('a-ex').onclick=function(){$('m-ex').classList.add('show');newEx();};
+$('ex-new').onclick=newEx;
+$('ex-check').onclick=checkEx;
+$('ex-in').addEventListener('keydown',function(e){if(e.key==='Enter')checkEx();});
+$('ex-read').onclick=function(){if(ex)say($('ex-q').textContent.replace(/cm³/g,'سنتيمتر مكعب').replace(/cm²/g,'سنتيمتر مربع').replace(/cm/g,'سنتيمتر').replace(/π ≈ 3.14/,'باي تساوي تقريبًا ثلاثة فاصل أربعة عشر'));};
+
+/* ---------- شبكة للطباعة بالمقاس الحقيقي ---------- */
+function net2D(){
+  // يُرجع مضلعات ودوائر بالسنتيمتر في مستوى الشبكة
+  var k=state.shape,d=state.d,polys=[],circles=[],tabs=[],sector=null;
+  if(k==='cylinder'){var W=TAU*d.r;polys.push([[-W/2,0],[W/2,0],[W/2,d.h],[-W/2,d.h]]);circles.push([0,d.h+d.r,d.r],[0,-d.r,d.r]);tabs.push([[W/2,0],[W/2,d.h]]);}
+  else if(k==='cone'){var l=Math.sqrt(d.r*d.r+d.h*d.h),Ps=TAU*d.r/l;sector={r:l,a:Ps};circles.push([0,l+d.r,d.r]);tabs.push([[0,0],[l*Math.sin(Ps/2),l*Math.cos(Ps/2)]]);}
+  else{
+    // نفرد الشكل ونقرأ مواضع الأوجه، ثم نحدّد الأحرف التي تلتقي عند الطي لنضع عليها أجنحة اللصق
+    var keep=state.u; applyU(1); model.updateMatrixWorld(true);
+    var inv=new THREE.Matrix4().copy(model.matrixWorld).invert(), v=new THREE.Vector3();
+    var flat=faces.map(function(f){return f.pts.map(function(p){v.set(p[0],p[1],0).applyMatrix4(f.mesh.matrixWorld).applyMatrix4(inv);return [v.x,v.y];});});
+    applyU(0); model.updateMatrixWorld(true);
+    var key=function(a){return a.map(function(x){return Math.round(x*1000);}).join(',');}, seen={};
+    faces.forEach(function(f,fi){var n=f.pts.length;for(var i=0;i<n;i++){ if(f.hinge[i])continue;
+      var a=new THREE.Vector3(f.pts[i][0],f.pts[i][1],0).applyMatrix4(f.mesh.matrixWorld),b=new THREE.Vector3(f.pts[(i+1)%n][0],f.pts[(i+1)%n][1],0).applyMatrix4(f.mesh.matrixWorld);
+      var ka=key([a.x,a.y,a.z]),kb=key([b.x,b.y,b.z]),kk=ka<kb?ka+'|'+kb:kb+'|'+ka;
+      if(seen[kk])continue; seen[kk]=1; tabs.push([flat[fi][i],flat[fi][(i+1)%n]]);}});
+    applyU(keep); polys=flat;
+  }
+  return {polys:polys,circles:circles,tabs:tabs,sector:sector};
+}
+function tabPoly(A,B,t){var dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux,w=Math.min(t,L/3);return [A,B,[B[0]+nx*w-ux*w,B[1]+ny*w-uy*w],[A[0]+nx*w+ux*w,A[1]+ny*w+uy*w]];}
+$('a-pdf').onclick=function(){
+  if(!SHAPES[state.shape].net)return;
+  var btn=$('a-pdf');btn.disabled=true;
+  (window.jspdf?Promise.resolve():loadScript('libs/jspdf.umd.min.js')).then(function(){
+    var n=net2D(),pts=[];
+    n.polys.forEach(function(p){pts=pts.concat(p);});
+    n.tabs.forEach(function(t){pts=pts.concat(tabPoly(t[0],t[1],0.8));});
+    n.circles.forEach(function(c){pts.push([c[0]-c[2],c[1]-c[2]],[c[0]+c[2],c[1]+c[2]]);});
+    if(n.sector){var S=n.sector;for(var i=0;i<=32;i++){var an=-S.a/2+S.a*i/32;pts.push([S.r*Math.sin(an),S.r*Math.cos(an)]);}pts.push([0,0]);}
+    var minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;pts.forEach(function(p){minX=Math.min(minX,p[0]);maxX=Math.max(maxX,p[0]);minY=Math.min(minY,p[1]);maxY=Math.max(maxY,p[1]);});
+    var wcm=maxX-minX,hcm=maxY-minY,land=wcm>hcm,PW=land?297:210,PH=land?210:297,availW=PW-20,availH=PH-48;
+    var sc=Math.min(1,availW/(wcm*10),availH/(hcm*10)); // mm لكل mm حقيقي
+    var K=6,cvs=document.createElement('canvas');cvs.width=PW*K;cvs.height=PH*K;var c=cvs.getContext('2d');
+    c.fillStyle='#fff';c.fillRect(0,0,cvs.width,cvs.height);
+    var ox=(PW-wcm*10*sc)/2,oy=34+(availH-hcm*10*sc)/2;
+    function X(x){return (ox+(x-minX)*10*sc)*K;} function Y(y){return (oy+(maxY-y)*10*sc)*K;}
+    c.lineJoin='round';
+    function path(p){c.beginPath();p.forEach(function(q,i){i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1]));});c.closePath();}
+    c.setLineDash([2*K,1.5*K]);c.lineWidth=0.25*K;c.strokeStyle='#666';c.fillStyle='#f1f1f1';
+    n.tabs.forEach(function(t){path(tabPoly(t[0],t[1],0.8));c.fill();c.stroke();});
+    c.setLineDash([]);c.lineWidth=0.35*K;c.strokeStyle='#111';
+    var fills=['#d9f7ea','#dbeeff','#fbefd2','#ffe1e5','#ece6ff','#d6f6f1','#fde7c6'];
+    n.polys.forEach(function(p,i){path(p);c.fillStyle=fills[i%fills.length];c.fill();c.stroke();});
+    n.circles.forEach(function(ci,i){c.beginPath();c.arc(X(ci[0]),Y(ci[1]),ci[2]*10*sc*K,0,TAU);c.fillStyle=fills[(i+1)%fills.length];c.fill();c.stroke();});
+    if(n.sector){var S2=n.sector;c.beginPath();c.moveTo(X(0),Y(0));for(var j=0;j<=64;j++){var a2=-S2.a/2+S2.a*j/64;c.lineTo(X(S2.r*Math.sin(a2)),Y(S2.r*Math.cos(a2)));}c.closePath();c.fillStyle=fills[1];c.fill();c.stroke();}
+    // العنوان والتعليمات
+    var s=SHAPES[state.shape];c.fillStyle='#111';c.textAlign='center';c.direction='rtl';
+    c.font='700 '+(6*K)+'px Cairo, "IBM Plex Sans Arabic", sans-serif';c.fillText('شبكة '+s.name+(s.sub?' ('+s.sub+')':''),PW/2*K,12*K);
+    c.font='500 '+(3.6*K)+'px "IBM Plex Sans Arabic", sans-serif';
+    c.fillText(s.dims.map(function(x){return x[1]+' = '+fmt(state.d[x[0]])+' cm';}).join('   •   '),PW/2*K,19*K);
+    c.fillText(sc<0.999?('الشبكة مصغّرة بمقياس 1 : '+fmt(1/sc)+' لأنها أكبر من الورقة'):'اطبع بالحجم الحقيقي (100%) دون تكبير أو تصغير',PW/2*K,25*K);
+    c.fillText('قصّ على الخط المتصل، اطوِ على الحواف، والصق الأجنحة الرمادية',PW/2*K,30.5*K);
+    // مربع تحقّق 1 سم
+    c.strokeRect(10*K,(PH-16)*K,10*K*sc,10*K*sc);c.font='500 '+(3*K)+'px sans-serif';c.textAlign='left';c.fillText(sc<0.999?'1 cm × '+fmt(sc):'1 cm',(12+10*sc)*K,(PH-9)*K);
+    c.textAlign='right';c.fillText('DONIA SMART TEACHER',(PW-10)*K,(PH-9)*K);
+    var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:land?'l':'p'});
+    pdf.addImage(cvs.toDataURL('image/jpeg',0.92),'JPEG',0,0,PW,PH);
+    pdf.save('donia-net-'+state.shape+'.pdf');
+    toast('تم تحميل الشبكة');
+  }).catch(function(){toast('تعذّر إنشاء الملف. حاول مرة أخرى.');}).then(function(){btn.disabled=false;});
+};
+
+/* ---------- أوامر الميكروفون ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+function norm(t){return String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');}
+var CMDS=[
+ [/مكعب|cube/,function(){setShape('cube');}],
+ [/متوازي|pave|pavé/,function(){setShape('cuboid');}],
+ [/موشور|prisme|prism/,function(){setShape('prism');}],
+ [/هرم|pyramid/,function(){setShape('pyramid');}],
+ [/اسطوان|cylindr/,function(){setShape('cylinder');}],
+ [/مخروط|cone|cône/,function(){setShape('cone');}],
+ [/كره|كرة|sphere|sphère|boule/,function(){setShape('sphere');}],
+ [/افتح|افرد|انشر|ouvr|depli|déplie|open|unfold/,function(){unfold(1);}],
+ [/اغلق|اطو|اطوي|ferme|pli|close|fold/,function(){unfold(0);}],
+ [/كبر|زد|agrandi|plus grand|bigger/,function(){scaleDims(1.25);}],
+ [/صغر|انقص|redui|rédui|plus petit|smaller/,function(){scaleDims(0.8);}],
+ [/دور|tourn|rotat/,function(){setAuto(true);}],
+ [/توقف|قف|stop|arret|arrêt/,function(){setAuto(false);if(window.GEO_VOICE&&GEO_VOICE.stop)GEO_VOICE.stop();}],
+ [/اقرا|lis|read/,function(){say(speechText());}],
+ [/تمرين|exercice|exercise/,function(){$('a-ex').click();}],
+ [/عرض|سبوره|present/,function(){present(true);}]
+];
+function scaleDims(f){var s=SHAPES[state.shape];s.dims.forEach(function(x){state.d[x[0]]=Math.min(x[3],Math.max(x[2],Math.round(state.d[x[0]]*f*2)/2));});renderPanel();rebuild();}
+function runCmd(t){var n=norm(t),hit=false;CMDS.forEach(function(c){if(!hit&&c[0].test(n)){hit=true;c[1]();}});$('heard').textContent='سمعت: «'+t+'»'+(hit?' ✓':' — لم أفهم الأمر');}
+function micStop(){listening=false;$('a-mic').classList.remove('on');$('a-mic').innerHTML='🎤 أوامر صوتية';try{rec&&rec.stop();}catch(e){}}
+$('a-mic').onclick=function(){
+  if(!SR){toast('الأوامر الصوتية غير مدعومة في هذا المتصفح. جرّب Chrome.');return;}
+  if(listening){micStop();return;}
+  rec=new SR();rec.lang=(navigator.language||'').indexOf('fr')===0?'fr-FR':'ar-SA';rec.interimResults=false;rec.continuous=true;rec.maxAlternatives=2;
+  rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)runCmd(e.results[i][0].transcript);};
+  rec.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('اسمح باستعمال الميكروفون من إعدادات المتصفح');micStop();}};
+  rec.onend=function(){if(listening){try{rec.start();}catch(e){micStop();}}};
+  try{rec.start();listening=true;$('a-mic').classList.add('on');$('a-mic').innerHTML='⏹ أوقف الاستماع';$('heard').textContent='قل مثلًا: «افتح الشبكة» أو «كبّر» أو «أسطوانة»';}catch(e){toast('تعذّر تشغيل الميكروفون');}
+};
+
+/* ---------- البداية ---------- */
+renderChips();renderPanel();rebuild();size();netLabel();
+if(Q.get('net')==='1'&&SHAPES[state.shape].net)setTimeout(function(){unfold(1);},600);
+if(Q.get('present')==='1')present(true);
+window.GEO_LAB={setShape:setShape,unfold:unfold,state:state,net2D:net2D};
+})();
+</script>
+</body>
+</html>

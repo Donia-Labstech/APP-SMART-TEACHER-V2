@@ -590,7 +590,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
         </div>
       </div>
       <div style="text-align:center;margin-top:10px;font-size:0.62rem;color:var(--text3);letter-spacing:0.3px;">
-        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.6.0</span> · ما الجديد ✨</button> <button class="ver-pill" onclick="openQR()" aria-label="رمز QR للمنصة">📲 QR المنصة</button><br>
+        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.7.0</span> · ما الجديد ✨</button> <button class="ver-pill" onclick="openQR()" aria-label="رمز QR للمنصة">📲 QR المنصة</button><br>
         © 2026 DONIA LABS TECH — جميع الحقوق محفوظة<br>
         <span style="direction:ltr;display:inline-block;">donialabstech.online</span>
       </div>
@@ -5130,7 +5130,7 @@ document.addEventListener('keydown', e => {
 // ============================================================
 // الإصدار + سجل التحديثات + قفل المادة والطور
 // ============================================================
-const DONIA_VERSION = '3.6.0';
+const DONIA_VERSION = '3.7.0';
 const DONIA_CHANGELOG = [
  { v:'3.6.0', date:'11 ديسمبر 2026', title:'هوية بصرية أنقى: ألوان وخطوط', items:[
   ['🎨','لوحة ألوان متناسقة: أخضر زمردي، ذهبي، أحمر للتنبيهات، وأبيض نقي على خلفية داكنة محايدة'],
@@ -8505,5 +8505,72 @@ body:not(:has(#app.active)) #dst-fab,body:has(.sidebar.open) #dst-fab{display:no
 })();
 </script>
 <!-- ===== /DONIA · ترخيص المختبرين v1 ===== -->
+<!-- ===== DONIA · القراءة الصوتية v2 voice-v2 (طبقة إضافية — يمكن حذفها كاملة للرجوع، ومعها الملف donia-voice.js) ===== -->
+<script src="donia-voice.js"></script>
+<!-- ===== /DONIA · القراءة الصوتية v2 voice-v2 ===== -->
+<!-- ===== DONIA · مختبر الأشكال ثلاثية الأبعاد geo3d-v1 (طبقة إضافية — يمكن حذفها كاملة للرجوع، ومعها lab-geo3d.html ومجلد libs) ===== -->
+<style>
+.geo3d-new{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:#2ee59d;color:#05261a;font-size:.68rem;font-weight:800;vertical-align:middle}
+</style>
+<script>
+(function(){
+  'use strict';
+  try {
+    if (typeof LAB_MAP !== 'undefined') LAB_MAP.geo3d = { src: 'lab-geo3d.html', title: '🧊 مختبر الأشكال ثلاثية الأبعاد' };
+    var grid = document.querySelector('#labs-selector .grid-3');
+    if (grid && !grid.querySelector('[data-geo3d]')) {
+      var c = document.createElement('div');
+      c.className = 'doc-card'; c.setAttribute('data-geo3d', '1'); c.setAttribute('role', 'button'); c.tabIndex = 0; c.style.cursor = 'pointer';
+      c.innerHTML = '<div class="doc-icon">🧊</div><div class="doc-info"><div class="doc-name">مختبر الأشكال ثلاثية الأبعاد<span class="geo3d-new">جديد</span></div>' +
+        '<div class="doc-meta">7 أشكال تدور باللمس: افرد الشبكة، وغيّر الأبعاد لترى المساحة والحجم، مع تمارين ورموز QR</div></div>';
+      c.onclick = function(){ openLab('geo3d'); };
+      c.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLab('geo3d'); } };
+      grid.insertBefore(c, grid.firstChild);
+    }
+    var fr = document.getElementById('labs-iframe');
+    if (fr) { fr.setAttribute('allow', 'microphone; fullscreen; clipboard-write; web-share'); fr.setAttribute('allowfullscreen', ''); }
+  } catch (e) {}
+
+  /* سجل التحديثات: ما يهمّ المستخدم فقط */
+  try {
+    if (typeof DONIA_CHANGELOG !== 'undefined' && !DONIA_CHANGELOG.some(function(r){ return r.v === '3.7.0'; })) {
+      DONIA_CHANGELOG.unshift({ v:'3.7.0', date:'27 ديسمبر 2026', title:'مختبر الأشكال ثلاثية الأبعاد وقراءة صوتية أوضح', items:[
+        ['🧊','مختبر جديد للأشكال: المكعب، متوازي المستطيلات، الموشور، الهرم، الأسطوانة، المخروط والكرة، تدوّرها وتكبّرها باللمس'],
+        ['📐','افرد شبكة كل شكل واطوِها بحركة متدرجة، وغيّر الأبعاد لترى المساحة والحجم والقانون مباشرة'],
+        ['✏️','تمرين بنقرة واحدة بأبعاد عشوائية، مع تصحيح فوري وعرض طريقة الحل'],
+        ['📲','رمز QR لكل شكل يفتحه التلاميذ على هواتفهم، وشبكة PDF بالمقاس الحقيقي للقص والطي'],
+        ['🎤','أوامر صوتية مثل «افتح الشبكة» و«كبّر» و«أسطوانة»، ووضع عرض كامل للسبورة'],
+        ['🔊','القراءة الصوتية تنطق الكلمات فقط دون الرموز والروابط، وتختار أوضح صوت عربي أو فرنسي، ولا تنقطع في النصوص الطويلة'],
+        ['⏯️','زر صغير أعلى الشاشة أثناء القراءة: إيقاف مؤقت، استئناف، تغيير السرعة، وإيقاف']]});
+    }
+  } catch (e) {}
+
+  /* الدليل الناطق: فقرة المختبر وفقرة التحكم في القراءة */
+  try {
+    if (typeof GUIDE !== 'undefined') {
+      var add = {
+        ar: [
+          {ic:'🧊',c:'#22d3b8',t:'مختبر الأشكال ثلاثية الأبعاد',s:['افتح «المخبر الافتراضي» أو «الأدوات التفاعلية»، ثم اختر «مختبر الأشكال ثلاثية الأبعاد».','اسحب الشكل لتدويره، واستعمل إصبعين للتكبير. حرّك المنزلقات لتغيير الأبعاد، فتتغير المساحة والحجم والقانون أمامك.','اضغط «افرد الشبكة» لترى الشبكة، واضغط «تمرين بنقرة» لسؤال جديد يُصحَّح فورًا.','اضغط «رمز QR» ليمسحه التلاميذ فيفتح الشكل على هواتفهم، أو «شبكة للطباعة» لتحميل ملف بالمقاس الحقيقي.','اضغط زر ملء الشاشة للعرض على السبورة، واضغط «أوامر صوتية» ثم قل مثلًا: افتح الشبكة، كبّر، أسطوانة.']},
+          {ic:'⏯️',c:'#4aa8ff',t:'التحكم في القراءة الصوتية',s:['أثناء أي قراءة صوتية يظهر شريط صغير أعلى الشاشة.','منه توقف القراءة مؤقتًا ثم تستأنفها من الجملة نفسها، أو تغيّر السرعة، أو توقفها نهائيًا.']}
+        ],
+        fr: [
+          {ic:'🧊',c:'#22d3b8',t:'Labo des solides en 3D',s:['Ouvrez le laboratoire virtuel ou les outils interactifs, puis choisissez le labo des solides en 3D.','Faites glisser le solide pour le tourner, et zoomez avec deux doigts. Les curseurs changent les dimensions : aire, volume et formule se mettent à jour.','Appuyez sur « déplier » pour voir le patron, et sur « exercice » pour une question corrigée aussitôt.','Le QR code ouvre le solide sur le téléphone des élèves, et le patron PDF s’imprime en taille réelle.','Le mode plein écran sert au tableau, et les commandes vocales comprennent par exemple : ouvrir, agrandir, cylindre.']},
+          {ic:'⏯️',c:'#4aa8ff',t:'Contrôle de la lecture vocale',s:['Pendant la lecture, une petite barre apparaît en haut de l’écran.','Elle permet de mettre en pause, reprendre à la même phrase, changer la vitesse ou arrêter.']}
+        ],
+        en: [
+          {ic:'🧊',c:'#22d3b8',t:'3D Shapes Lab',s:['Open the virtual lab or interactive tools, then choose the 3D Shapes Lab.','Drag the shape to rotate it and pinch to zoom. The sliders change the dimensions, and area, volume and the formula update live.','Tap unfold to see the net, and exercise for a new question that is checked at once.','The QR code opens the shape on students’ phones, and the printable net PDF is at real size.','Use full screen on the board, and voice commands such as open, bigger, cylinder.']},
+          {ic:'⏯️',c:'#4aa8ff',t:'Read-aloud controls',s:['While reading aloud, a small bar appears at the top of the screen.','Use it to pause, resume from the same sentence, change the speed or stop.']}
+        ]
+      };
+      Object.keys(add).forEach(function(l){
+        var g = GUIDE[l]; if (!g || !g.sections || g.sections.some(function(s){ return s.t === add[l][0].t; })) return;
+        var at = Math.max(0, g.sections.length - 1);
+        Array.prototype.splice.apply(g.sections, [at, 0].concat(add[l]));
+      });
+    }
+  } catch (e) {}
+})();
+</script>
+<!-- ===== /DONIA · مختبر الأشكال ثلاثية الأبعاد geo3d-v1 ===== -->
 </body>
 </html>
