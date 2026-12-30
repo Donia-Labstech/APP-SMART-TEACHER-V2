@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المصحّح الآلي · المعلم الذكي</title>
+<meta name="theme-color" content="#0b1a33">
+<style>
+:root{--bg:#0a1628;--card:#11213d;--card2:#172b4d;--border:#24406b;--text:#eef3ff;--text2:#a9b8d6;--accent:#e0b84a;--primary:#3d8bff;--ok:#2ecc8f;--bad:#ff5d6c;--warn:#ffb020;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Cairo","Tajawal","Segoe UI",Tahoma,Arial,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:10px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.top h1{margin:0;font-size:1.08rem;font-weight:800;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.top h1 small{font-weight:600;color:var(--text2);font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#f6d77d);display:grid;place-items:center;flex:none}
+.logo svg{width:18px;height:18px}
+.ib{width:38px;height:38px;border-radius:11px;border:1px solid var(--border);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.on{background:var(--accent);color:#1b1300;border-color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 12px 90px}
+.exbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.exbar select{flex:1;min-width:180px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 14px}
+.step{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:8px 6px;text-align:center;cursor:pointer;font-weight:700;font-size:.86rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+.step b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font-size:.8rem}
+.step.act{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.step.act b{background:var(--accent);color:#1b1300}
+.step.done b{background:var(--ok);color:#03210f}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 10px;font-size:1rem;display:flex;align-items:center;gap:8px}
+.card h2 svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.muted{color:var(--text2);font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--text2);font-weight:700}
+input,select,textarea{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:9px 10px;outline:none;min-height:40px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:11px;border:1px solid var(--border);background:var(--card2);padding:9px 14px;font-weight:700;cursor:pointer;min-height:42px;white-space:nowrap}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.gold{background:linear-gradient(135deg,var(--accent),#f3d27a);color:#1b1300;border-color:transparent}
+.btn.pri{background:var(--primary);border-color:transparent;color:#fff}
+.btn.red{color:var(--bad)}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:.85rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hide{display:none!important}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--accent);color:#1b1300}
+/* المفتاح */
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+.kq{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:10px;background:var(--card2)}
+.kq.cur{outline:2px solid var(--accent)}
+.kq .n{width:28px;text-align:center;font-weight:800}
+.kq .ch{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--border);background:transparent;cursor:pointer;font-weight:800}
+.kq .ch.on{background:var(--accent);color:#1b1300;border-color:var(--accent)}
+.kq .pt{width:54px;min-height:32px;padding:4px 6px;text-align:center}
+.kq .cx{margin-inline-start:auto;border:0;background:none;cursor:pointer;color:var(--text2);font-size:.75rem}
+.kq.cancel{opacity:.5}
+.prog{height:6px;background:var(--card2);border-radius:9px;overflow:hidden;margin:8px 0}
+.prog i{display:block;height:100%;background:var(--accent);width:0}
+/* المسح */
+.cam{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:3/4;max-height:70vh;margin:0 auto;width:100%;max-width:520px}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .msg{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;padding:8px 10px;border-radius:10px;font-weight:700;font-size:.88rem;text-align:center}
+.cam .guide{position:absolute;inset:7%;border:2px dashed rgba(255,255,255,.35);border-radius:10px;pointer-events:none}
+.cam .off{position:absolute;inset:0;display:grid;place-items:center;color:#cfd8ea;text-align:center;padding:20px}
+.last{display:flex;gap:10px;align-items:center}
+.last img{width:110px;border-radius:6px;background:#fff}
+.big{font-size:1.9rem;font-weight:900;color:var(--accent)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(220%);opacity:0;background:var(--card);border:1px solid var(--accent);padding:10px 16px;border-radius:12px;font-weight:700;z-index:90;transition:.25s;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+/* النتائج */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.tile{background:var(--card2);border-radius:12px;padding:10px;text-align:center}
+.tile b{display:block;font-size:1.45rem;color:var(--accent)}
+.tile span{font-size:.78rem;color:var(--text2);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:8px 6px;border-bottom:1px solid var(--border);text-align:center}
+th{color:var(--text2);font-size:.78rem;cursor:pointer;white-space:nowrap}
+td.nm{text-align:start;font-weight:700}
+tr.rr{cursor:pointer}
+tr.rr:hover td{background:var(--card2)}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:800}
+.p-ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.p-bad{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.p-warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.bars{display:flex;gap:2px;align-items:flex-end;height:26px;justify-content:center}
+.bars i{width:12px;background:var(--text2);opacity:.5;border-radius:2px 2px 0 0}
+.bars i.k{background:var(--ok);opacity:1}
+.ins{margin:0;padding:0;list-style:none}
+.ins li{padding:8px 10px;border-radius:10px;background:var(--card2);margin-bottom:6px;font-size:.9rem;display:flex;gap:8px}
+.ins li .d{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--accent)}
+.ins li.w .d{background:var(--warn)} .ins li.b .d{background:var(--bad)} .ins li.g .d{background:var(--ok)}
+canvas.chart{width:100%;height:190px}
+/* المراجعة */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:10px}
+.modal.show{display:flex}
+.mbox{background:var(--bg);border:1px solid var(--border);border-radius:16px;width:min(980px,100%);max-height:96vh;display:flex;flex-direction:column;overflow:hidden}
+.mhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.mhead h3{margin:0;flex:1;font-size:1rem}
+.mbody{overflow:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.rv{position:relative;background:#fff;border-radius:8px;overflow:hidden}
+.rv canvas{width:100%;display:block;touch-action:manipulation}
+.nameimg{width:100%;border-radius:6px;background:#fff;margin:6px 0}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flags button{border:1px solid var(--warn);background:none;color:var(--warn);border-radius:9px;padding:4px 9px;cursor:pointer;font-weight:700}
+.guide-list{margin:0;padding-inline-start:20px;line-height:1.9}
+#printArea{display:none}
+@media (max-width:760px){
+  .mbody{grid-template-columns:1fr}
+  .step{font-size:.74rem;padding:6px 2px}
+  .top h1 small{display:none}
+  .keys{grid-template-columns:1fr}
+  .exbar select{flex-basis:100%}
+  .exbar .btn{flex:1}
+}
+@media print{
+  @page{size:A4;margin:0}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  #printArea img{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}
+  html,body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="bBack" aria-label="رجوع" title="رجوع"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+  <h1><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 12l3 3 5-6"/></svg></span>المصحّح الآلي <small>صحّح أوراق الاختيار من متعدد بالكاميرا</small></h1>
+  <button class="ib" id="bSpeak" aria-label="قراءة صوتية للنتائج" title="قراءة صوتية للنتائج"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg></button>
+  <button class="ib" id="bMic" aria-label="أوامر صوتية" title="أوامر صوتية: ابدأ المسح، أوقف، اقرأ النتائج"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5"/></svg></button>
+  <button class="ib" id="bGuide" aria-label="طريقة الاستعمال" title="طريقة الاستعمال"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 015.8 1c0 2-3 3-3 3M12 17h.01"/></svg></button>
+</header>
+<main class="wrap">
+  <div class="exbar">
+    <select id="exSel" aria-label="الاختبار"></select>
+    <button class="btn gold" id="bNew"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>اختبار جديد</button>
+    <button class="btn sm" id="bDup" title="نسخة من هذا الاختبار">نسخ</button>
+    <button class="btn sm red" id="bDel" title="حذف الاختبار ونتائجه">حذف</button>
+  </div>
+  <nav class="steps" id="steps">
+    <div class="step" data-t="key"><b>1</b>نموذج الإجابة</div>
+    <div class="step" data-t="print"><b>2</b>طباعة الأوراق</div>
+    <div class="step" data-t="scan"><b>3</b>مسح الأوراق</div>
+    <div class="step" data-t="res"><b>4</b>النتائج</div>
+  </nav>
+  <div id="empty" class="card hide" style="text-align:center;padding:30px 14px">
+    <div class="big" style="font-size:2.4rem">📝</div>
+    <h2 style="justify-content:center">ابدأ بأول اختبار</h2>
+    <p class="muted">أنشئ نموذج الإجابة، اطبع أوراق الإجابة ووزّعها، ثم صوّر الأوراق بعد الامتحان لتظهر العلامات وحدها.</p>
+    <button class="btn gold" onclick="App.newExam()">إنشاء اختبار</button>
+  </div>
+  <section id="t-key" class="tab"></section>
+  <section id="t-print" class="tab hide"></section>
+  <section id="t-scan" class="tab hide"></section>
+  <section id="t-res" class="tab hide"></section>
+</main>
+<div class="modal" id="rvModal" role="dialog" aria-modal="true"><div class="mbox">
+  <div class="mhead"><h3 id="rvTitle">مراجعة الورقة</h3>
+    <button class="btn sm" id="rvPrev">السابق</button><button class="btn sm" id="rvNext">التالي</button>
+    <button class="ib" id="rvClose" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="mbody" id="rvBody"></div>
+</div></div>
+<div class="modal" id="gdModal" role="dialog" aria-modal="true"><div class="mbox" style="max-width:640px">
+  <div class="mhead"><h3>طريقة الاستعمال</h3><button class="ib" id="gdRead" aria-label="قراءة الدليل"><svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg></button><button class="ib" onclick="App.closeModal('gdModal')" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div style="padding:14px;overflow:auto" id="gdBody"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+<script src="libs/qrcode.min.js"></script>
+<script src="libs/jsqr.min.js"></script>
+<script src="donia-voice.js"></script>
+<script>
+/* ================== DONIA OMR · المحرّك (رسم الورقة + القراءة) ================== */
+var OMR = (function () {
+  'use strict';
+  var W = 210, H = 297;
+  var MK = [[13, 13], [197, 13], [197, 284], [13, 284]]; // مراكز العلامات: أعلى يسار، أعلى يمين، أسفل يمين، أسفل يسار
+  var MKS = 10;           // ضلع العلامة بالمليمتر
+  var BAR = { x: 22, y: 10, w: 30, h: 5 };
+  var QR = { x: 16, y: 20, s: 22 };
+  var TML = 11, TMR = 199, TMW = 4, TMH = 2.4; // علامات التوقيت لكل سطر
+  var LET = { ar: ['أ', 'ب', 'ج', 'د', 'ه'], fr: ['A', 'B', 'C', 'D', 'E'] };
+  var VLET = ['A', 'B', 'C', 'D'];
+
+  function layout(ex) {
+    var L = { rows: [], q: [], num: [], ver: null };
+    var rtl = ex.lang !== 'fr';
+    // رقم التلميذ: 3 أسطر (مئات، عشرات، آحاد) × 10 أرقام
+    var nx0 = rtl ? 50 : 68;
+    for (var r = 0; r < 3; r++) {
+      var y = 56 + r * 6.6, xs = [];
+      for (var d = 0; d < 10; d++) xs.push(nx0 + d * 6.2);
+      L.num.push({ y: y, xs: xs, r: 2.25 });
+      L.rows.push(y);
+    }
+    if ((ex.versions || 1) > 1) {
+      var vxs = [];
+      for (var v = 0; v < ex.versions; v++) vxs.push(rtl ? 185 - v * 9 : 157 + v * 9);
+      L.ver = { y: 69.2, xs: vxs, r: 2.4 };
+      if (L.rows.indexOf(69.2) < 0) L.rows.push(69.2);
+    }
+    var nQ = ex.nQ, nC = ex.nC;
+    var cols = nQ <= 15 ? 1 : nQ <= 30 ? 2 : nQ <= 45 ? 3 : 4;
+    if (cols === 1 && nC <= 4 && nQ > 10) cols = 2;
+    var rows = Math.ceil(nQ / cols);
+    var top = 94, bot = 271;
+    var py = Math.min(11, (bot - top) / rows);
+    var cw = 178 / cols;
+    var pitch = Math.min(8.2, (cw - 13) / nC);
+    var br = Math.min(2.6, pitch * 0.34);
+    var y0 = top + py / 2;
+    for (var rr = 0; rr < rows; rr++) L.rows.push(+(y0 + rr * py).toFixed(3));
+    for (var i = 0; i < nQ; i++) {
+      var c = Math.floor(i / rows), row = i % rows;
+      var cx0 = rtl ? (194 - (c + 1) * cw) : (16 + c * cw);
+      var y2 = +(y0 + row * py).toFixed(3);
+      var xs2 = [];
+      var gw = (nC - 1) * pitch;
+      var start = rtl ? (cx0 + cw - 12 - br) : (cx0 + 12 + br);
+      for (var k = 0; k < nC; k++) xs2.push(rtl ? start - k * pitch : start + k * pitch);
+      L.q.push({ n: i + 1, y: y2, xs: xs2, r: br, lx: rtl ? cx0 + cw - 5 : cx0 + 5, gw: gw });
+    }
+    L.py = py; L.rtl = rtl; L.cols = cols;
+    return L;
+  }
+
+  /* ---------- رسم الورقة على لوحة (s = بكسل لكل مم) ---------- */
+  function drawSheet(ctx, s, ex, o) {
+    o = o || {};
+    var L = layout(ex), lang = ex.lang === 'fr' ? 'fr' : 'ar', rtl = lang === 'ar';
+    var T = lang === 'ar' ? {
+      name: 'الاسم واللقب', num: 'رقم التلميذ في القائمة', h: ['مئات', 'عشرات', 'آحاد'], ver: 'النسخة',
+      tip: 'املأ الدائرة كاملًا بقلم أسود أو أزرق داكن. لا تضع علامة ✓ أو ✗، وامسح الخطأ جيدًا.', pts: 'نقطة', cls: 'القسم', subj: 'المادة', date: 'التاريخ'
+    } : {
+      name: 'Nom et prénom', num: 'N° de l’élève dans la liste', h: ['Centaines', 'Dizaines', 'Unités'], ver: 'Version',
+      tip: 'Noircissez entièrement la bulle au stylo noir ou bleu foncé. Pas de ✓ ni de ✗, et effacez bien les erreurs.', pts: 'pts', cls: 'Classe', subj: 'Matière', date: 'Date'
+    };
+    var font = '"Cairo","Tajawal","Segoe UI","Noto Naskh Arabic",Arial,sans-serif';
+    ctx.save();
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W * s, H * s);
+    ctx.fillStyle = '#000';
+    MK.forEach(function (m) { ctx.fillRect((m[0] - MKS / 2) * s, (m[1] - MKS / 2) * s, MKS * s, MKS * s); });
+    ctx.fillRect(BAR.x * s, BAR.y * s, BAR.w * s, BAR.h * s);
+    // علامات التوقيت
+    L.rows.forEach(function (y) {
+      ctx.fillRect((TML - TMW / 2) * s, (y - TMH / 2) * s, TMW * s, TMH * s);
+      ctx.fillRect((TMR - TMW / 2) * s, (y - TMH / 2) * s, TMW * s, TMH * s);
+    });
+    // QR
+    if (o.qr !== false && window.qrcode) {
+      var payload = 'DST1|' + ex.id + '|' + (o.ver || 0) + '|' + (o.sIdx == null ? '-' : o.sIdx);
+      var q = qrcode(0, 'M'); q.addData(payload); q.make();
+      var n = q.getModuleCount(), ms = QR.s / n;
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect((QR.x + c * ms) * s, (QR.y + r * ms) * s, ms * s + 0.6, ms * s + 0.6);
+    }
+    function txt(t, x, y, size, opt) {
+      opt = opt || {};
+      ctx.font = (opt.bold ? '700 ' : '400 ') + (size * s) + 'px ' + font;
+      ctx.fillStyle = opt.color || '#111';
+      ctx.textAlign = opt.align || 'center';
+      ctx.textBaseline = opt.base || 'middle';
+      try { ctx.direction = opt.dir || (rtl ? 'rtl' : 'ltr'); } catch (e) {}
+      if (opt.max) ctx.fillText(t, x * s, y * s, opt.max * s); else ctx.fillText(t, x * s, y * s);
+    }
+    // العنوان
+    txt(ex.title || 'اختبار', 117, 23, 5.2, { bold: true, max: 150 });
+    var info = [];
+    if (ex.subject) info.push(T.subj + ': ' + ex.subject);
+    if (ex.cls) info.push(T.cls + ': ' + ex.cls);
+    if (ex.date) info.push(T.date + ': ' + ex.date);
+    info.push((ex.scale || 20) + ' ' + T.pts);
+    txt(info.join('   ·   '), 117, 30, 3.1, { color: '#333', max: 150 });
+    // خانة الاسم
+    ctx.strokeStyle = '#444'; ctx.lineWidth = 0.3 * s;
+    roundRect(ctx, 44 * s, 35 * s, 150 * s, 11 * s, 1.5 * s); ctx.stroke();
+    txt(T.name, rtl ? 192 : 46, 37.4, 2.4, { color: '#666', align: rtl ? 'right' : 'left' });
+    if (o.name) txt(o.name, 119, 41.6, 4.4, { bold: true, max: 140 });
+    // رقم التلميذ
+    txt(T.num, rtl ? 112 : 96, 51, 2.7, { color: '#333', bold: true });
+    L.num.forEach(function (row, ri) {
+      txt(T.h[ri], rtl ? 119 : 61, row.y, 2.3, { color: '#555', align: rtl ? 'left' : 'right' });
+      row.xs.forEach(function (x, d) { bubble(x, row.y, row.r, String(d)); });
+    });
+    if (L.ver) {
+      txt(T.ver + (o.preVer != null ? ' ' + VLET[o.preVer] : ''), rtl ? 188 : 154, 61.5, 3, { color: '#222', bold: true, align: rtl ? 'right' : 'left' });
+      L.ver.xs.forEach(function (x, v) { bubble(x, L.ver.y, L.ver.r, VLET[v]); });
+    }
+    // التعليمة
+    ctx.fillStyle = '#f2f2f2'; roundRect(ctx, 16 * s, 78 * s, 178 * s, 8 * s, 1.5 * s); ctx.fill();
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc((rtl ? 189 : 21) * s, 82 * s, 2 * s, 0, 7); ctx.fill();
+    txt(T.tip, rtl ? 185 : 25, 82, 2.6, { color: '#222', align: rtl ? 'right' : 'left', max: 160 });
+    // الأسئلة
+    var lets = LET[lang];
+    L.q.forEach(function (q) {
+      txt(String(q.n), q.lx, q.y, 3.2, { bold: true, color: ex.cancelled && ex.cancelled[q.n - 1] ? '#aaa' : '#000' });
+      q.xs.forEach(function (x, k) { bubble(x, q.y, q.r, lets[k]); });
+    });
+    txt('DONIA SMART TEACHER · المعلم الذكي · donialabstech.online', 105, 285, 2.4, { color: '#888', dir: 'ltr' });
+    // تعبئة للتجربة أو للأوراق الشخصية (رقم ونسخة مطبوعان مسبقًا)
+    function fillDot(x, y, r, k) { ctx.fillStyle = k || '#111'; ctx.beginPath(); ctx.arc(x * s, y * s, r * s, 0, 7); ctx.fill(); }
+    if (o.preNum != null) {
+      var ns = String(o.preNum).padStart(3, '0').slice(-3);
+      L.num.forEach(function (row, ri) { fillDot(row.xs[+ns[ri]], row.y, row.r * 0.92); });
+    }
+    if (o.preVer != null && L.ver) fillDot(L.ver.xs[o.preVer], L.ver.y, L.ver.r * 0.92);
+    if (o.fill) {
+      var f = o.fill, ink = f.ink || '#1a1a2e';
+      (f.ans || []).forEach(function (a, i) {
+        var q2 = L.q[i]; if (!q2) return;
+        [].concat(a).forEach(function (k) { if (k >= 0) fillDot(q2.xs[k] + (f.jit ? (Math.random() - .5) * f.jit : 0), q2.y + (f.jit ? (Math.random() - .5) * f.jit : 0), q2.r * (f.size || 0.9), ink); });
+      });
+      if (f.num != null) { var s2 = String(f.num).padStart(3, '0'); L.num.forEach(function (row, ri) { fillDot(row.xs[+s2[ri]], row.y, row.r * 0.9, ink); }); }
+      if (f.ver != null && L.ver) fillDot(L.ver.xs[f.ver], L.ver.y, L.ver.r * 0.9, ink);
+      if (f.name) txt(f.name, 119, 41.6, 4.6, { color: ink });
+    }
+    ctx.restore();
+    function bubble(x, y, r, label) {
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 0.26 * s;
+      ctx.beginPath(); ctx.arc(x * s, y * s, r * s, 0, 7); ctx.stroke();
+      ctx.font = '600 ' + (r * 1.05 * s) + 'px ' + font; ctx.fillStyle = '#b5b5b5';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      try { ctx.direction = 'ltr'; } catch (e) {}
+      ctx.fillText(label, x * s, y * s + r * 0.08 * s);
+    }
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+
+  /* ---------- معالجة الصورة ---------- */
+  function grayOf(src, maxSide) {
+    var sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+    var k = Math.min(1, maxSide / Math.max(sw, sh));
+    var w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(src, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data, g = new Uint8ClampedArray(w * h);
+    for (var i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+    return { g: g, w: w, h: h, k: k, canvas: c };
+  }
+  function binarize(G, win, t) {
+    var w = G.w, h = G.h, g = G.g, W1 = w + 1, ii = new Float64Array(W1 * (h + 1));
+    for (var y = 0; y < h; y++) { var rs = 0; for (var x = 0; x < w; x++) { rs += g[y * w + x]; ii[(y + 1) * W1 + x + 1] = ii[y * W1 + x + 1] + rs; } }
+    var b = new Uint8Array(w * h), hw = win >> 1;
+    for (var y2 = 0; y2 < h; y2++) {
+      var y0 = Math.max(0, y2 - hw), y1 = Math.min(h, y2 + hw + 1);
+      for (var x2 = 0; x2 < w; x2++) {
+        var x0 = Math.max(0, x2 - hw), x1 = Math.min(w, x2 + hw + 1);
+        var sum = ii[y1 * W1 + x1] - ii[y0 * W1 + x1] - ii[y1 * W1 + x0] + ii[y0 * W1 + x0];
+        var mean = sum / ((x1 - x0) * (y1 - y0));
+        var v = g[y2 * w + x2];
+        b[y2 * w + x2] = (v < mean * t && v < 170) ? 1 : 0;
+      }
+    }
+    return b;
+  }
+  function blobs(b, w, h, minA, maxA) {
+    var lab = new Int32Array(w * h), out = [], stack = new Int32Array(w * h), id = 0;
+    for (var p = 0; p < w * h; p++) {
+      if (!b[p] || lab[p]) continue;
+      id++; var sp = 0; stack[sp++] = p; lab[p] = id;
+      var n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, mnx = w, mny = h, mxx = 0, mxy = 0, big = false;
+      while (sp) {
+        var q = stack[--sp], x = q % w, y = (q / w) | 0;
+        n++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+        if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y;
+        if (n > maxA) big = true;
+        if (x > 0 && b[q - 1] && !lab[q - 1]) { lab[q - 1] = id; stack[sp++] = q - 1; }
+        if (x < w - 1 && b[q + 1] && !lab[q + 1]) { lab[q + 1] = id; stack[sp++] = q + 1; }
+        if (y > 0 && b[q - w] && !lab[q - w]) { lab[q - w] = id; stack[sp++] = q - w; }
+        if (y < h - 1 && b[q + w] && !lab[q + w]) { lab[q + w] = id; stack[sp++] = q + w; }
+      }
+      if (big || n < minA) continue;
+      var mx = sx / n, my = sy / n, vx = sxx / n - mx * mx, vy = syy / n - my * my, cv = sxy / n - mx * my;
+      var tr = vx + vy, det = vx * vy - cv * cv, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det));
+      var l1 = tr / 2 + disc, l2 = Math.max(1e-6, tr / 2 - disc);
+      var L1 = Math.sqrt(12 * l1), L2 = Math.sqrt(12 * l2);
+      var bw = mxx - mnx + 1, bh = mxy - mny + 1;
+      out.push({ n: n, x: mx + 0.5, y: my + 0.5, solid: n / (L1 * L2), asp: L1 / L2, fill: n / (bw * bh), bw: bw, bh: bh });
+    }
+    return out;
+  }
+  function quadArea(p) { var a = 0; for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; a += p[i].x * p[j].y - p[j].x * p[i].y; } return a / 2; }
+  function orderCW(pts) {
+    var cx = 0, cy = 0; pts.forEach(function (p) { cx += p.x; cy += p.y; }); cx /= 4; cy /= 4;
+    var s = pts.slice().sort(function (a, b) { return Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx); });
+    var k = 0, best = 1e18; s.forEach(function (p, i) { if (p.x + p.y < best) { best = p.x + p.y; k = i; } });
+    return s.slice(k).concat(s.slice(0, k));
+  }
+  function findMarkers(G) {
+    var w = G.w, h = G.h, A = w * h;
+    var win = Math.max(15, Math.round(Math.max(w, h) / 12)) | 1;
+    var b = binarize(G, win, 0.72);
+    var list = blobs(b, w, h, Math.max(12, A * 0.00008), A * 0.02).filter(function (o) {
+      return o.solid > 0.78 && o.solid < 1.25 && o.asp < 2.6 && o.fill > 0.38;
+    }).sort(function (a, b2) { return b2.n - a.n; }).slice(0, 12);
+    var best = null, bestA = 0;
+    for (var i = 0; i < list.length; i++) for (var j = i + 1; j < list.length; j++) for (var k = j + 1; k < list.length; k++) for (var l = k + 1; l < list.length; l++) {
+      var g4 = [list[i], list[j], list[k], list[l]];
+      var mn = Math.min(g4[0].n, g4[1].n, g4[2].n, g4[3].n), mx = Math.max(g4[0].n, g4[1].n, g4[2].n, g4[3].n);
+      if (mx > mn * 3.2) continue;
+      var o = orderCW(g4), a = quadArea(o);
+      if (a <= bestA) continue;
+      // تحدّب وأضلاع معقولة
+      var ok = true;
+      for (var t = 0; t < 4; t++) {
+        var p0 = o[t], p1 = o[(t + 1) % 4], p2 = o[(t + 2) % 4];
+        if ((p1.x - p0.x) * (p2.y - p1.y) - (p1.y - p0.y) * (p2.x - p1.x) <= 0) { ok = false; break; }
+      }
+      if (!ok) continue;
+      var d01 = Math.hypot(o[1].x - o[0].x, o[1].y - o[0].y), d12 = Math.hypot(o[2].x - o[1].x, o[2].y - o[1].y);
+      var d23 = Math.hypot(o[3].x - o[2].x, o[3].y - o[2].y), d30 = Math.hypot(o[0].x - o[3].x, o[0].y - o[3].y);
+      var r1 = (d12 + d30) / (d01 + d23); if (r1 < 1) r1 = 1 / r1;
+      if (r1 < 1.08 || r1 > 2.6) continue;
+      // حجم العلامة يناسب حجم الورقة (ضلع 10مم من 184مم)
+      var side = Math.sqrt(mn), span = Math.min(d01, d12, d23, d30);
+      if (side < span * 0.03 || Math.sqrt(mx) > span * 0.13) continue;
+      if (a < A * 0.04) continue;
+      best = o; bestA = a;
+    }
+    return best ? { pts: best, area: bestA / A } : null;
+  }
+
+  /* ---------- التحويل المنظوري ---------- */
+  function homography(src, dst) {
+    var A = [], b = [];
+    for (var i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    var n = 8;
+    for (var c = 0; c < n; c++) {
+      var piv = c; for (var r = c + 1; r < n; r++) if (Math.abs(A[r][c]) > Math.abs(A[piv][c])) piv = r;
+      var tmp = A[c]; A[c] = A[piv]; A[piv] = tmp; var tb = b[c]; b[c] = b[piv]; b[piv] = tb;
+      for (var r2 = c + 1; r2 < n; r2++) { var f = A[r2][c] / A[c][c]; for (var k = c; k < n; k++) A[r2][k] -= f * A[c][k]; b[r2] -= f * b[c]; }
+    }
+    var h = new Array(8);
+    for (var r3 = n - 1; r3 >= 0; r3--) { var s = b[r3]; for (var k2 = r3 + 1; k2 < n; k2++) s -= A[r3][k2] * h[k2]; h[r3] = s / A[r3][r3]; }
+    h.push(1); return h;
+  }
+  function ap(Hm, x, y) { var z = Hm[6] * x + Hm[7] * y + 1; return [(Hm[0] * x + Hm[1] * y + Hm[2]) / z, (Hm[3] * x + Hm[4] * y + Hm[5]) / z]; }
+  function samp(G, x, y) {
+    var w = G.w, h = G.h; if (x < 0 || y < 0 || x >= w - 1 || y >= h - 1) return 255;
+    var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0, g = G.g;
+    return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy;
+  }
+
+  /* نقاط عيّنة القرص والحلقة */
+  var DISK = [], RING = [];
+  (function () {
+    DISK.push([0, 0]);
+    [0.22, 0.42, 0.58].forEach(function (rr, ri) { var m = [6, 10, 12][ri]; for (var i = 0; i < m; i++) { var a = i / m * 6.283 + ri; DISK.push([rr * Math.cos(a), rr * Math.sin(a)]); } });
+    [1.38, 1.55].forEach(function (rr) { for (var i = 0; i < 12; i++) { var a = i / 12 * 6.283 + rr; RING.push([rr * Math.cos(a), rr * Math.sin(a)]); } });
+  })();
+
+  /* نقاط معروفة السواد والبياض لمعرفة اتجاه الورقة */
+  var OD = [], OW = [];
+  (function () {
+    for (var bx = BAR.x + 2; bx <= BAR.x + BAR.w - 2; bx += 2.5) { OD.push([bx, BAR.y + 1.5]); OD.push([bx, BAR.y + BAR.h - 1.5]); }
+    [56, 62.6].forEach(function (y) { OD.push([TML, y]); OD.push([TMR, y]); });
+    [[TML, 40], [TMR, 40], [TML, 47], [TMR, 47], [TML, 59.3], [TMR, 59.3], [70, 12.5], [90, 12.5], [130, 12.5], [160, 12.5], [30, 17.6], [45, 17.6], [60, 6.5], [150, 6.5], [175, 12.5]].forEach(function (p) { OW.push(p); });
+  })();
+  function orientScore(G, Hm) {
+    var d = 0, w = 0;
+    OD.forEach(function (p) { var q = ap(Hm, p[0], p[1]); d += 255 - samp(G, q[0], q[1]); });
+    OW.forEach(function (p) { var q = ap(Hm, p[0], p[1]); w += 255 - samp(G, q[0], q[1]); });
+    return d / OD.length - w / OW.length;
+  }
+  /* ---------- قراءة ورقة كاملة ---------- */
+  // resolveExam(qrInfo) → امتحان؛ fallbackExam: الامتحان المختار
+  function read(src, resolveExam, opts) {
+    opts = opts || {};
+    var G = grayOf(src, 1700);
+    var S = G.w > 1000 ? grayOf(G.canvas, 1000) : G;
+    var M = findMarkers(S);
+    if (!M) return { ok: false, reason: 'markers' };
+    var f = G.w / S.w;
+    var img = M.pts.map(function (p) { return [p.x * f, p.y * f]; });
+    // الاتجاه: نجرّب الدورانات الأربعة ونبحث عن الشريط الأسود
+    var bestH = null, bestD = -1;
+    for (var rot = 0; rot < 4; rot++) {
+      var dst = [img[rot % 4], img[(rot + 1) % 4], img[(rot + 2) % 4], img[(rot + 3) % 4]];
+      var Hm = homography(MK, dst);
+      var score = orientScore(G, Hm);
+      if (score > bestD) { bestD = score; bestH = Hm; }
+    }
+    var Hm2 = bestH;
+    // QR: نقوّم منطقته ثم نفكّه
+    var qrInfo = null;
+    if (window.jsQR) {
+      var qs = 260, pad = 4, qc = document.createElement('canvas'); qc.width = qc.height = qs;
+      var qx = qc.getContext('2d'), qd = qx.createImageData(qs, qs), span = QR.s + pad * 2;
+      for (var yy = 0; yy < qs; yy++) for (var xx = 0; xx < qs; xx++) {
+        var pp = ap(Hm2, QR.x - pad + xx / qs * span, QR.y - pad + yy / qs * span), v = samp(G, pp[0], pp[1]), o = (yy * qs + xx) * 4;
+        qd.data[o] = qd.data[o + 1] = qd.data[o + 2] = v; qd.data[o + 3] = 255;
+      }
+      var res = null;
+      try { res = jsQR(qd.data, qs, qs, { inversionAttempts: 'dontInvert' }); } catch (e) {}
+      if (!(res && /^DST1\|/.test(res.data))) {
+        try { var sd = S.canvas.getContext('2d').getImageData(0, 0, S.w, S.h); res = jsQR(sd.data, S.w, S.h, { inversionAttempts: 'dontInvert' }); } catch (e) { res = null; }
+      }
+      if (res && /^DST1\|/.test(res.data)) { var pr = res.data.split('|'); qrInfo = { id: pr[1], ver: +pr[2] || 0, sIdx: pr[3] === '-' ? null : +pr[3] }; }
+    }
+    var ex = resolveExam(qrInfo);
+    if (!ex) return { ok: false, reason: qrInfo ? 'unknown-exam' : 'no-exam', qr: qrInfo };
+    var L = layout(ex);
+    // تصحيح انحناء الورقة بعلامات التوقيت
+    var B = binarize(G, Math.max(15, Math.round(Math.max(G.w, G.h) / 40)) | 1, 0.75);
+    var pxmm = Math.hypot.apply(null, (function () { var a = ap(Hm2, 100, 150), b2 = ap(Hm2, 101, 150); return [b2[0] - a[0], b2[1] - a[1]]; })());
+    var offs = {};
+    L.rows.forEach(function (y) {
+      offs[y] = [TML, TMR].map(function (tx) {
+        var c = ap(Hm2, tx, y), R = Math.round(pxmm * 3.2), sx = 0, sy = 0, n = 0;
+        for (var dy = -R; dy <= R; dy++) for (var dx = -R; dx <= R; dx++) {
+          var X = Math.round(c[0] + dx), Y = Math.round(c[1] + dy);
+          if (X < 0 || Y < 0 || X >= G.w || Y >= G.h) continue;
+          if (B[Y * G.w + X]) { sx += dx; sy += dy; n++; }
+        }
+        var exp = TMW * TMH * pxmm * pxmm;
+        return (n > exp * 0.35 && n < exp * 2.2) ? [sx / n, sy / n] : [0, 0];
+      });
+    });
+    var rowsSorted = L.rows.slice().sort(function (a, b3) { return a - b3; });
+    function offAt(x, y) {
+      var t = Math.max(0, Math.min(1, (x - TML) / (TMR - TML)));
+      var i = 0; while (i < rowsSorted.length - 1 && rowsSorted[i + 1] < y) i++;
+      var ya = rowsSorted[i], yb = rowsSorted[Math.min(i + 1, rowsSorted.length - 1)];
+      var u = yb > ya ? Math.max(0, Math.min(1, (y - ya) / (yb - ya))) : 0;
+      if (y < rowsSorted[0] - 6 || y > rowsSorted[rowsSorted.length - 1] + 6) return [0, 0];
+      var A1 = offs[ya], B1 = offs[yb];
+      var ox = (A1[0][0] * (1 - t) + A1[1][0] * t) * (1 - u) + (B1[0][0] * (1 - t) + B1[1][0] * t) * u;
+      var oy = (A1[0][1] * (1 - t) + A1[1][1] * t) * (1 - u) + (B1[0][1] * (1 - t) + B1[1][1] * t) * u;
+      return [ox, oy];
+    }
+    function map(x, y) { var p = ap(Hm2, x, y), o = offAt(x, y); return [p[0] + o[0], p[1] + o[1]]; }
+    function dark(x, y, r) {
+      var inn = 0, ring = [];
+      DISK.forEach(function (d) { var p = map(x + d[0] * r, y + d[1] * r); inn += samp(G, p[0], p[1]); });
+      RING.forEach(function (d) { var p = map(x + d[0] * r, y + d[1] * r); ring.push(samp(G, p[0], p[1])); });
+      ring.sort(function (a, b4) { return a - b4; });
+      var white = Math.max(40, ring[Math.floor(ring.length * 0.7)]);
+      return Math.max(0, Math.min(1, 1 - (inn / DISK.length) / white));
+    }
+    var D = L.q.map(function (q) { return q.xs.map(function (x) { return dark(x, q.y, q.r); }); });
+    var all = []; D.forEach(function (r) { r.forEach(function (v) { all.push(v); }); });
+    var thr = clampThr(otsu(all));
+    var res2 = interpret(D, thr);
+    var numD = L.num.map(function (row) { return row.xs.map(function (x) { return dark(x, row.y, row.r); }); });
+    var digits = numD.map(function (r) { var m = argmax(r); return r[m] >= thr ? m : null; });
+    var num = digits.every(function (d) { return d !== null; }) ? +(digits.join('')) : null;
+    var ver = qrInfo ? qrInfo.ver : 0;
+    if (L.ver && !(qrInfo && qrInfo.sIdx != null)) {
+      var vd = L.ver.xs.map(function (x) { return dark(x, L.ver.y, L.ver.r); }), vm = argmax(vd);
+      if (vd[vm] >= thr) ver = vm;
+    }
+    // صورة الورقة المقوّمة للمراجعة
+    var pw2 = opts.warpW || 760, ph2 = Math.round(pw2 * H / W), wc2 = document.createElement('canvas');
+    wc2.width = pw2; wc2.height = ph2;
+    var wx2 = wc2.getContext('2d'), wd = wx2.createImageData(pw2, ph2), sc = W / pw2;
+    for (var y3 = 0; y3 < ph2; y3++) for (var x3 = 0; x3 < pw2; x3++) {
+      var p3 = map(x3 * sc, y3 * sc), v3 = samp(G, p3[0], p3[1]), o3 = (y3 * pw2 + x3) * 4;
+      wd.data[o3] = wd.data[o3 + 1] = wd.data[o3 + 2] = v3; wd.data[o3 + 3] = 255;
+    }
+    wx2.putImageData(wd, 0, 0);
+    return { ok: true, exam: ex, qr: qrInfo, ver: ver, num: num, D: D, thr: thr, ans: res2.ans, flags: res2.flags, warp: wc2, mm: pw2 / W, layout: L, quad: M.area };
+  }
+  function argmax(a) { var m = 0; for (var i = 1; i < a.length; i++) if (a[i] > a[m]) m = i; return m; }
+  function otsu(v) {
+    var bins = 50, h = new Array(bins).fill(0); v.forEach(function (x) { h[Math.min(bins - 1, Math.floor(x * bins))]++; });
+    var tot = v.length, sum = 0; for (var i = 0; i < bins; i++) sum += i * h[i];
+    var sB = 0, wB = 0, best = 0, bi = 17;
+    for (var t = 0; t < bins; t++) { wB += h[t]; if (!wB) continue; var wF = tot - wB; if (!wF) break; sB += t * h[t]; var mB = sB / wB, mF = (sum - sB) / wF, bt = wB * wF * (mB - mF) * (mB - mF); if (bt > best) { best = bt; bi = t; } }
+    return (bi + 1) / bins;
+  }
+  function clampThr(t) { return Math.max(0.26, Math.min(0.45, (t + 0.34) / 2)); }
+  // -1 فارغ، -2 أكثر من إجابة
+  function interpret(D, thr) {
+    var ans = [], flags = [];
+    D.forEach(function (r, i) {
+      var idx = r.map(function (v, k) { return [v, k]; }).sort(function (a, b) { return b[0] - a[0]; });
+      var top = idx[0], sec = idx[1] || [0, -1];
+      var marked = idx.filter(function (e) { return e[0] >= thr; });
+      if (!marked.length) { ans.push(-1); if (top[0] > thr - 0.09) flags.push(i); }
+      else if (marked.length === 1) { ans.push(top[1]); if (sec[0] > thr - 0.1 || top[0] < thr + 0.06) flags.push(i); }
+      else if (top[0] - sec[0] > 0.28) { ans.push(top[1]); flags.push(i); }
+      else { ans.push(-2); flags.push(i); }
+    });
+    return { ans: ans, flags: flags };
+  }
+  function score(ex, ver, ans) {
+    var key = (ex.keys && ex.keys[ver]) || ex.keys[0], tot = 0, got = 0, ok = 0, bad = 0, blank = 0;
+    for (var i = 0; i < ex.nQ; i++) {
+      var pts = +(ex.points && ex.points[i]) || 1;
+      tot += pts;
+      if (ex.cancelled && ex.cancelled[i]) { got += pts; ok++; continue; }
+      if (ans[i] === -1) blank++;
+      else if (ans[i] === key[i]) { got += pts; ok++; }
+      else bad++;
+    }
+    var sc = ex.scale || 20, g = tot ? Math.round(got / tot * sc * 100) / 100 : 0;
+    return { got: got, tot: tot, grade: g, ok: ok, bad: bad, blank: blank };
+  }
+  return { W: W, H: H, layout: layout, drawSheet: drawSheet, read: read, findMarkers: findMarkers, grayOf: grayOf, score: score, interpret: interpret, homography: homography, ap: ap, LET: LET, VLET: VLET, MK: MK };
+})();
+
+</script>
+<script>
+/* ================== DONIA OMR · الواجهة ================== */
+var App = (function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var BR = null; try { BR = window.parent && window.parent !== window && window.parent.DONIA_OMR ? window.parent.DONIA_OMR : null; } catch (e) { BR = null; }
+  var LS = 'donia_omr_v1';
+  var DB = load();
+  var tab = 'key', camOn = false;
+  var ICON = {
+    print: '<svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+    pdf: '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
+    cam: '<svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    up: '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
+    mic: '<svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5"/></svg>',
+    xls: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8l8 8M16 8l-8 8"/></svg>',
+    send: '<svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>',
+    spk: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7"/></svg>',
+    flash: '<svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
+  };
+
+  /* ---------- التخزين ---------- */
+  function load() { try { var d = JSON.parse(localStorage.getItem(LS) || 'null'); if (d && d.exams) return d; } catch (e) {} return { exams: [], res: {}, cur: null }; }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) { toast('الذاكرة ممتلئة: احذف اختبارات قديمة'); } }
+  var idb = null;
+  function idbOpen() { return new Promise(function (ok) { if (idb) return ok(idb); try { var r = indexedDB.open('donia_omr', 1); r.onupgradeneeded = function () { r.result.createObjectStore('img'); }; r.onsuccess = function () { idb = r.result; ok(idb); }; r.onerror = function () { ok(null); }; } catch (e) { ok(null); } }); }
+  function imgPut(k, v) { return idbOpen().then(function (d) { if (!d) return; return new Promise(function (ok) { var t = d.transaction('img', 'readwrite'); t.objectStore('img').put(v, k); t.oncomplete = ok; t.onerror = ok; }); }); }
+  function imgGet(k) { return idbOpen().then(function (d) { if (!d) return null; return new Promise(function (ok) { var q = d.transaction('img').objectStore('img').get(k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }); }
+  function imgDel(k) { return idbOpen().then(function (d) { if (!d) return; d.transaction('img', 'readwrite').objectStore('img').delete(k); }); }
+
+  function cur() { return DB.exams.filter(function (e) { return e.id === DB.cur; })[0] || null; }
+  function results(ex) { ex = ex || cur(); if (!ex) return []; return DB.res[ex.id] || (DB.res[ex.id] = []); }
+  function uid(n) { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < (n || 6); i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function roster() { try { return BR && BR.roster ? BR.roster() : []; } catch (e) { return []; } }
+  function fojList() { var s = {}; roster().forEach(function (r) { if (r.foj) s[r.foj] = 1; }); return Object.keys(s); }
+  function letters(ex) { return OMR.LET[ex.lang === 'fr' ? 'fr' : 'ar']; }
+  function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+  /* ---------- رسائل وصوت ---------- */
+  var tt = null;
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('show'); }, 2800); }
+  function say(text, lang) {
+    try {
+      if (!window.speechSynthesis) return;
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text); u.lang = lang || 'ar'; u.rate = 1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  var actx = null;
+  function beep(ok) {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); var o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = ok ? 880 : 300; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (ok ? 0.12 : 0.3)); } catch (e) {}
+    try { navigator.vibrate && navigator.vibrate(ok ? 60 : [80, 60, 80]); } catch (e) {}
+  }
+
+  /* ---------- الاختبارات ---------- */
+  function blankExam() {
+    return { id: uid(6), title: 'اختبار', subject: '', cls: '', date: today(), nQ: 20, nC: 4, versions: 1, scale: 20, lang: 'ar', keys: [new Array(20).fill(-1)], points: [], cancelled: [], equal: true, roster: [], created: Date.now() };
+  }
+  function fixExam(ex) {
+    ex.nQ = Math.max(1, Math.min(60, +ex.nQ || 20)); ex.nC = Math.max(2, Math.min(5, +ex.nC || 4)); ex.versions = Math.max(1, Math.min(4, +ex.versions || 1));
+    while (ex.keys.length < ex.versions) ex.keys.push(new Array(ex.nQ).fill(-1));
+    ex.keys = ex.keys.slice(0, ex.versions).map(function (k) { var a = k.slice(0, ex.nQ); while (a.length < ex.nQ) a.push(-1); return a.map(function (v) { return v >= ex.nC ? -1 : v; }); });
+    ex.points = (ex.points || []).slice(0, ex.nQ); while (ex.points.length < ex.nQ) ex.points.push(1);
+    if (ex.equal) ex.points = ex.points.map(function () { return 1; });
+    ex.cancelled = (ex.cancelled || []).slice(0, ex.nQ);
+  }
+  function newExam() {
+    var ex = blankExam(); var f = fojList(); if (f.length) ex.cls = f[0];
+    try { var p = BR && BR.profile ? BR.profile() : null; if (p && p.subject) ex.subject = p.subject; } catch (e) {}
+    fixExam(ex); DB.exams.unshift(ex); DB.cur = ex.id; save(); go('key'); renderAll(); toast('تم إنشاء اختبار جديد');
+    setTimeout(function () { var i = $('#fTitle'); if (i) { i.focus(); i.select(); } }, 50);
+  }
+  function dupExam() {
+    var ex = cur(); if (!ex) return;
+    var c = JSON.parse(JSON.stringify(ex)); c.id = uid(6); c.title = ex.title + ' (نسخة)'; c.created = Date.now(); c.date = today();
+    DB.exams.unshift(c); DB.cur = c.id; save(); renderAll(); toast('تم نسخ الاختبار. الأوراق القديمة لا تُقرأ في النسخة الجديدة');
+  }
+  function delExam() {
+    var ex = cur(); if (!ex) return;
+    if (!confirm('حذف الاختبار «' + ex.title + '» وكل نتائجه من هذا الجهاز؟')) return;
+    results(ex).forEach(function (r) { imgDel(r.id); });
+    delete DB.res[ex.id]; DB.exams = DB.exams.filter(function (e) { return e.id !== ex.id; });
+    DB.cur = DB.exams[0] ? DB.exams[0].id : null; save(); renderAll();
+  }
+
+  /* ---------- التبويبات ---------- */
+  function go(t) {
+    tab = t; if (t !== 'scan') stopCam();
+    $$('.step').forEach(function (s) { s.classList.toggle('act', s.dataset.t === t); });
+    $$('.tab').forEach(function (s) { s.classList.toggle('hide', s.id !== 't-' + t || !cur()); });
+    render(t); window.scrollTo(0, 0);
+  }
+  function renderAll() {
+    var sel = $('#exSel');
+    sel.innerHTML = DB.exams.length ? DB.exams.map(function (e) { var n = (DB.res[e.id] || []).length; return '<option value="' + e.id + '"' + (e.id === DB.cur ? ' selected' : '') + '>' + esc(e.title) + (e.cls ? ' · ' + esc(e.cls) : '') + (n ? ' · ' + n + ' ورقة' : '') + '</option>'; }).join('') : '<option>لا توجد اختبارات بعد</option>';
+    sel.disabled = !DB.exams.length; $('#bDup').disabled = $('#bDel').disabled = !DB.exams.length;
+    $('#empty').classList.toggle('hide', !!cur()); $('#steps').classList.toggle('hide', !cur());
+    var ex = cur();
+    if (ex) {
+      var keyDone = ex.keys.every(function (k) { return k.every(function (v, i) { return v >= 0 || (ex.cancelled && ex.cancelled[i]); }); });
+      $('.step[data-t="key"]').classList.toggle('done', keyDone);
+      $('.step[data-t="print"]').classList.toggle('done', !!ex.printed);
+      $('.step[data-t="scan"]').classList.toggle('done', results(ex).length > 0);
+    }
+    go(tab);
+  }
+  function render(t) {
+    var ex = cur(); if (!ex) return;
+    if (t === 'key') renderKey(ex); else if (t === 'print') renderPrint(ex); else if (t === 'scan') renderScan(ex); else renderRes(ex);
+  }
+
+  /* ---------- 1) نموذج الإجابة ---------- */
+  var kVer = 0, kCur = 0;
+  function renderKey(ex) {
+    var L = letters(ex), f = fojList();
+    var h = '<div class="card"><h2>بيانات الاختبار</h2><div class="grid">' +
+      fld('العنوان', '<input id="fTitle" value="' + esc(ex.title) + '" maxlength="70">') +
+      fld('المادة', '<input id="fSubj" value="' + esc(ex.subject) + '" maxlength="40">') +
+      fld('القسم أو الفوج', '<input id="fCls" list="dlCls" value="' + esc(ex.cls) + '" maxlength="30"><datalist id="dlCls">' + f.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>') +
+      fld('التاريخ', '<input id="fDate" type="date" value="' + esc(ex.date) + '">') +
+      fld('عدد الأسئلة', '<input id="fNQ" type="number" min="1" max="60" value="' + ex.nQ + '">') +
+      fld('عدد الاختيارات', '<select id="fNC">' + [2, 3, 4, 5].map(function (n) { return '<option' + (n === ex.nC ? ' selected' : '') + ' value="' + n + '">' + n + ' (' + L.slice(0, n).join(' ') + ')</option>'; }).join('') + '</select>') +
+      fld('العلامة على', '<select id="fScale">' + [10, 20, 40, 100].map(function (n) { return '<option' + (n === ex.scale ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>') +
+      fld('عدد النسخ (أ، ب...)', '<select id="fVer">' + [1, 2, 3, 4].map(function (n) { return '<option' + (n === ex.versions ? ' selected' : '') + ' value="' + n + '">' + (n === 1 ? 'نسخة واحدة' : n + ' نسخ') + '</option>'; }).join('') + '</select>') +
+      fld('لغة الورقة', '<select id="fLang"><option value="ar"' + (ex.lang !== 'fr' ? ' selected' : '') + '>العربية (أ ب ج د)</option><option value="fr"' + (ex.lang === 'fr' ? ' selected' : '') + '>Français (A B C D)</option></select>') +
+      '</div><label class="row" style="margin-top:10px;font-weight:700;font-size:.9rem"><input type="checkbox" id="fEq" style="width:auto;min-height:0"' + (ex.equal ? ' checked' : '') + '> كل الأسئلة بالنقاط نفسها</label></div>';
+    var key = ex.keys[kVer] || ex.keys[0]; if (kVer >= ex.versions) kVer = 0;
+    var done = key.filter(function (v, i) { return v >= 0 || ex.cancelled[i]; }).length;
+    h += '<div class="card"><h2>الإجابات الصحيحة</h2>' +
+      (ex.versions > 1 ? '<div class="seg" style="margin-bottom:8px">' + ex.keys.map(function (k, i) { return '<button data-kv="' + i + '" class="' + (i === kVer ? 'on' : '') + '">النسخة ' + OMR.VLET[i] + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="row"><span class="muted">تم إدخال <b id="kDone">' + done + '</b> من ' + ex.nQ + '</span><span style="flex:1"></span>' +
+      '<button class="btn sm" id="kMic">' + ICON.mic + 'إملاء بالصوت</button><button class="btn sm" id="kScan">' + ICON.cam + 'تصوير ورقة مفتاح</button></div>' +
+      '<div class="prog"><i style="width:' + (done / ex.nQ * 100) + '%"></i></div>' +
+      '<div class="row" style="margin-bottom:10px"><input id="kText" placeholder="أو اكتبها متتالية، مثال: ' + L.slice(0, Math.min(4, ex.nC)).join('') + L[0] + '..." style="flex:1;min-width:180px"><button class="btn sm" id="kApply">تطبيق</button></div>' +
+      '<div class="keys">' + key.map(function (v, i) {
+        return '<div class="kq' + (ex.cancelled[i] ? ' cancel' : '') + (i === kCur ? ' cur' : '') + '" data-q="' + i + '"><span class="n">' + (i + 1) + '</span>' +
+          L.slice(0, ex.nC).map(function (l, k) { return '<button class="ch' + (v === k ? ' on' : '') + '" data-c="' + k + '" aria-label="السؤال ' + (i + 1) + ' الإجابة ' + l + '">' + l + '</button>'; }).join('') +
+          (ex.equal ? '' : '<input class="pt" type="number" min="0" step="0.25" value="' + ex.points[i] + '" aria-label="نقاط السؤال ' + (i + 1) + '">') +
+          '<button class="cx" data-x="1" title="إلغاء السؤال: يحسب صحيحًا للجميع">' + (ex.cancelled[i] ? 'ملغى ↺' : 'إلغاء') + '</button></div>';
+      }).join('') + '</div>' +
+      '<div class="row" style="margin-top:12px"><span class="muted" style="flex:1">إذا أخطأت في مفتاح سؤال بعد المسح، صحّحه هنا وستُعاد العلامات وحدها.</span><button class="btn gold" onclick="App.go(\'print\')">التالي: طباعة الأوراق</button></div></div>';
+    $('#t-key').innerHTML = h;
+    function upd(k, v) { ex[k] = v; fixExam(ex); save(); recalcAll(ex); }
+    $('#fTitle').oninput = function () { ex.title = this.value; save(); };
+    $('#fTitle').onchange = renderAll;
+    $('#fSubj').oninput = function () { ex.subject = this.value; save(); };
+    $('#fCls').onchange = function () { ex.cls = this.value; save(); renderAll(); };
+    $('#fDate').onchange = function () { ex.date = this.value; save(); };
+    $('#fNQ').onchange = function () { upd('nQ', +this.value); renderKey(ex); };
+    $('#fNC').onchange = function () { upd('nC', +this.value); renderKey(ex); };
+    $('#fScale').onchange = function () { upd('scale', +this.value); };
+    $('#fVer').onchange = function () { upd('versions', +this.value); kVer = 0; renderKey(ex); };
+    $('#fLang').onchange = function () { ex.lang = this.value; save(); renderKey(ex); };
+    $('#fEq').onchange = function () { upd('equal', this.checked); renderKey(ex); };
+    $$('[data-kv]').forEach(function (b) { b.onclick = function () { kVer = +b.dataset.kv; renderKey(ex); }; });
+    $$('.kq').forEach(function (row) {
+      var i = +row.dataset.q;
+      $$('.ch', row).forEach(function (b) { b.onclick = function () { var k = +b.dataset.c; ex.keys[kVer][i] = ex.keys[kVer][i] === k ? -1 : k; kCur = Math.min(ex.nQ - 1, i + 1); save(); recalcAll(ex); renderKey(ex); }; });
+      var pt = $('.pt', row); if (pt) pt.onchange = function () { ex.points[i] = Math.max(0, +pt.value || 0); save(); recalcAll(ex); };
+      $('.cx', row).onclick = function () { ex.cancelled[i] = !ex.cancelled[i]; save(); recalcAll(ex); renderKey(ex); };
+    });
+    $('#kApply').onclick = function () {
+      var t = $('#kText').value.replace(/\s|[,،\-]/g, ''), n = 0;
+      for (var i = 0; i < t.length && i < ex.nQ; i++) { var k = letterIdx(t[i]); if (k >= 0 && k < ex.nC) { ex.keys[kVer][i] = k; n++; } }
+      save(); recalcAll(ex); renderKey(ex); toast('تم إدخال ' + n + ' إجابة');
+    };
+    $('#kMic').onclick = function () { dictate(ex); };
+    $('#kScan').onclick = function () { keyMode = kVer + 1; go('scan'); toast('صوّر ورقة إجابة ملأتها بالإجابات الصحيحة للنسخة ' + OMR.VLET[kVer]); };
+    renderAllSteps(ex);
+  }
+  function renderAllSteps(ex) {
+    var keyDone = ex.keys.every(function (k) { return k.every(function (v, i) { return v >= 0 || ex.cancelled[i]; }); });
+    $('.step[data-t="key"]').classList.toggle('done', keyDone);
+  }
+  function fld(l, inner) { return '<label class="f">' + l + inner + '</label>'; }
+  function letterIdx(c) {
+    var m = { 'أ': 0, 'ا': 0, 'إ': 0, 'آ': 0, 'ب': 1, 'ج': 2, 'د': 3, 'ه': 4, 'ة': 4, 'a': 0, 'b': 1, 'c': 2, 'd': 3, 'e': 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
+    return m[String(c).toLowerCase()] != null ? m[String(c).toLowerCase()] : -1;
+  }
+
+  /* ---------- الإملاء الصوتي والأوامر ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
+  var WORDS = { 'ألف': 0, 'الف': 0, 'أ': 0, 'ا': 0, 'آ': 0, 'باء': 1, 'با': 1, 'ب': 1, 'جيم': 2, 'جيمي': 2, 'ج': 2, 'دال': 3, 'د': 3, 'هاء': 4, 'ها': 4, 'ه': 4,
+    'a': 0, 'ah': 0, 'à': 0, 'b': 1, 'bé': 1, 'be': 1, 'c': 2, 'cé': 2, 'ces': 2, 'd': 3, 'dé': 3, 'des': 3, 'e': 4, 'euh': 4 };
+  var NUMW = { 'واحد': 1, 'اثنان': 2, 'اثنين': 2, 'ثلاثة': 3, 'ثلاثه': 3, 'أربعة': 4, 'اربعة': 4, 'خمسة': 5, 'ستة': 6, 'سبعة': 7, 'ثمانية': 8, 'تسعة': 9, 'عشرة': 10, 'un': 1, 'deux': 2, 'trois': 3, 'quatre': 4, 'cinq': 5, 'six': 6, 'sept': 7, 'huit': 8, 'neuf': 9, 'dix': 10 };
+  function normDigits(s) { return String(s).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }); }
+  function dictate(ex) {
+    if (!SR) return toast('الإملاء الصوتي غير متاح في هذا المتصفح. استعمل Chrome');
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = ex.lang === 'fr' ? 'fr-FR' : 'ar-DZ'; rec.continuous = true; rec.interimResults = false;
+    $('#kMic').classList.add('gold'); toast(ex.lang === 'fr' ? 'Dites par exemple : 1 A, 2 C, 3 B' : 'قل مثلًا: واحد ألف، اثنان جيم، أو ألف باء جيم');
+    rec.onresult = function (e) {
+      var t = normDigits(e.results[e.results.length - 1][0].transcript).toLowerCase().replace(/[،,.]/g, ' ');
+      t.split(/\s+/).forEach(function (w) {
+        if (!w) return;
+        if (/^\d+$/.test(w)) { kCur = Math.max(0, Math.min(ex.nQ - 1, +w - 1)); return; }
+        if (NUMW[w] != null) { kCur = Math.max(0, Math.min(ex.nQ - 1, NUMW[w] - 1)); return; }
+        var k = WORDS[w.replace(/^ال(?=[أاب])/, '')]; if (k == null) k = WORDS[w];
+        if (k != null && k < ex.nC) { ex.keys[kVer][kCur] = k; kCur = Math.min(ex.nQ - 1, kCur + 1); }
+      });
+      save(); recalcAll(ex); renderKey(ex); $('#kMic').classList.add('gold');
+    };
+    rec.onend = function () { rec = null; var b = $('#kMic'); if (b) b.classList.remove('gold'); };
+    rec.onerror = function () { toast('لم أسمع جيدًا، حاول مرة أخرى'); };
+    try { rec.start(); } catch (e) { rec = null; }
+  }
+  var cmdRec = null;
+  function commands() {
+    if (!SR) return toast('الأوامر الصوتية غير متاحة في هذا المتصفح');
+    if (cmdRec) { cmdRec.stop(); return; }
+    cmdRec = new SR(); cmdRec.lang = 'ar-DZ'; cmdRec.continuous = true; cmdRec.interimResults = false;
+    $('#bMic').classList.add('on'); toast('قل: ابدأ المسح، أوقف، اقرأ النتائج، النتائج، الطباعة');
+    cmdRec.onresult = function (e) {
+      var t = e.results[e.results.length - 1][0].transcript;
+      if (/ابدأ|ابدا|شغل|الكاميرا|commencer|scanner/i.test(t)) { go('scan'); startCam(); }
+      else if (/أوقف|اوقف|توقف|stop|arr[eê]t/i.test(t)) { stopCam(); try { speechSynthesis.cancel(); } catch (x) {} }
+      else if (/اقرأ|اقرا|lire/i.test(t)) { readSummary(); }
+      else if (/النتائج|résultats/i.test(t)) go('res');
+      else if (/طباعة|اطبع|imprimer/i.test(t)) go('print');
+      else if (/المفتاح|نموذج|الإجابة/i.test(t)) go('key');
+    };
+    cmdRec.onend = function () { cmdRec = null; $('#bMic').classList.remove('on'); };
+    try { cmdRec.start(); } catch (e) { cmdRec = null; }
+  }
+
+  /* ---------- 2) الطباعة ---------- */
+  var pMode = 'blank', pCount = 30, pPage = 0;
+  function pages(ex) {
+    var out = [];
+    if (pMode === 'named' && ex.roster.length) ex.roster.forEach(function (s, i) { out.push({ ver: i % ex.versions, sIdx: i, name: s.n, preNum: i + 1, preVer: ex.versions > 1 ? i % ex.versions : null }); });
+    else for (var i = 0; i < pCount; i++) out.push({ ver: ex.versions > 1 ? i % ex.versions : 0, sIdx: null, preVer: ex.versions > 1 ? i % ex.versions : null });
+    return out;
+  }
+  function renderPrint(ex) {
+    var R = roster().filter(function (r) { return !ex.cls || r.foj === ex.cls; });
+    if (pMode === 'named' && !ex.roster.length && R.length) { ex.roster = R.map(function (r) { return { m: r.m, n: r.n }; }); save(); }
+    var h = '<div class="card"><h2>أوراق الإجابة</h2>' +
+      '<div class="seg" style="margin-bottom:10px"><button data-pm="blank" class="' + (pMode === 'blank' ? 'on' : '') + '">أوراق عامة</button><button data-pm="named" class="' + (pMode === 'named' ? 'on' : '') + '">أوراق بأسماء التلاميذ</button></div>';
+    if (pMode === 'blank') {
+      h += '<div class="row"><label class="f" style="width:160px">عدد الأوراق<input id="pCount" type="number" min="1" max="200" value="' + pCount + '"></label>' +
+        '<p class="muted" style="flex:1;margin:0">يكتب التلميذ اسمه ويملأ رقمه في القائمة (مثلًا 007). ' + (ex.versions > 1 ? 'تُوزَّع النسخ بالتناوب ويُملأ حرف النسخة مسبقًا.' : '') + '</p></div>';
+    } else {
+      h += '<p class="muted" style="margin-top:0">كل ورقة تحمل اسم التلميذ ورقمه ورمز QR خاصًا به، فيُعرف صاحبها وحده عند المسح.</p>' +
+        '<div class="row"><span><b>' + ex.roster.length + '</b> تلميذ' + (ex.cls ? ' من ' + esc(ex.cls) : '') + '</span><span style="flex:1"></span>' +
+        (R.length ? '<button class="btn sm" id="pReload">تحديث القائمة من التطبيق (' + R.length + ')</button>' : '') + '<button class="btn sm" id="pPaste">لصق قائمة أسماء</button></div>' +
+        '<textarea id="pNames" class="hide" rows="6" style="margin-top:8px" placeholder="اسم في كل سطر"></textarea>' +
+        (!ex.roster.length ? '<p class="muted">' + (R.length ? '' : 'لم أجد قائمة تلاميذ لهذا القسم في التطبيق. استورد ملف التلاميذ في صفحة تقييم الطلاب، أو الصق الأسماء هنا.') + '</p>' : '');
+    }
+    var P = pages(ex);
+    h += '</div><div class="card"><h2>معاينة <span class="muted" id="pInfo"></span></h2>' +
+      '<div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn sm" id="pPrev">السابق</button><span class="muted" id="pNum"></span><button class="btn sm" id="pNext">التالي</button></div>' +
+      '<canvas id="pCanvas" style="width:100%;max-width:520px;display:block;margin:0 auto;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.35);background:#fff"></canvas>' +
+      '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn gold" id="pPrint">' + ICON.print + 'طباعة</button><button class="btn" id="pPdf">' + ICON.pdf + 'تحميل PDF</button></div>' +
+      '<p class="muted" style="text-align:center">اطبع على ورق A4 دون قص الحواف. العلامات السوداء في الزوايا والشريط الجانبي تساعد الكاميرا، فلا تغطّها.</p>' +
+      '<div class="row" style="justify-content:center"><button class="btn gold" onclick="App.go(\'scan\')">التالي: مسح الأوراق</button></div></div>';
+    $('#t-print').innerHTML = h;
+    $$('[data-pm]').forEach(function (b) { b.onclick = function () { pMode = b.dataset.pm; pPage = 0; renderPrint(ex); }; });
+    var pc = $('#pCount'); if (pc) pc.onchange = function () { pCount = Math.max(1, Math.min(200, +pc.value || 1)); renderPrint(ex); };
+    var rl = $('#pReload'); if (rl) rl.onclick = function () { if (results(ex).length && !confirm('توجد نتائج ممسوحة. تحديث القائمة قد يغيّر ترتيب الأرقام. متابعة؟')) return; ex.roster = R.map(function (r) { return { m: r.m, n: r.n }; }); save(); renderPrint(ex); };
+    var pp = $('#pPaste'); if (pp) pp.onclick = function () {
+      var ta = $('#pNames'); if (ta.classList.contains('hide')) { ta.classList.remove('hide'); ta.value = ex.roster.map(function (r) { return r.n; }).join('\n'); ta.focus(); pp.textContent = 'حفظ القائمة'; return; }
+      ex.roster = ta.value.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 200).map(function (n) { return { m: '', n: n }; }); save(); renderPrint(ex);
+    };
+    function show() {
+      var P2 = pages(ex); if (!P2.length) { $('#pNum').textContent = ''; return; }
+      pPage = Math.max(0, Math.min(P2.length - 1, pPage));
+      var c = $('#pCanvas'), s = 3; c.width = 210 * s; c.height = 297 * s;
+      OMR.drawSheet(c.getContext('2d'), s, ex, P2[pPage]);
+      $('#pNum').textContent = (pPage + 1) + ' / ' + P2.length;
+      $('#pInfo').textContent = P2.length + ' ورقة';
+    }
+    $('#pPrev').onclick = function () { pPage--; show(); };
+    $('#pNext').onclick = function () { pPage++; show(); };
+    $('#pPrint').onclick = function () { doPrint(ex, false); };
+    $('#pPdf').onclick = function () { doPrint(ex, true); };
+    show();
+  }
+  function sheetBlob(ex, pg, type) {
+    var s = 200 / 25.4, c = document.createElement('canvas'); c.width = Math.round(210 * s); c.height = Math.round(297 * s);
+    OMR.drawSheet(c.getContext('2d'), s, ex, pg);
+    return c;
+  }
+  function doPrint(ex, pdf) {
+    var P = pages(ex); if (!P.length) return toast('لا توجد أوراق للطباعة');
+    if (!ex.keys[0].some(function (v) { return v >= 0; })) toast('تذكير: لم تُدخل نموذج الإجابة بعد، يمكنك إدخاله لاحقًا');
+    ex.printed = true; save();
+    toast('جارٍ تجهيز ' + P.length + ' ورقة...');
+    setTimeout(function () {
+      if (pdf) {
+        loadScript('libs/jspdf.umd.min.js', function () {
+          var J = window.jspdf && window.jspdf.jsPDF; if (!J) return toast('تعذّر تحميل أداة PDF');
+          var doc = new J({ unit: 'mm', format: 'a4', compress: true });
+          P.forEach(function (pg, i) { if (i) doc.addPage(); doc.addImage(sheetBlob(ex, pg).toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST'); });
+          doc.save('اوراق-الاجابة-' + (ex.title || 'اختبار').replace(/[\\/:*?"<>|]/g, '') + '.pdf');
+          toast('تم تحميل ملف PDF');
+        });
+      } else {
+        var pa = $('#printArea'); pa.innerHTML = '';
+        P.forEach(function (pg) { var im = new Image(); im.src = sheetBlob(ex, pg).toDataURL('image/png'); pa.appendChild(im); });
+        setTimeout(function () { window.print(); }, 300);
+      }
+      renderAll();
+    }, 30);
+  }
+  var loaded = {};
+  function loadScript(src, cb) { if (loaded[src]) return cb(); var s = document.createElement('script'); s.src = src; s.onload = function () { loaded[src] = 1; cb(); }; s.onerror = function () { toast('تعذّر التحميل، تحقق من الاتصال'); }; document.head.appendChild(s); }
+
+  /* ---------- 3) المسح ---------- */
+  var keyMode = 0, stream = null, loopT = null, track = null, torch = false, auto = true, waitClear = false, clearN = 0, stable = [], busy = false, session = 0, lastRes = null;
+  function renderScan(ex) {
+    var h = (keyMode ? '<div class="card" style="border-color:var(--accent)"><b>وضع تصوير المفتاح:</b> صوّر ورقة ملأتها بالإجابات الصحيحة للنسخة ' + OMR.VLET[keyMode - 1] + '. <button class="btn sm" id="kmOff">إلغاء</button></div>' : '') +
+      '<div class="card"><h2>' + ICON.cam + ' مسح الأوراق</h2>' +
+      '<div class="cam" id="cam"><video id="vid" playsinline muted></video><canvas id="ov"></canvas><div class="guide"></div>' +
+      '<div class="off" id="camOff"><div><div style="font-size:2.4rem">📷</div><b>صوّر الأوراق واحدة تلو الأخرى</b><br><span style="font-size:.85rem">ضع الورقة على سطح مستوٍ في ضوء جيد، وأظهر الزوايا السوداء الأربع.</span></div></div>' +
+      '<div class="msg hide" id="camMsg"></div></div>' +
+      '<div class="row" style="justify-content:center;margin-top:10px">' +
+      '<button class="btn gold" id="sCam">' + ICON.cam + (camOn ? 'إيقاف الكاميرا' : 'تشغيل الكاميرا') + '</button>' +
+      '<button class="btn" id="sShot"' + (camOn ? '' : ' disabled') + '>التقاط الآن</button>' +
+      '<button class="btn" id="sTorch"' + (camOn ? '' : ' disabled') + '>' + ICON.flash + 'الإضاءة</button>' +
+      '<label class="btn"><input type="checkbox" id="sAuto" style="width:auto;min-height:0"' + (auto ? ' checked' : '') + '> التقاط تلقائي</label>' +
+      '<label class="btn">' + ICON.up + 'رفع صور أو PDF<input type="file" id="sFile" accept="image/*,application/pdf" multiple hidden></label></div>' +
+      '<p class="muted" style="text-align:center;margin-bottom:0">مُسح في هذه الجلسة: <b id="sCount">' + session + '</b> · مجموع أوراق الاختبار: <b>' + results(ex).length + '</b></p></div>' +
+      '<div class="card hide" id="lastCard"></div>' +
+      '<div class="row" style="justify-content:center"><button class="btn gold" onclick="App.go(\'res\')">عرض النتائج</button></div>';
+    $('#t-scan').innerHTML = h;
+    var ko = $('#kmOff'); if (ko) ko.onclick = function () { keyMode = 0; renderScan(ex); };
+    $('#sCam').onclick = function () { camOn ? stopCam() : startCam(); };
+    $('#sShot').onclick = function () { capture(true); };
+    $('#sTorch').onclick = toggleTorch;
+    $('#sAuto').onchange = function () { auto = this.checked; };
+    $('#sFile').onchange = function () { handleFiles(this.files); this.value = ''; };
+    if (camOn && stream) { var v = $('#vid'); v.srcObject = stream; v.play().catch(function () {}); $('#camOff').classList.add('hide'); }
+    if (lastRes) showLast(lastRes);
+  }
+  function camMsg(t, ok) { var m = $('#camMsg'); if (!m) return; m.classList.toggle('hide', !t); m.textContent = t || ''; m.style.background = ok ? 'rgba(20,120,70,.78)' : 'rgba(0,0,0,.6)'; }
+  function startCam() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast('الكاميرا غير متاحة هنا. استعمل زر رفع الصور');
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }).then(function (s) {
+      stream = s; camOn = true; track = s.getVideoTracks()[0];
+      try { track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {}); } catch (e) {}
+      if (tab !== 'scan') go('scan'); else renderScan(cur());
+      var v = $('#vid'); v.srcObject = s; v.play().catch(function () {});
+      $('#camOff').classList.add('hide'); camMsg('وجّه الكاميرا نحو الورقة كاملة');
+      clearInterval(loopT); loopT = setInterval(loop, 230);
+    }).catch(function () { toast('لم يُسمح باستعمال الكاميرا. يمكنك رفع صور الأوراق بدلًا منها'); });
+  }
+  function stopCam() {
+    clearInterval(loopT); loopT = null;
+    if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null; track = null; torch = false;
+    if (camOn) { camOn = false; if (tab === 'scan' && cur()) renderScan(cur()); }
+  }
+  function toggleTorch() {
+    if (!track) return;
+    torch = !torch;
+    track.applyConstraints({ advanced: [{ torch: torch }] }).catch(function () { torch = false; toast('الإضاءة غير مدعومة في هذا الهاتف'); });
+  }
+  function loop() {
+    var v = $('#vid'), ov = $('#ov'); if (!v || !v.videoWidth || busy) return;
+    var G = OMR.grayOf(v, 560), M = OMR.findMarkers(G);
+    var cw = ov.clientWidth, ch = ov.clientHeight; ov.width = cw; ov.height = ch;
+    var x = ov.getContext('2d'); x.clearRect(0, 0, cw, ch);
+    // object-fit:cover
+    var sc = Math.max(cw / G.w, ch / G.h), dx = (cw - G.w * sc) / 2, dy = (ch - G.h * sc) / 2;
+    if (!M) { stable = []; if (waitClear && ++clearN >= 2) { waitClear = false; } camMsg(waitClear ? 'أبعد الورقة وضع الورقة التالية' : 'أظهر الزوايا السوداء الأربع للورقة'); return; }
+    clearN = 0;
+    x.strokeStyle = waitClear ? '#2ecc8f' : '#e0b84a'; x.lineWidth = 4; x.beginPath();
+    M.pts.forEach(function (p, i) { var X = p.x * sc + dx, Y = p.y * sc + dy; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); x.stroke();
+    M.pts.forEach(function (p) { x.fillStyle = '#e0b84a'; x.beginPath(); x.arc(p.x * sc + dx, p.y * sc + dy, 7, 0, 7); x.fill(); });
+    if (waitClear) { camMsg('تم ✓ ضع الورقة التالية', true); return; }
+    if (M.area < 0.18) { stable = []; camMsg('قرّب الهاتف أكثر من الورقة'); return; }
+    stable.push(M.pts); if (stable.length > 3) stable.shift();
+    var still = stable.length === 3 && stable[0].every(function (p, i) { return Math.hypot(p.x - stable[2][i].x, p.y - stable[2][i].y) < G.w * 0.012; });
+    camMsg(still ? 'ثبّت الهاتف...' : 'ثبّت الهاتف قليلًا');
+    if (auto && still) capture(false);
+  }
+  function capture(manual) {
+    var v = $('#vid'); if (!v || !v.videoWidth || busy) return;
+    busy = true; camMsg('جارٍ القراءة...', true);
+    setTimeout(function () {
+      var r = processSource(v);
+      busy = false; stable = [];
+      if (r) { waitClear = true; clearN = 0; }
+      else if (manual) camMsg('لم أتمكن من قراءة الورقة، أعد المحاولة');
+    }, 20);
+  }
+  function handleFiles(files) {
+    files = Array.prototype.slice.call(files || []); if (!files.length) return;
+    var ok = 0, bad = 0, i = 0;
+    function next() {
+      if (i >= files.length) { toast('تمت قراءة ' + ok + ' ورقة' + (bad ? '، وتعذّرت ' + bad : '')); renderAll(); return; }
+      var f = files[i++];
+      if (/pdf/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', function () {
+          var lib = window.pdfjsLib; if (!lib) { bad++; return next(); }
+          lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          f.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+            var p = 1;
+            (function page() {
+              if (p > pdf.numPages) return next();
+              pdf.getPage(p++).then(function (pg) {
+                var vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+                pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { processSource(c) ? ok++ : bad++; setTimeout(page, 10); });
+              });
+            })();
+          }).catch(function () { bad++; next(); });
+        });
+      } else {
+        var url = URL.createObjectURL(f), im = new Image();
+        im.onload = function () { processSource(im) ? ok++ : bad++; URL.revokeObjectURL(url); setTimeout(next, 10); };
+        im.onerror = function () { bad++; next(); };
+        im.src = url;
+      }
+    }
+    toast('جارٍ قراءة ' + files.length + ' ملف...'); setTimeout(next, 30);
+  }
+  function processSource(src) {
+    var ex0 = cur();
+    var r;
+    try {
+      r = OMR.read(src, function (qr) {
+        if (qr) { var e = DB.exams.filter(function (x) { return x.id === qr.id; })[0]; if (e) return e; return null; }
+        return ex0;
+      });
+    } catch (e) { r = { ok: false, reason: 'error' }; }
+    if (!r.ok) {
+      beep(false);
+      var why = r.reason === 'markers' ? 'لم أجد الزوايا السوداء الأربع' : r.reason === 'unknown-exam' ? 'هذه الورقة لاختبار غير موجود على هذا الجهاز' : 'تعذّرت القراءة';
+      toast(why); camMsg(why); return false;
+    }
+    var ex = r.exam;
+    if (keyMode) {
+      var kv = keyMode - 1, n = 0;
+      r.ans.forEach(function (a, i) { if (a >= 0) { ex.keys[kv][i] = a; n++; } });
+      keyMode = 0; save(); recalcAll(ex); beep(true); say('تم حفظ المفتاح، ' + n + ' إجابة');
+      toast('تم حفظ نموذج الإجابة من الورقة: ' + n + ' إجابة'); go('key'); return true;
+    }
+    if (ex.id !== DB.cur) { DB.cur = ex.id; toast('انتقلت إلى اختبار «' + ex.title + '» حسب رمز الورقة'); }
+    // صاحب الورقة
+    var sIdx = r.qr && r.qr.sIdx != null ? r.qr.sIdx : (r.num && ex.roster.length && r.num <= ex.roster.length ? r.num - 1 : null);
+    var name = sIdx != null && ex.roster[sIdx] ? ex.roster[sIdx].n : (r.num ? 'التلميذ رقم ' + r.num : 'بدون رقم');
+    var res = {
+      id: ex.id + '-' + uid(8), ver: r.ver || 0, sIdx: sIdx, num: r.num, name: name, m: sIdx != null && ex.roster[sIdx] ? ex.roster[sIdx].m : '',
+      ans: r.ans, auto: r.ans.slice(), flags: r.flags, D: r.D.map(function (row) { return row.map(function (v) { return Math.round(v * 100) / 100; }); }), thr: r.thr,
+      noId: sIdx == null && !r.num, at: Date.now()
+    };
+    // صورة الاسم وصورة الورقة
+    try {
+      var nc = document.createElement('canvas'), k = r.mm; nc.width = Math.round(150 * k); nc.height = Math.round(11 * k);
+      nc.getContext('2d').drawImage(r.warp, 44 * k, 35 * k, 150 * k, 11 * k, 0, 0, nc.width, nc.height);
+      res.nameImg = nc.toDataURL('image/jpeg', 0.6);
+    } catch (e) {}
+    imgPut(res.id, r.warp.toDataURL('image/jpeg', 0.62));
+    var list = results(ex), replaced = false;
+    for (var j = 0; j < list.length; j++) {
+      var o = list[j];
+      if ((sIdx != null && o.sIdx === sIdx) || (sIdx == null && r.num && o.num === r.num)) { imgDel(o.id); list[j] = res; replaced = true; break; }
+    }
+    if (!replaced) list.push(res);
+    scoreRes(ex, res); save(); session++;
+    lastRes = res; beep(true);
+    var msg = res.name + ': ' + fmt(res.grade) + ' من ' + (ex.scale || 20);
+    toast((replaced ? 'تحديث · ' : '✓ ') + msg + (res.flags.length ? ' · ' + res.flags.length + ' للمراجعة' : ''));
+    say(res.name + '، ' + fmt(res.grade) + ' من ' + (ex.scale || 20));
+    if (tab === 'scan') { var sc2 = $('#sCount'); if (sc2) sc2.textContent = session; showLast(res); }
+    return true;
+  }
+  function showLast(res) {
+    var ex = cur(), c = $('#lastCard'); if (!c || !ex) return;
+    c.classList.remove('hide');
+    c.innerHTML = '<h2>آخر ورقة</h2><div class="last">' + (res.nameImg ? '<img src="' + res.nameImg + '" alt="خانة الاسم">' : '') +
+      '<div style="flex:1"><b>' + esc(res.name) + '</b>' + (ex.versions > 1 ? ' · النسخة ' + OMR.VLET[res.ver] : '') +
+      '<div class="muted">' + res.ok + ' صحيحة · ' + res.bad + ' خاطئة · ' + res.blank + ' فارغة</div>' +
+      (res.flags.length || res.noId ? '<span class="pill p-warn">' + (res.noId ? 'بدون رقم · ' : '') + res.flags.length + ' للمراجعة</span>' : '<span class="pill p-ok">واضحة</span>') + '</div>' +
+      '<div class="big">' + fmt(res.grade) + '<span class="muted" style="font-size:.9rem">/' + (ex.scale || 20) + '</span></div></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn sm" id="lastRv">مراجعة الورقة</button></div>';
+    $('#lastRv').onclick = function () { openReview(res.id); };
+  }
+
+  /* ---------- الحساب ---------- */
+  function scoreRes(ex, res) { var s = OMR.score(ex, res.ver, res.ans); res.grade = s.grade; res.got = s.got; res.tot = s.tot; res.ok = s.ok; res.bad = s.bad; res.blank = s.blank; }
+  function recalcAll(ex) { results(ex).forEach(function (r) { scoreRes(ex, r); }); save(); }
+
+  /* ---------- 4) النتائج ---------- */
+  var sortK = 'name', sortD = 1;
+  function stats(ex) {
+    var R = results(ex), g = R.map(function (r) { return r.grade; }), sc = ex.scale || 20;
+    if (!R.length) return null;
+    var sorted = g.slice().sort(function (a, b) { return a - b; });
+    var avg = g.reduce(function (a, b) { return a + b; }, 0) / g.length;
+    var med = sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+    var pass = g.filter(function (x) { return x >= sc / 2; }).length;
+    var best = R.reduce(function (a, b) { return b.grade > a.grade ? b : a; });
+    // تحليل الأسئلة
+    var byTot = R.slice().sort(function (a, b) { return b.got - a.got; }), n27 = Math.max(1, Math.round(R.length * 0.27));
+    var up = byTot.slice(0, n27), lo = byTot.slice(-n27);
+    var items = [];
+    for (var i = 0; i < ex.nQ; i++) {
+      var dist = new Array(ex.nC + 1).fill(0), cor = 0;
+      R.forEach(function (r) { var a = r.ans[i], key = (ex.keys[r.ver] || ex.keys[0])[i]; if (a >= 0) dist[a]++; else dist[ex.nC]++; if (ex.cancelled[i] || a === key) cor++; });
+      var pc = function (grp) { return grp.filter(function (r) { var key = (ex.keys[r.ver] || ex.keys[0])[i]; return ex.cancelled[i] || r.ans[i] === key; }).length / grp.length; };
+      var D = R.length >= 6 ? pc(up) - pc(lo) : null;
+      // أقوى بديل خاطئ (للنسخة A)
+      var key0 = ex.keys[0][i], wrong = -1, wn = 0;
+      if (ex.versions === 1) for (var k = 0; k < ex.nC; k++) if (k !== key0 && dist[k] > wn) { wn = dist[k]; wrong = k; }
+      var upPick = -1; if (ex.versions === 1 && R.length >= 6) { var ud = new Array(ex.nC).fill(0); up.forEach(function (r) { if (r.ans[i] >= 0) ud[r.ans[i]]++; }); var m = 0; for (var k2 = 1; k2 < ex.nC; k2++) if (ud[k2] > ud[m]) m = k2; if (ud[m] > up.length * 0.5 && m !== key0) upPick = m; }
+      items.push({ i: i, p: cor / R.length, D: D, dist: dist, wrong: wrong, wn: wn, upPick: upPick });
+    }
+    return { n: R.length, avg: avg, med: med, max: sorted[sorted.length - 1], min: sorted[0], pass: pass, best: best, items: items, flagged: R.filter(function (r) { return r.flags.length || r.noId; }).length };
+  }
+  function insights(ex, S) {
+    var L = letters(ex), out = [];
+    if (!S) return out;
+    var hard = S.items.filter(function (it) { return !ex.cancelled[it.i]; }).sort(function (a, b) { return a.p - b.p; }).slice(0, 3).filter(function (it) { return it.p < 0.5; });
+    if (hard.length) out.push(['b', 'أصعب الأسئلة: ' + hard.map(function (it) { return 'السؤال ' + (it.i + 1) + ' (' + Math.round(it.p * 100) + '%)'; }).join('، ') + '. يستحق إعادة شرحها.']);
+    S.items.forEach(function (it) {
+      if (ex.cancelled[it.i]) return;
+      if (it.upPick >= 0) out.push(['w', 'راجع مفتاح السؤال ' + (it.i + 1) + ': أغلب المتفوقين اختاروا «' + L[it.upPick] + '» وليس «' + L[ex.keys[0][it.i]] + '».']);
+      else if (it.D !== null && it.D < 0) out.push(['w', 'السؤال ' + (it.i + 1) + ' لا يميّز بين التلاميذ: الضعفاء أجابوا عنه أفضل من المتفوقين. قد تكون صياغته ملتبسة.']);
+      else if (it.wrong >= 0 && it.wn > S.n * 0.4 && it.wn > it.p * S.n) out.push(['w', 'في السؤال ' + (it.i + 1) + ' اختار ' + Math.round(it.wn / S.n * 100) + '% البديل الخاطئ «' + L[it.wrong] + '»: فكرة خاطئة شائعة تستحق التوقف عندها.']);
+    });
+    var easy = S.items.filter(function (it) { return it.p >= 0.9 && !ex.cancelled[it.i]; });
+    if (easy.length) out.push(['g', (easy.length === 1 ? 'سؤال واحد أجاب عنه' : easy.length + ' أسئلة أجاب عنها') + ' 90% من التلاميذ أو أكثر: ' + easy.slice(0, 6).map(function (it) { return it.i + 1; }).join('، ') + (easy.length > 6 ? '...' : '') + '.']);
+    if (S.flagged) out.push(['w', (S.flagged === 1 ? 'ورقة واحدة' : S.flagged + ' أوراق') + ' فيها إجابات غير واضحة أو بدون رقم. افتحها من الجدول للتأكد.']);
+    out.push(['', 'نسبة النجاح ' + Math.round(S.pass / S.n * 100) + '%، والمعدل ' + fmt(S.avg) + ' من ' + (ex.scale || 20) + '.']);
+    return out.slice(0, 9);
+  }
+  function renderRes(ex) {
+    var R = results(ex), S = stats(ex), sc = ex.scale || 20, L = letters(ex);
+    if (!S) { $('#t-res').innerHTML = '<div class="card" style="text-align:center"><h2 style="justify-content:center">لا توجد أوراق ممسوحة بعد</h2><p class="muted">امسح الأوراق بالكاميرا أو ارفع صورها لتظهر العلامات هنا.</p><button class="btn gold" onclick="App.go(\'scan\')">مسح الأوراق</button></div>'; return; }
+    var rows = R.slice().sort(function (a, b) {
+      var x = sortK === 'grade' ? a.grade - b.grade : sortK === 'num' ? (a.num || 999) - (b.num || 999) : sortK === 'flag' ? (b.flags.length - a.flags.length) : String(a.name).localeCompare(String(b.name), 'ar');
+      return x * sortD;
+    });
+    var h = '<div class="card"><h2>نظرة عامة · ' + esc(ex.title) + '</h2><div class="tiles">' +
+      tile(S.n, 'ورقة') + tile(fmt(S.avg), 'المعدل /' + sc) + tile(fmt(S.max), 'أعلى علامة') + tile(fmt(S.min), 'أدنى علامة') + tile(Math.round(S.pass / S.n * 100) + '%', 'نسبة النجاح') + tile(fmt(S.med), 'الوسيط') +
+      '</div><canvas class="chart" id="cHist"></canvas></div>';
+    h += '<div class="card"><h2>قراءة ذكية للنتائج</h2><ul class="ins">' + insights(ex, S).map(function (x) { return '<li class="' + x[0] + '"><span class="d"></span><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul></div>';
+    h += '<div class="card"><h2>العلامات</h2><div class="row" style="margin-bottom:10px">' +
+      '<button class="btn sm" id="xXls">' + ICON.xls + 'Excel</button><button class="btn sm" id="xCsv">CSV</button>' +
+      '<button class="btn sm" id="xRead">' + ICON.spk + 'قراءة العلامات</button><button class="btn sm" id="xPrint">' + ICON.print + 'طباعة الكشف</button>' +
+      (BR && BR.apply ? '<button class="btn sm gold" id="xSend">' + ICON.send + 'نقل إلى دفتر التنقيط</button>' : '') +
+      '<span style="flex:1"></span><button class="btn sm red" id="xClear">حذف كل الأوراق</button></div>' +
+      '<div class="tw"><table><thead><tr><th data-s="num">الرقم</th><th data-s="name" style="text-align:start">التلميذ</th>' + (ex.versions > 1 ? '<th>النسخة</th>' : '') + '<th data-s="grade">العلامة</th><th>صحيحة</th><th>خاطئة</th><th>فارغة</th><th data-s="flag">مراجعة</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr class="rr" data-id="' + r.id + '"><td>' + (r.num || '-') + '</td><td class="nm">' + esc(r.name) + '</td>' + (ex.versions > 1 ? '<td>' + OMR.VLET[r.ver] + '</td>' : '') +
+          '<td><span class="pill ' + (r.grade >= sc / 2 ? 'p-ok' : 'p-bad') + '">' + fmt(r.grade) + '</span></td><td>' + r.ok + '</td><td>' + r.bad + '</td><td>' + r.blank + '</td>' +
+          '<td>' + (r.flags.length || r.noId ? '<span class="pill p-warn">' + (r.noId ? 'رقم؟ ' : '') + (r.flags.length || '') + '</span>' : (r.edited ? '<span class="pill p-ok">روجعت</span>' : '')) + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+    h += '<div class="card"><h2>تحليل الأسئلة</h2><canvas class="chart" id="cItems" style="height:170px"></canvas><div class="tw"><table><thead><tr><th>السؤال</th><th>الإجابة</th><th>نسبة النجاح</th><th>التمييز</th><th>توزيع الاختيارات</th><th>الحكم</th></tr></thead><tbody>' +
+      S.items.map(function (it) {
+        var mx = Math.max.apply(null, it.dist) || 1, key = ex.keys[0][it.i];
+        var j = ex.cancelled[it.i] ? '<span class="pill">ملغى</span>' : it.p >= 0.8 ? '<span class="pill p-ok">سهل</span>' : it.p >= 0.4 ? '<span class="pill p-warn">متوسط</span>' : '<span class="pill p-bad">صعب</span>';
+        return '<tr><td><b>' + (it.i + 1) + '</b></td><td>' + (ex.versions > 1 ? ex.keys.map(function (k) { return k[it.i] >= 0 ? L[k[it.i]] : '-'; }).join('/') : (key >= 0 ? L[key] : '-')) + '</td><td>' + Math.round(it.p * 100) + '%</td><td>' + (it.D === null ? '-' : fmt(it.D)) + '</td>' +
+          '<td><div class="bars">' + it.dist.map(function (d, k) { return '<i class="' + (ex.versions === 1 && k === key ? 'k' : '') + '" style="height:' + Math.max(2, d / mx * 26) + 'px" title="' + (k < ex.nC ? L[k] : 'فارغ') + ': ' + d + '"></i>'; }).join('') + '</div></td><td>' + j + '</td></tr>';
+      }).join('') + '</tbody></table></div><p class="muted">التمييز يقارن المتفوقين بالضعفاء: فوق 0.3 جيد، وتحت الصفر يستحق مراجعة السؤال.</p></div>';
+    $('#t-res').innerHTML = h;
+    drawHist($('#cHist'), R.map(function (r) { return r.grade; }), sc);
+    drawItems($('#cItems'), S.items);
+    $$('#t-res tr.rr').forEach(function (tr) { tr.onclick = function () { openReview(tr.dataset.id); }; });
+    $$('#t-res th[data-s]').forEach(function (th) { th.onclick = function () { if (sortK === th.dataset.s) sortD = -sortD; else { sortK = th.dataset.s; sortD = sortK === 'grade' ? -1 : 1; } renderRes(ex); }; });
+    $('#xCsv').onclick = function () { exportCSV(ex); };
+    $('#xXls').onclick = function () { exportXLS(ex); };
+    $('#xRead').onclick = function () { readGrades(ex); };
+    $('#xPrint').onclick = function () { printReport(ex); };
+    $('#xClear').onclick = function () { if (!confirm('حذف كل الأوراق الممسوحة لهذا الاختبار؟')) return; results(ex).forEach(function (r) { imgDel(r.id); }); DB.res[ex.id] = []; save(); renderAll(); };
+    var xs = $('#xSend'); if (xs) xs.onclick = function () { sendToBook(ex); };
+  }
+  function tile(v, l) { return '<div class="tile"><b>' + v + '</b><span>' + l + '</span></div>'; }
+  function cssv(n, d) { var v = getComputedStyle(document.documentElement).getPropertyValue(n).trim(); return v || d; }
+  function prepCanvas(c) { var r = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; c.width = w * r; c.height = h * r; var x = c.getContext('2d'); x.scale(r, r); return { x: x, w: w, h: h }; }
+  function drawHist(c, g, sc) {
+    var P = prepCanvas(c), x = P.x, w = P.w, h = P.h, bins = 10, cnt = new Array(bins).fill(0);
+    g.forEach(function (v) { cnt[Math.min(bins - 1, Math.floor(v / sc * bins))]++; });
+    var mx = Math.max.apply(null, cnt) || 1, bw = (w - 20) / bins, tx = cssv('--text2', '#a9b8d6');
+    x.font = '12px Cairo,sans-serif'; x.textAlign = 'center'; x.direction = 'ltr';
+    cnt.forEach(function (n, i) {
+      var bh = (h - 40) * n / mx, X = 10 + i * bw, Y = h - 22 - bh;
+      x.fillStyle = (i + 0.5) / bins >= 0.5 ? cssv('--ok', '#2ecc8f') : cssv('--bad', '#ff5d6c');
+      x.globalAlpha = 0.85; roundTop(x, X + 4, Y, bw - 8, bh, 5); x.fill(); x.globalAlpha = 1;
+      x.fillStyle = tx; if (n) x.fillText(n, X + bw / 2, Y - 5);
+      x.fillText(fmt(i * sc / bins) + '-' + fmt((i + 1) * sc / bins), X + bw / 2, h - 6);
+    });
+  }
+  function drawItems(c, items) {
+    var P = prepCanvas(c), x = P.x, w = P.w, h = P.h, n = items.length, bw = (w - 20) / n, tx = cssv('--text2', '#a9b8d6');
+    x.font = '10px Cairo,sans-serif'; x.textAlign = 'center'; x.direction = 'ltr';
+    x.strokeStyle = tx; x.globalAlpha = 0.3; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(10, (h - 20) * 0.5); x.lineTo(w - 10, (h - 20) * 0.5); x.stroke(); x.setLineDash([]); x.globalAlpha = 1;
+    items.forEach(function (it, i) {
+      var bh = (h - 30) * it.p, X = 10 + i * bw, Y = h - 18 - bh;
+      x.fillStyle = it.p >= 0.8 ? cssv('--ok', '#2ecc8f') : it.p >= 0.4 ? cssv('--warn', '#ffb020') : cssv('--bad', '#ff5d6c');
+      roundTop(x, X + bw * 0.15, Y, bw * 0.7, bh, 3); x.fill();
+      if (n <= 30 || i % 2 === 0) { x.fillStyle = tx; x.fillText(i + 1, X + bw / 2, h - 5); }
+    });
+  }
+  function roundTop(x, X, Y, w, h, r) { r = Math.min(r, w / 2, h); x.beginPath(); x.moveTo(X, Y + h); x.lineTo(X, Y + r); x.quadraticCurveTo(X, Y, X + r, Y); x.lineTo(X + w - r, Y); x.quadraticCurveTo(X + w, Y, X + w, Y + r); x.lineTo(X + w, Y + h); x.closePath(); }
+
+  function tableRows(ex) {
+    var L = letters(ex), R = results(ex).slice().sort(function (a, b) { return (a.num || 999) - (b.num || 999) || String(a.name).localeCompare(String(b.name), 'ar'); });
+    var head = ['الرقم', 'الاسم'].concat(ex.versions > 1 ? ['النسخة'] : []).concat(['العلامة /' + (ex.scale || 20), 'النقاط', 'صحيحة', 'خاطئة', 'فارغة']);
+    for (var i = 0; i < ex.nQ; i++) head.push('س' + (i + 1));
+    var rows = R.map(function (r) {
+      var a = [r.num || '', r.name].concat(ex.versions > 1 ? [OMR.VLET[r.ver]] : []).concat([r.grade, fmt(r.got) + '/' + fmt(r.tot), r.ok, r.bad, r.blank]);
+      r.ans.forEach(function (v) { a.push(v >= 0 ? L[v] : v === -2 ? '*' : ''); });
+      return a;
+    });
+    return [head].concat(rows);
+  }
+  function fname(ex, ext) { return 'نتائج-' + (ex.title || 'اختبار').replace(/[\\/:*?"<>|]/g, '') + (ex.cls ? '-' + ex.cls : '') + '.' + ext; }
+  function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function exportCSV(ex) {
+    var t = tableRows(ex).map(function (r) { return r.map(function (c) { c = String(c); return /[",\n;]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(','); }).join('\r\n');
+    download(new Blob(['\ufeff' + t], { type: 'text/csv;charset=utf-8' }), fname(ex, 'csv')); toast('تم تحميل الملف');
+  }
+  function exportXLS(ex) {
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', function () {
+      if (!window.XLSX) return exportCSV(ex);
+      var wb = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet(tableRows(ex));
+      ws['!cols'] = [{ wch: 6 }, { wch: 26 }]; wb.Workbook = { Views: [{ RTL: ex.lang !== 'fr' }] };
+      XLSX.utils.book_append_sheet(wb, ws, 'العلامات');
+      var S = stats(ex), L = letters(ex);
+      var it = [['السؤال', 'الإجابة', 'نسبة النجاح %', 'التمييز'].concat(L.slice(0, ex.nC)).concat(['فارغ'])];
+      S.items.forEach(function (x) { it.push([x.i + 1, ex.keys[0][x.i] >= 0 ? L[ex.keys[0][x.i]] : '', Math.round(x.p * 100), x.D === null ? '' : Math.round(x.D * 100) / 100].concat(x.dist)); });
+      var ws2 = XLSX.utils.aoa_to_sheet(it); XLSX.utils.book_append_sheet(wb, ws2, 'تحليل الأسئلة');
+      XLSX.writeFile(wb, fname(ex, 'xlsx')); toast('تم تحميل ملف Excel');
+    });
+  }
+  function printReport(ex) {
+    var S = stats(ex), T = tableRows(ex), cols = ex.versions > 1 ? 8 : 7;
+    var w = window.open('', '_blank'); if (!w) return toast('اسمح بالنوافذ المنبثقة للطباعة');
+    w.document.write('<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>' + esc(ex.title) + '</title><style>body{font-family:Cairo,Tahoma,sans-serif;padding:18px;color:#111}h1{font-size:18px;margin:0}p{margin:4px 0 12px;color:#444}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #999;padding:5px;text-align:center}th{background:#eee}td:nth-child(2){text-align:right}</style>' +
+      '<h1>' + esc(ex.title) + '</h1><p>' + esc([ex.subject, ex.cls, ex.date].filter(Boolean).join(' · ')) + ' · عدد الأوراق ' + S.n + ' · المعدل ' + fmt(S.avg) + ' · نسبة النجاح ' + Math.round(S.pass / S.n * 100) + '%</p><table>' +
+      T.map(function (r, i) { return '<tr>' + r.slice(0, cols).map(function (c) { return (i ? '<td>' : '<th>') + esc(c) + (i ? '</td>' : '</th>'); }).join('') + '</tr>'; }).join('') + '</table><p style="margin-top:14px;font-size:11px">المعلم الذكي · DONIA SMART TEACHER</p></html>');
+    w.document.close(); setTimeout(function () { w.print(); }, 400);
+  }
+  function sendToBook(ex) {
+    var R = results(ex).filter(function (r) { return r.sIdx != null && ex.roster[r.sIdx]; });
+    if (!R.length) return toast('لا توجد أوراق مربوطة بأسماء من قائمة القسم. استعمل الأوراق بالأسماء أو صحّح الاسم في المراجعة');
+    var field = prompt('أين أضع العلامات؟ اكتب الرقم:\n1 = الفرض\n2 = الاختبار\n3 = الأنشطة', '1');
+    var map = { '1': 'fardh', '2': 'ikhtibAr', '3': 'activites' }, f = map[String(field || '').trim()];
+    if (!f) return;
+    var lbl = { fardh: 'الفرض', ikhtibAr: 'الاختبار', activites: 'الأنشطة' }[f];
+    if (!confirm('ستُكتب علامات ' + R.length + ' تلميذ في خانة «' + lbl + '» بدفتر التنقيط (على 20)، وتحلّ محلّ القيم الموجودة. يمكنك التراجع بعدها. متابعة؟')) return;
+    var sc = ex.scale || 20;
+    var out = BR.apply(R.map(function (r) { return { m: ex.roster[r.sIdx].m, n: ex.roster[r.sIdx].n, grade: Math.round(r.grade / sc * 20 * 100) / 100 }; }), f);
+    if (!out) return toast('تعذّر النقل');
+    toast('تم نقل ' + out.matched + ' علامة' + (out.missed.length ? '، ولم أجد ' + out.missed.length + ' اسم في الدفتر' : ''));
+    if (out.matched && BR.undo && confirm('تم نقل ' + out.matched + ' علامة إلى خانة «' + lbl + '».' + (out.missed.length ? '\nلم أجد: ' + out.missed.slice(0, 8).join('، ') : '') + '\n\nاضغط «إلغاء» للإبقاء عليها، أو «موافق» للتراجع الآن.')) { BR.undo(); toast('تم التراجع عن النقل'); }
+  }
+  function readSummary() {
+    var ex = cur(); if (!ex) return say('لا يوجد اختبار بعد');
+    var S = stats(ex); if (!S) return say('لم تُمسح أي ورقة في اختبار ' + ex.title + ' بعد');
+    var sc = ex.scale || 20, hard = S.items.filter(function (i) { return !ex.cancelled[i.i]; }).sort(function (a, b) { return a.p - b.p; })[0];
+    say(ex.title + '. عدد الأوراق ' + S.n + '. المعدل ' + fmt(S.avg) + ' من ' + sc + '. أعلى علامة ' + fmt(S.max) + ' للتلميذ ' + S.best.name + '. نسبة النجاح ' + Math.round(S.pass / S.n * 100) + ' بالمئة.' + (hard ? ' أصعب سؤال هو السؤال ' + (hard.i + 1) + '، أجاب عنه ' + Math.round(hard.p * 100) + ' بالمئة فقط.' : '') + (S.flagged ? ' توجد ' + S.flagged + ' أوراق تحتاج مراجعة.' : ''));
+  }
+  function readGrades(ex) {
+    var R = results(ex).slice().sort(function (a, b) { return (a.num || 999) - (b.num || 999); });
+    say(R.map(function (r) { return r.name + '، ' + fmt(r.grade) + '.'; }).join(' '));
+  }
+
+  /* ---------- المراجعة ---------- */
+  var rvId = null;
+  function openReview(id) {
+    var ex = cur(); var r = results(ex).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    rvId = id; stopCam();
+    var L = letters(ex), sc = ex.scale || 20, key = ex.keys[r.ver] || ex.keys[0];
+    $('#rvTitle').textContent = r.name + ' · ' + fmt(r.grade) + '/' + sc;
+    var opts = '<option value="">— اختر من القائمة —</option>' + ex.roster.map(function (s, i) { return '<option value="' + i + '"' + (r.sIdx === i ? ' selected' : '') + '>' + (i + 1) + '. ' + esc(s.n) + '</option>'; }).join('');
+    $('#rvBody').innerHTML = '<div><div class="rv"><canvas id="rvC"></canvas></div><p class="muted">اضغط على أي دائرة لتغيير إجابة التلميذ. الأخضر صحيح، والأحمر خطأ، والبرتقالي غير واضح.</p></div>' +
+      '<div><div class="tiles" style="grid-template-columns:repeat(4,1fr)">' + tile(fmt(r.grade), '/' + sc) + tile(r.ok, 'صحيحة') + tile(r.bad, 'خاطئة') + tile(r.blank, 'فارغة') + '</div>' +
+      (r.nameImg ? '<div class="muted">ما كتبه التلميذ:</div><img class="nameimg" src="' + r.nameImg + '" alt="خانة الاسم">' : '') +
+      (ex.roster.length ? '<label class="f">صاحب الورقة<select id="rvWho">' + opts + '</select></label>' : '<label class="f">اسم التلميذ<input id="rvName" value="' + esc(r.name) + '"></label>') +
+      (ex.versions > 1 ? '<label class="f" style="margin-top:8px">النسخة<select id="rvVer">' + ex.keys.map(function (k, i) { return '<option value="' + i + '"' + (i === r.ver ? ' selected' : '') + '>' + OMR.VLET[i] + '</option>'; }).join('') + '</select></label>' : '') +
+      (r.flags.length ? '<h4 style="margin:12px 0 6px">أسئلة للتأكد</h4><div class="flags">' + r.flags.map(function (q) { return '<button data-fq="' + q + '">س' + (q + 1) + ': ' + (r.ans[q] >= 0 ? L[r.ans[q]] : r.ans[q] === -2 ? 'أكثر من إجابة' : 'فارغة') + '</button>'; }).join('') + '</div>' : '<p class="muted">لا توجد إجابات غير واضحة.</p>') +
+      '<div class="row" style="margin-top:14px"><button class="btn gold" id="rvOk">تمت المراجعة</button><button class="btn sm" id="rvSpk">' + ICON.spk + 'قراءة</button><span style="flex:1"></span><button class="btn sm red" id="rvDel">حذف الورقة</button></div></div>';
+    $('#rvModal').classList.add('show');
+    var c = $('#rvC'), img = new Image(), k = 0;
+    function paint() {
+      var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      var Lay = OMR.layout(ex);
+      Lay.q.forEach(function (q, i) {
+        var a = r.ans[i], kk = key[i], fl = r.flags.indexOf(i) >= 0;
+        q.xs.forEach(function (xx, j) {
+          var col = null;
+          if (j === a) col = ex.cancelled[i] ? '#7f8c8d' : (j === kk ? '#1faa6b' : '#e5394b');
+          else if (j === kk && a !== kk && !ex.cancelled[i]) col = '#1faa6b';
+          if (a === -2 && r.D[i][j] >= r.thr) col = '#f39c12';
+          if (!col) return;
+          x.lineWidth = 3; x.strokeStyle = col; x.setLineDash(j === kk && j !== a ? [5, 4] : []);
+          x.beginPath(); x.arc(xx * k, q.y * k, q.r * k * 1.45, 0, 7); x.stroke();
+        });
+        x.setLineDash([]);
+        if (fl) { x.fillStyle = 'rgba(243,156,18,.18)'; x.fillRect((Math.min.apply(null, q.xs) - q.r * 2.2) * k, (q.y - q.r * 1.9) * k, (Math.abs(q.xs[q.xs.length - 1] - q.xs[0]) + q.r * 4.4) * k, q.r * 3.8 * k); }
+      });
+    }
+    imgGet(r.id).then(function (d) {
+      if (!d) { c.width = 760; c.height = 1075; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 760, 1075); OMR.drawSheet(x, 760 / 210, ex, { qr: false }); img = c.cloneNode(); img = null; k = 760 / 210; paintNoImg(); return; }
+      img.onload = function () { c.width = img.width; c.height = img.height; k = img.width / 210; paint(); }; img.src = d;
+    });
+    function paintNoImg() { var tmp = document.createElement('canvas'); tmp.width = c.width; tmp.height = c.height; tmp.getContext('2d').drawImage(c, 0, 0); img = tmp; paint(); }
+    c.onclick = function (e) {
+      var b = c.getBoundingClientRect(), mx = (e.clientX - b.left) / b.width * 210, my = (e.clientY - b.top) / b.height * (210 * c.height / c.width);
+      var Lay = OMR.layout(ex), best = null, bd = 1e9;
+      Lay.q.forEach(function (q, i) { q.xs.forEach(function (xx, j) { var d = Math.hypot(xx - mx, q.y - my); if (d < bd) { bd = d; best = [i, j]; } }); });
+      if (!best || bd > 5) return;
+      var i = best[0], j = best[1];
+      r.ans[i] = r.ans[i] === j ? -1 : j; r.flags = r.flags.filter(function (q) { return q !== i; }); r.edited = true;
+      scoreRes(ex, r); save(); paint(); refreshReviewHead(ex, r);
+    };
+    $$('[data-fq]').forEach(function (b) { b.onclick = function () { var q = OMR.layout(ex).q[+b.dataset.fq]; var y = q.y / 297 * c.clientHeight; $('.mbody').scrollTo({ top: Math.max(0, y - 120), behavior: 'smooth' }); }; });
+    var who = $('#rvWho'); if (who) who.onchange = function () {
+      var v = who.value === '' ? null : +who.value; var dup = results(ex).filter(function (o) { return o.id !== r.id && v != null && o.sIdx === v; })[0];
+      if (dup && !confirm('توجد ورقة أخرى لهذا التلميذ. هل تريد حذف القديمة والإبقاء على هذه؟')) { who.value = r.sIdx == null ? '' : r.sIdx; return; }
+      if (dup) { imgDel(dup.id); DB.res[ex.id] = results(ex).filter(function (o) { return o.id !== dup.id; }); }
+      r.sIdx = v; r.name = v != null ? ex.roster[v].n : (r.num ? 'التلميذ رقم ' + r.num : 'بدون رقم'); r.m = v != null ? ex.roster[v].m : ''; r.num = v != null ? v + 1 : r.num; r.noId = v == null && !r.num; save(); refreshReviewHead(ex, r);
+    };
+    var nm = $('#rvName'); if (nm) nm.onchange = function () { r.name = nm.value.trim() || r.name; r.noId = false; save(); refreshReviewHead(ex, r); };
+    var vs = $('#rvVer'); if (vs) vs.onchange = function () { r.ver = +vs.value; scoreRes(ex, r); save(); openReview(r.id); };
+    $('#rvOk').onclick = function () { r.flags = []; r.edited = true; save(); closeModal('rvModal'); renderAll(); };
+    $('#rvSpk').onclick = function () { say(r.name + '، ' + fmt(r.grade) + ' من ' + sc + '. ' + r.ok + ' إجابات صحيحة و' + r.bad + ' خاطئة و' + r.blank + ' فارغة.'); };
+    $('#rvDel').onclick = function () { if (!confirm('حذف هذه الورقة؟')) return; imgDel(r.id); DB.res[ex.id] = results(ex).filter(function (o) { return o.id !== r.id; }); save(); closeModal('rvModal'); renderAll(); };
+  }
+  function refreshReviewHead(ex, r) {
+    $('#rvTitle').textContent = r.name + ' · ' + fmt(r.grade) + '/' + (ex.scale || 20);
+    var t = $$('#rvBody .tile b'); if (t.length >= 4) { t[0].textContent = fmt(r.grade); t[1].textContent = r.ok; t[2].textContent = r.bad; t[3].textContent = r.blank; }
+  }
+  function stepReview(d) {
+    var ex = cur(), R = results(ex).slice().sort(function (a, b) { return (b.flags.length - a.flags.length) || ((a.num || 999) - (b.num || 999)); });
+    var i = R.findIndex(function (r) { return r.id === rvId; }); var n = R[(i + d + R.length) % R.length]; if (n) openReview(n.id);
+  }
+  function closeModal(id) { $('#' + id).classList.remove('show'); if (id === 'rvModal' && tab === 'res') renderRes(cur()); }
+
+  /* ---------- الدليل ---------- */
+  var GUIDE = [
+    ['أنشئ نموذج الإجابة', 'اضغط «اختبار جديد»، واكتب العنوان وعدد الأسئلة والاختيارات، ثم اضغط الإجابة الصحيحة لكل سؤال. يمكنك أيضًا إملاؤها بالصوت، أو كتابتها متتالية، أو تصوير ورقة ملأتها بالإجابات الصحيحة.'],
+    ['اطبع الأوراق ووزّعها', 'اختر أوراقًا عامة يكتب فيها التلميذ رقمه في القائمة، أو أوراقًا بأسماء التلاميذ فيُعرف صاحب كل ورقة وحده. اطبع مباشرة أو حمّل ملف PDF.'],
+    ['امسح الأوراق بعد الامتحان', 'شغّل الكاميرا وضع الأوراق واحدة تلو الأخرى، فتُلتقط وحدها حين تظهر الزوايا السوداء الأربع. يمكنك أيضًا رفع صور أو ملف PDF من الماسح الضوئي.'],
+    ['راجع العلامات', 'تظهر العلامة فورًا مع الإحصائيات وتحليل الأسئلة. افتح أي ورقة لترى إجابات التلميذ ملوّنة، واضغط على دائرة لتصحيح ما لم تقرأه الكاميرا جيدًا.'],
+    ['صدّر وانقل', 'حمّل النتائج في ملف Excel، أو اطبع الكشف، أو انقل العلامات إلى دفتر التنقيط في خانة الفرض أو الاختبار.'],
+    ['نصائح لقراءة أدق', 'اطلب من التلاميذ ملء الدائرة كاملًا بقلم داكن. صوّر في ضوء جيد ومن فوق الورقة مباشرة. إذا غيّرت مفتاح سؤال أو ألغيته، تُعاد العلامات كلها وحدها. صور الأوراق تبقى على جهازك فقط.']
+  ];
+  function guide() {
+    $('#gdBody').innerHTML = '<ol class="guide-list">' + GUIDE.map(function (g) { return '<li><b>' + g[0] + '</b><br><span class="muted">' + g[1] + '</span></li>'; }).join('') + '</ol>';
+    $('#gdModal').classList.add('show');
+  }
+
+  /* ---------- الألوان من التطبيق ---------- */
+  function theme() {
+    try {
+      var pd = window.parent && window.parent !== window ? window.parent.document : null; if (!pd) return;
+      var cs = getComputedStyle(pd.body), root = document.documentElement.style;
+      var map = { '--bg': '--bg', '--card': '--card', '--card2': '--card2', '--border': '--border', '--text': '--text', '--text2': '--text2', '--accent': '--orange', '--primary': '--blue', '--ok': '--green', '--bad': '--danger', '--warn': '--warn' };
+      Object.keys(map).forEach(function (k) { var v = cs.getPropertyValue(map[k]).trim(); if (v) root.setProperty(k, v); });
+      var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = cs.getPropertyValue('--bg').trim() || m.content;
+    } catch (e) {}
+  }
+
+  /* ---------- التشغيل ---------- */
+  function init() {
+    theme();
+    if (!BR) {
+      var lic = ''; try { lic = localStorage.getItem('donia_license_token') || localStorage.getItem('donia_profile_license_key') || ''; } catch (e) {}
+      if (!lic) { document.querySelector('main').innerHTML = '<div class="card" style="text-align:center;margin-top:40px"><h2 style="justify-content:center">المصحّح الآلي جزء من المعلم الذكي</h2><p class="muted">افتح التطبيق وسجّل الدخول، ثم اختر «المصحّح الآلي» من القائمة.</p><a class="btn gold" href="./">فتح المعلم الذكي</a></div>'; return; }
+      $('#bBack').onclick = function () { location.href = './'; };
+    } else $('#bBack').onclick = function () { stopCam(); try { BR.close(); } catch (e) {} };
+    if (DB.exams.length && !cur()) DB.cur = DB.exams[0].id;
+    $('#exSel').onchange = function () { DB.cur = this.value; save(); renderAll(); };
+    $('#bNew').onclick = newExam; $('#bDup').onclick = dupExam; $('#bDel').onclick = delExam;
+    $$('.step').forEach(function (s) { s.onclick = function () { go(s.dataset.t); }; });
+    $('#bSpeak').onclick = readSummary; $('#bMic').onclick = commands; $('#bGuide').onclick = guide;
+    $('#gdRead').onclick = function () { say(GUIDE.map(function (g, i) { return (i + 1) + '. ' + g[0] + '. ' + g[1]; }).join(' ')); };
+    $('#rvClose').onclick = function () { closeModal('rvModal'); };
+    $('#rvPrev').onclick = function () { stepReview(-1); }; $('#rvNext').onclick = function () { stepReview(1); };
+    $$('.modal').forEach(function (m) { m.addEventListener('click', function (e) { if (e.target === m) closeModal(m.id); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $$('.modal.show').forEach(function (m) { closeModal(m.id); }); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopCam(); });
+    window.addEventListener('afterprint', function () { $('#printArea').innerHTML = ''; });
+    var hasRes = cur() && results(cur()).length; tab = hasRes ? 'res' : 'key';
+    renderAll();
+  }
+  return { init: init, go: go, newExam: newExam, closeModal: closeModal, pause: stopCam, _db: function () { return DB; }, _process: processSource, _print: doPrint, theme: theme };
+})();
+window.OMR_APP = App;
+document.addEventListener('DOMContentLoaded', App.init);
+
+</script>
+</body>
+</html>

@@ -494,7 +494,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
   <div class="splash-title">DONIA SMART TEACHER</div>
   <div class="splash-sub">Smart Ideas Lab · منصة المعلم الذكي</div>
   <div class="splash-bar-wrap"><div class="splash-bar"></div></div>
-  <div class="splash-version">DONIA LABS TECH · v3.6.0 · donialabstech.online</div>
+  <div class="splash-version">DONIA LABS TECH · v3.9.0 · donialabstech.online</div>
 </div>
 
 <!-- LOGIN -->
@@ -592,7 +592,7 @@ body { font-family: 'Cairo', 'Tajawal', 'Segoe UI Emoji', 'Noto Color Emoji', 'A
         </div>
       </div>
       <div style="text-align:center;margin-top:10px;font-size:0.62rem;color:var(--text3);letter-spacing:0.3px;">
-        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.8.0</span> · ما الجديد ✨</button> <button class="ver-pill" onclick="openQR()" aria-label="رمز QR للمنصة">📲 QR المنصة</button><br>
+        <button class="ver-pill" onclick="openChangelog()" aria-label="ما الجديد"><span class="ver-dot"></span>v<span class="ver-num">3.9.0</span> · ما الجديد ✨</button> <button class="ver-pill" onclick="openQR()" aria-label="رمز QR للمنصة">📲 QR المنصة</button><br>
         © 2026 DONIA LABS TECH — جميع الحقوق محفوظة<br>
         <span style="direction:ltr;display:inline-block;">donialabstech.online</span>
       </div>
@@ -5132,7 +5132,7 @@ document.addEventListener('keydown', e => {
 // ============================================================
 // الإصدار + سجل التحديثات + قفل المادة والطور
 // ============================================================
-const DONIA_VERSION = '3.8.0';
+const DONIA_VERSION = '3.9.0';
 const DONIA_CHANGELOG = [
  { v:'3.6.0', date:'11 ديسمبر 2026', title:'هوية بصرية أنقى: ألوان وخطوط', items:[
   ['🎨','لوحة ألوان متناسقة: أخضر زمردي، ذهبي، أحمر للتنبيهات، وأبيض نقي على خلفية داكنة محايدة'],
@@ -8899,5 +8899,107 @@ body:not(:has(#app.active)) #upx-fab,body:has(.sidebar.open) #upx-fab{display:no
 })();
 </script>
 <!-- ===== /DONIA · واجهة احترافية v2 ui-pro-v2 ===== -->
+<!-- ===== DONIA · المصحّح الآلي omr-v1 (طبقة إضافية — يمكن حذفها كاملة للرجوع، ومعها omr.html و libs/jsqr.min.js) ===== -->
+<style>
+#omr-ov.modal-bg{z-index:10000;background:var(--bg,#0a1628);backdrop-filter:none;align-items:stretch;justify-content:stretch;padding:0}
+#omr-ov iframe{border:0;width:100%;height:100%;display:block;background:var(--bg,#0a1628)}
+.omr-new{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:#2ee59d;color:#05261a;font-size:.62rem;font-weight:800;vertical-align:middle}
+.omr-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--orange,#e0b84a)!important}
+.omr-card .omr-ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--orange,#e0b84a),#f6d77d);flex:none}
+.omr-card .omr-ic svg{width:26px;height:26px}
+</style>
+<div id="omr-ov" class="modal-bg" aria-label="المصحّح الآلي"><iframe id="omr-frame" title="المصحّح الآلي" allow="camera; microphone; fullscreen; clipboard-write"></iframe></div>
+<script>
+(function(){
+  'use strict';
+  var ov = document.getElementById('omr-ov'), fr = document.getElementById('omr-frame'), undoBuf = null;
+  function N(s){ return String(s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase(); }
+  function persist(){
+    try { allTrimesters[currentTrimester] = { gradeData: gradeData.slice(), currentClass: currentClass }; localStorage.setItem('donia_trimesters', JSON.stringify(allTrimesters)); } catch(e){}
+    try { if (typeof saveGradesToCloud === 'function') saveGradesToCloud(); } catch(e){}
+    try { if (typeof renderAllData === 'function') renderAllData(); } catch(e){}
+  }
+  window.DONIA_OMR = {
+    roster: function(){ try { return (gradeData || []).map(function(s){ return { m: String(s.matricule || ''), n: s.fullName || ((s.nom || '') + ' ' + (s.prenom || '')).trim(), foj: s.foj || s.classe || '' }; }); } catch(e){ return []; } },
+    profile: function(){ try { return { subject: (userProfile && (userProfile.matiere || userProfile.subject)) || '' }; } catch(e){ return null; } },
+    apply: function(rows, field){
+      if (['fardh','ikhtibAr','activites'].indexOf(field) < 0) return null;
+      var matched = 0, missed = [], prev = [];
+      rows.forEach(function(r){
+        var s = null;
+        try { gradeData.some(function(g){ if ((r.m && String(g.matricule) === String(r.m)) || N(g.fullName) === N(r.n)) { s = g; return true; } return false; }); } catch(e){}
+        if (!s) { missed.push(r.n); return; }
+        prev.push([s, s[field], s.moyenne]);
+        s[field] = +r.grade || 0;
+        s.moyenne = +((+s.activites || 0) * 0.25 + (+s.fardh || 0) * 0.25 + (+s.ikhtibAr || 0) * 0.5).toFixed(2);
+        matched++;
+      });
+      undoBuf = { field: field, prev: prev };
+      if (matched) persist();
+      return { matched: matched, missed: missed };
+    },
+    undo: function(){ if (!undoBuf) return false; undoBuf.prev.forEach(function(p){ p[0][undoBuf.field] = p[1]; p[0].moyenne = p[2]; }); undoBuf = null; persist(); return true; },
+    close: function(){ ov.classList.remove('show'); }
+  };
+  window.openOMR = function(){
+    try { var so = document.getElementById('sidebar-overlay'); if (so && so.classList.contains('show') && typeof toggleSidebar === 'function') toggleSidebar(); } catch(e){}
+    if (!fr.getAttribute('src')) fr.setAttribute('src', 'omr.html?v=1');
+    else { try { fr.contentWindow.OMR_APP && fr.contentWindow.OMR_APP.theme(); } catch(e){} }
+    ov.classList.add('show');
+  };
+  // إيقاف الكاميرا عند إغلاق النافذة (بزر الرجوع أيضًا)
+  try { new MutationObserver(function(){ if (!ov.classList.contains('show')) { try { fr.contentWindow.OMR_APP && fr.contentWindow.OMR_APP.pause(); } catch(e){} } }).observe(ov, { attributes: true, attributeFilter: ['class'] }); } catch(e){}
+
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#1b1300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M8 12l3 3 5-6"/></svg>';
+  try {
+    var g = document.querySelector('.nav-item[onclick*="\'grading\'"]');
+    if (g && !document.getElementById('nav-omr')) {
+      var b = document.createElement('button');
+      b.className = 'nav-item'; b.id = 'nav-omr'; b.setAttribute('onclick', 'openOMR()');
+      b.innerHTML = '<span class="nav-icon">🧾</span> المصحّح الآلي بالمسح <span class="omr-new">جديد</span>';
+      g.parentNode.insertBefore(b, g.nextSibling);
+    }
+    var pg = document.getElementById('page-grading');
+    if (pg && !document.getElementById('omr-promo')) {
+      var c = document.createElement('div');
+      c.className = 'card omr-card'; c.id = 'omr-promo';
+      c.innerHTML = '<div class="omr-ic">' + ICON + '</div><div style="flex:1;min-width:200px"><div style="font-weight:800">المصحّح الآلي لأوراق الاختيار من متعدد <span class="omr-new">جديد</span></div>' +
+        '<div style="font-size:.85rem;color:var(--text2)">أنشئ نموذج الإجابة، اطبع الأوراق، ثم صوّرها بالهاتف فتظهر العلامات والإحصائيات فورًا.</div></div>' +
+        '<button class="btn btn-orange" type="button" onclick="openOMR()">فتح المصحّح</button>';
+      pg.insertBefore(c, pg.firstChild);
+    }
+  } catch(e){}
+
+  /* سجل التحديثات: ما يهمّ المستخدم فقط */
+  try {
+    if (typeof DONIA_CHANGELOG !== 'undefined' && !DONIA_CHANGELOG.some(function(r){ return r.v === '3.9.0'; })) {
+      DONIA_CHANGELOG.unshift({ v:'3.9.0', date:'30 ديسمبر 2026', title:'المصحّح الآلي: صحّح أوراق الاختيار من متعدد بالكاميرا', items:[
+        ['📝','أنشئ نموذج الإجابة بالضغط أو بالإملاء الصوتي أو بتصوير ورقة مفتاح، حتى 60 سؤالًا ونسخ متعددة'],
+        ['🖨️','اطبع أوراق إجابة جاهزة بالعربية أو الفرنسية، عامة أو بأسماء التلاميذ، مع رمز QR لكل ورقة'],
+        ['📷','صوّر الأوراق بالهاتف واحدة تلو الأخرى فتُلتقط وحدها، أو ارفع صورًا أو ملف PDF'],
+        ['✅','العلامة فورًا، مع مراجعة ملوّنة لكل ورقة وتصحيح ما لم يُقرأ جيدًا بلمسة'],
+        ['📊','إحصائيات القسم وتحليل كل سؤال: الأصعب، والبديل الخاطئ الأكثر اختيارًا، وتنبيه إذا كان المفتاح يحتاج مراجعة'],
+        ['📤','تصدير Excel وطباعة الكشف ونقل العلامات إلى دفتر التنقيط، مع قراءة صوتية للنتائج']]});
+    }
+  } catch(e){}
+
+  /* الدليل الناطق */
+  try {
+    if (typeof GUIDE !== 'undefined') {
+      var add = {
+        ar: {ic:'🧾',c:'#e0b84a',t:'المصحّح الآلي بالمسح',s:['افتح «المصحّح الآلي بالمسح» من القائمة، واضغط «اختبار جديد» وأدخل الإجابات الصحيحة.','اطبع أوراق الإجابة ووزّعها، عامة أو بأسماء التلاميذ.','بعد الامتحان شغّل الكاميرا وضع الأوراق واحدة تلو الأخرى، فتظهر العلامة والإحصائيات وحدها.','افتح أي ورقة لمراجعتها، ثم صدّر النتائج أو انقلها إلى دفتر التنقيط.']},
+        fr: {ic:'🧾',c:'#e0b84a',t:'Correcteur automatique (QCM)',s:['Ouvrez le correcteur automatique depuis le menu, créez un test et saisissez les bonnes réponses.','Imprimez les feuilles réponses, vierges ou nominatives.','Après l’examen, activez la caméra et présentez les feuilles une par une : la note et les statistiques s’affichent.','Ouvrez une feuille pour la vérifier, puis exportez ou transférez les notes au carnet.']},
+        en: {ic:'🧾',c:'#e0b84a',t:'Auto grader (multiple choice)',s:['Open the auto grader from the menu, create a test and enter the correct answers.','Print the answer sheets, blank or with student names.','After the exam, start the camera and show the sheets one by one: grades and statistics appear.','Open any sheet to check it, then export the grades or send them to the grade book.']}
+      };
+      Object.keys(add).forEach(function(l){
+        var gd = GUIDE[l]; if (!gd || !gd.sections || gd.sections.some(function(s){ return s.t === add[l].t; })) return;
+        gd.sections.splice(Math.max(0, gd.sections.length - 1), 0, add[l]);
+      });
+    }
+  } catch(e){}
+})();
+</script>
+<!-- ===== /DONIA · المصحّح الآلي omr-v1 ===== -->
+
 </body>
 </html>
